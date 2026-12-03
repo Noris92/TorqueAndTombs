@@ -29,15 +29,15 @@ scale_max = 1.2
 scale_curve = SubResource("CurveTexture_1uerj")
 color_ramp = SubResource("GradientTexture1D_qgxf2")
 
-[sub_resource type="BoxMesh" id="BoxMesh_1cewb"]
+[sub_resource type="QuadMesh" id="QuadMesh_1cewb"]
 material = ExtResource("2_51wci")
-size = Vector3(0.4, 0.4, 0.4)
+size = Vector2(0.96000004, 0.96000004)
 
-[node name="SpawnPuff" type="Node3D" unique_id=319302647]
+[node name="SpawnPuff" type="Node3D" unique_id=1267292746]
 script = ExtResource("1_6dj3w")
 lifetime = 1.2
 
-[node name="Smoke" type="GPUParticles3D" parent="." unique_id=1716769389]
+[node name="Smoke" type="GPUParticles3D" parent="." unique_id=864792746]
 emitting = false
 amount = 24
 lifetime = 0.9
@@ -45,4 +45,4 @@ one_shot = true
 explosiveness = 0.9
 visibility_aabb = AABB(-10, -10, -10, 20, 20, 20)
 process_material = SubResource("ParticleProcessMaterial_pv1c0")
-draw_pass_1 = SubResource("BoxMesh_1cewb")
+draw_pass_1 = SubResource("QuadMesh_1cewb")

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/projectiles/Rocket.gd" id="1_oneqk"]
 [ext_resource type="PackedScene" path="res://scenes/effects/Explosion.tscn" id="2_b1f0r"]
-[ext_resource type="ArrayMesh" path="res://models/rocket.tres" id="3_kaf2a"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/kaykit/bottle_a_brown_bottle_a_brown.res" id="3_kaf2a"]
 [ext_resource type="Material" path="res://materials/particle_glow.tres" id="4_cslqs"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_18xr0"]
@@ -34,38 +34,46 @@ scale_max = 1.2
 scale_curve = SubResource("CurveTexture_a65qt")
 color_ramp = SubResource("GradientTexture1D_pg1fy")
 
-[sub_resource type="BoxMesh" id="BoxMesh_4tb7y"]
+[sub_resource type="QuadMesh" id="QuadMesh_4tb7y"]
 material = ExtResource("4_cslqs")
-size = Vector3(0.22, 0.22, 0.22)
+size = Vector2(0.528, 0.528)
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_hn6wy"]
 radius = 3.5
 
-[node name="Rocket" type="Area3D" unique_id=1012943053]
+[node name="Rocket" type="Area3D" unique_id=2105532541]
 collision_layer = 8
 collision_mask = 69
 monitorable = false
 script = ExtResource("1_oneqk")
+default_splash_radius = 4.0
+edge_damage_ratio = 0.5
 impact_effect = ExtResource("2_b1f0r")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1672640847]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=549201061]
 shape = SubResource("SphereShape3D_18xr0")
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=672587680]
+[node name="Mesh" type="Node3D" parent="." unique_id=1182916855]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0)
+
+[node name="Prop" type="Node3D" parent="Mesh" unique_id=502779618]
+
+[node name="Piece" type="MeshInstance3D" parent="Mesh/Prop" unique_id=1602148730]
+transform = Transform3D(0.8685973, 0, 0, 0, 1.0161302, 0, 0, 0, 0.8685972, 1.2943109e-08, -0.45000136, -2.5886214e-07)
 mesh = ExtResource("3_kaf2a")
 
-[node name="Trail" type="GPUParticles3D" parent="." unique_id=339063368]
+[node name="Trail" type="GPUParticles3D" parent="." unique_id=1603102857]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.35)
 amount = 24
 lifetime = 0.4
 visibility_aabb = AABB(-10, -10, -10, 20, 20, 20)
 process_material = SubResource("ParticleProcessMaterial_8isaq")
-draw_pass_1 = SubResource("BoxMesh_4tb7y")
+draw_pass_1 = SubResource("QuadMesh_4tb7y")
 
-[node name="SplashArea" type="Area3D" parent="." unique_id=913322175]
+[node name="SplashArea" type="Area3D" parent="." unique_id=1999378846]
 collision_layer = 0
 collision_mask = 68
 monitorable = false
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="SplashArea" unique_id=637487626]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SplashArea" unique_id=339110833]
 shape = SubResource("SphereShape3D_hn6wy")

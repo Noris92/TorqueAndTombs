@@ -1,8 +1,23 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://models/nitro_tanks.tres" id="1_dsbq8"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/kaykit/keg_keg.res" id="1_dsbq8"]
 
-[node name="NitroTanks" type="Node3D" unique_id=977419130]
+[node name="NitroTanks" type="Node3D" unique_id=1239057145]
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1879995773]
+[node name="Tank" type="Node3D" parent="." unique_id=193057834]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -0.75, 0, 0)
+
+[node name="Prop" type="Node3D" parent="Tank" unique_id=926567950]
+
+[node name="Piece" type="MeshInstance3D" parent="Tank/Prop" unique_id=1095737090]
+transform = Transform3D(0.18888889, 0, 0, 0, 0.4388694, 0, 0, 0, 0.17, 1.9139713e-07, -0.45000017, -0.0041466616)
+mesh = ExtResource("1_dsbq8")
+
+[node name="Tank2" type="Node3D" parent="." unique_id=706985770]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0.75, 0, 0)
+
+[node name="Prop" type="Node3D" parent="Tank2" unique_id=1574841201]
+
+[node name="Piece" type="MeshInstance3D" parent="Tank2/Prop" unique_id=532899751]
+transform = Transform3D(0.18888889, 0, 0, 0, 0.4388694, 0, 0, 0, 0.17, 1.9139713e-07, -0.45000017, -0.0041466616)
 mesh = ExtResource("1_dsbq8")

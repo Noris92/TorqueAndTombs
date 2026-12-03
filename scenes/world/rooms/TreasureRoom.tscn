@@ -1,22 +1,22 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/world/BaseRoom.gd" id="1_2bruh"]
-[ext_resource type="ArrayMesh" path="res://models/rooms/TreasureRoom.tres" id="2_v7ckk"]
-[ext_resource type="ArrayMesh" path="res://models/blocker.tres" id="3_wldot"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/levels/treasure_room.res" id="2_v7ckk"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/kaykit/wall_wall.res" id="3_wldot"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/GoldCrate.tscn" id="4_cghxc"]
 [ext_resource type="Script" path="res://scripts/hazards/LootCrate.gd" id="5_ycdgo"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/ScrapPickup.tscn" id="6_8l3nj"]
 [ext_resource type="PackedScene" path="res://scenes/effects/Sparkle.tscn" id="7_87wji"]
-[ext_resource type="AudioStream" path="res://audio/purchase.tres" id="8_2fimu"]
-[ext_resource type="AudioStream" path="res://audio/hit.tres" id="9_jrdws"]
+[ext_resource type="AudioStream" path="res://assets/kenney_audio/confirmation_002.ogg" id="8_2fimu"]
+[ext_resource type="AudioStream" path="res://assets/kenney_audio/impactMetal_light_000.ogg" id="9_jrdws"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/LootCrate.tscn" id="10_v7oag"]
 [ext_resource type="PackedScene" path="res://scenes/effects/CrateBreak.tscn" id="11_ujmoj"]
-[ext_resource type="AudioStream" path="res://audio/crate.tres" id="12_m42m7"]
+[ext_resource type="AudioStream" path="res://assets/kenney_audio/impactWood_heavy_000.ogg" id="12_m42m7"]
 [ext_resource type="Script" path="res://scripts/hazards/ScrapPickup.gd" id="13_40c4d"]
-[ext_resource type="AudioStream" path="res://audio/pickup.tres" id="14_nluss"]
+[ext_resource type="AudioStream" path="res://assets/kenney_audio/pluck_001.ogg" id="14_nluss"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/SpikeTrap.tscn" id="15_medph"]
 [ext_resource type="Script" path="res://scripts/hazards/SpikeTrap.gd" id="16_blcv4"]
-[ext_resource type="AudioStream" path="res://audio/spike.tres" id="17_q4m0p"]
+[ext_resource type="AudioStream" path="res://assets/kenney_audio/impactMetal_medium_000.ogg" id="17_q4m0p"]
 [ext_resource type="PackedScene" path="res://scenes/world/props/Torch.tscn" id="18_f2l5e"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_2chp7"]
@@ -70,124 +70,156 @@ size = Vector3(8.2, 16, 1)
 [sub_resource type="BoxShape3D" id="BoxShape3D_l763q"]
 size = Vector3(48, 4, 48)
 
-[node name="TreasureRoom" type="Node3D" unique_id=199831269]
+[node name="TreasureRoom" type="Node3D" unique_id=1616891698]
 script = ExtResource("1_2bruh")
 room_footprint = Vector2(56, 56)
 enter_message = "A treasure vault! Smash the gold crates."
 
-[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=90271053]
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=78110368]
 navigation_mesh = SubResource("NavigationMesh_2chp7")
 
-[node name="Geometry" type="StaticBody3D" parent="NavigationRegion3D" unique_id=1721664274]
+[node name="Geometry" type="StaticBody3D" parent="NavigationRegion3D" unique_id=1472377910]
 collision_mask = 0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Geometry" unique_id=1946430412]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Geometry" unique_id=539998796]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 shape = SubResource("BoxShape3D_ul5bk")
 
-[node name="CollisionShape3D2" type="CollisionShape3D" parent="NavigationRegion3D/Geometry" unique_id=1940770726]
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="NavigationRegion3D/Geometry" unique_id=1095761923]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 8, -27.5)
 shape = SubResource("BoxShape3D_4xdxv")
 
-[node name="CollisionShape3D3" type="CollisionShape3D" parent="NavigationRegion3D/Geometry" unique_id=164702588]
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="NavigationRegion3D/Geometry" unique_id=35236922]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.5, 8, -16)
 shape = SubResource("BoxShape3D_36eju")
 
-[node name="CollisionShape3D4" type="CollisionShape3D" parent="NavigationRegion3D/Geometry" unique_id=1816823197]
+[node name="CollisionShape3D4" type="CollisionShape3D" parent="NavigationRegion3D/Geometry" unique_id=548023518]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 8, -27.5)
 shape = SubResource("BoxShape3D_q6scy")
 
-[node name="CollisionShape3D5" type="CollisionShape3D" parent="NavigationRegion3D/Geometry" unique_id=178936768]
+[node name="CollisionShape3D5" type="CollisionShape3D" parent="NavigationRegion3D/Geometry" unique_id=1497910206]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.5, 8, 16)
 shape = SubResource("BoxShape3D_mx8fj")
 
-[node name="CollisionShape3D6" type="CollisionShape3D" parent="NavigationRegion3D/Geometry" unique_id=1136807324]
+[node name="CollisionShape3D6" type="CollisionShape3D" parent="NavigationRegion3D/Geometry" unique_id=882828287]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 7, 27.5)
 shape = SubResource("BoxShape3D_3xc6x")
 
-[node name="CollisionShape3D7" type="CollisionShape3D" parent="NavigationRegion3D/Geometry" unique_id=1498002646]
+[node name="CollisionShape3D7" type="CollisionShape3D" parent="NavigationRegion3D/Geometry" unique_id=681337659]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 8, -16)
 shape = SubResource("BoxShape3D_cipuc")
 
-[node name="CollisionShape3D8" type="CollisionShape3D" parent="NavigationRegion3D/Geometry" unique_id=933320138]
+[node name="CollisionShape3D8" type="CollisionShape3D" parent="NavigationRegion3D/Geometry" unique_id=1391812153]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 7, 27.5)
 shape = SubResource("BoxShape3D_4fost")
 
-[node name="CollisionShape3D9" type="CollisionShape3D" parent="NavigationRegion3D/Geometry" unique_id=443062953]
+[node name="CollisionShape3D9" type="CollisionShape3D" parent="NavigationRegion3D/Geometry" unique_id=380432071]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 8, 16)
 shape = SubResource("BoxShape3D_mgumx")
 
-[node name="GeometryMesh" type="MeshInstance3D" parent="NavigationRegion3D" unique_id=567567639]
+[node name="KitMesh" type="MeshInstance3D" parent="NavigationRegion3D" unique_id=562727279]
 mesh = ExtResource("2_v7ckk")
 
-[node name="Sockets" type="Node3D" parent="." unique_id=1653587427]
+[node name="Sockets" type="Node3D" parent="." unique_id=338933189]
 
-[node name="North" type="Marker3D" parent="Sockets" unique_id=590404185]
+[node name="North" type="Marker3D" parent="Sockets" unique_id=462885238]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -28)
 
-[node name="Blocker" type="StaticBody3D" parent="Sockets/North" unique_id=84744311]
+[node name="Blocker" type="StaticBody3D" parent="Sockets/North" unique_id=2082162128]
 collision_mask = 0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Sockets/North/Blocker" unique_id=866548653]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Sockets/North/Blocker" unique_id=277358229]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0.5)
 shape = SubResource("BoxShape3D_8mp3q")
 
-[node name="Mesh" type="MeshInstance3D" parent="Sockets/North/Blocker" unique_id=1117533438]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
+[node name="Mesh" type="Node3D" parent="Sockets/North/Blocker" unique_id=756031924]
+
+[node name="Piece" type="MeshInstance3D" parent="Sockets/North/Blocker/Mesh" unique_id=1712402030]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.95, -2, 0, 0.5)
 mesh = ExtResource("3_wldot")
 
-[node name="East" type="Marker3D" parent="Sockets" unique_id=1756083396]
+[node name="Mesh2" type="Node3D" parent="Sockets/North/Blocker" unique_id=537248017]
+
+[node name="Piece" type="MeshInstance3D" parent="Sockets/North/Blocker/Mesh2" unique_id=128237658]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.95, 2, 0, 0.5)
+mesh = ExtResource("3_wldot")
+
+[node name="East" type="Marker3D" parent="Sockets" unique_id=1787168150]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 28, 0, 0)
 
-[node name="Blocker" type="StaticBody3D" parent="Sockets/East" unique_id=48125074]
+[node name="Blocker" type="StaticBody3D" parent="Sockets/East" unique_id=720444472]
 collision_mask = 0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Sockets/East/Blocker" unique_id=1265322498]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Sockets/East/Blocker" unique_id=1302898439]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0.5)
 shape = SubResource("BoxShape3D_f1lgb")
 
-[node name="Mesh" type="MeshInstance3D" parent="Sockets/East/Blocker" unique_id=195500164]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
+[node name="Mesh" type="Node3D" parent="Sockets/East/Blocker" unique_id=897026038]
+
+[node name="Piece" type="MeshInstance3D" parent="Sockets/East/Blocker/Mesh" unique_id=761378298]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.95, -2, 0, 0.5)
 mesh = ExtResource("3_wldot")
 
-[node name="South" type="Marker3D" parent="Sockets" unique_id=1246838535]
+[node name="Mesh2" type="Node3D" parent="Sockets/East/Blocker" unique_id=581128090]
+
+[node name="Piece" type="MeshInstance3D" parent="Sockets/East/Blocker/Mesh2" unique_id=528886369]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.95, 2, 0, 0.5)
+mesh = ExtResource("3_wldot")
+
+[node name="South" type="Marker3D" parent="Sockets" unique_id=1466722840]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 28)
 
-[node name="Blocker" type="StaticBody3D" parent="Sockets/South" unique_id=82414133]
+[node name="Blocker" type="StaticBody3D" parent="Sockets/South" unique_id=1582180503]
 collision_mask = 0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Sockets/South/Blocker" unique_id=1674113270]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Sockets/South/Blocker" unique_id=713855650]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0.5)
 shape = SubResource("BoxShape3D_u2hpr")
 
-[node name="Mesh" type="MeshInstance3D" parent="Sockets/South/Blocker" unique_id=1119121189]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
+[node name="Mesh" type="Node3D" parent="Sockets/South/Blocker" unique_id=1620280473]
+
+[node name="Piece" type="MeshInstance3D" parent="Sockets/South/Blocker/Mesh" unique_id=2138398429]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.95, -2, 0, 0.5)
 mesh = ExtResource("3_wldot")
 
-[node name="West" type="Marker3D" parent="Sockets" unique_id=1356722188]
+[node name="Mesh2" type="Node3D" parent="Sockets/South/Blocker" unique_id=258013026]
+
+[node name="Piece" type="MeshInstance3D" parent="Sockets/South/Blocker/Mesh2" unique_id=1282409957]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.95, 2, 0, 0.5)
+mesh = ExtResource("3_wldot")
+
+[node name="West" type="Marker3D" parent="Sockets" unique_id=1492361078]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -28, 0, 0)
 
-[node name="Blocker" type="StaticBody3D" parent="Sockets/West" unique_id=877760181]
+[node name="Blocker" type="StaticBody3D" parent="Sockets/West" unique_id=417296029]
 collision_mask = 0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Sockets/West/Blocker" unique_id=1189817273]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Sockets/West/Blocker" unique_id=1024826760]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0.5)
 shape = SubResource("BoxShape3D_eeaq7")
 
-[node name="Mesh" type="MeshInstance3D" parent="Sockets/West/Blocker" unique_id=381688800]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
+[node name="Mesh" type="Node3D" parent="Sockets/West/Blocker" unique_id=754947140]
+
+[node name="Piece" type="MeshInstance3D" parent="Sockets/West/Blocker/Mesh" unique_id=213259487]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.95, -2, 0, 0.5)
 mesh = ExtResource("3_wldot")
 
-[node name="EntranceTrigger" type="Area3D" parent="." unique_id=820500481]
+[node name="Mesh2" type="Node3D" parent="Sockets/West/Blocker" unique_id=2085761157]
+
+[node name="Piece" type="MeshInstance3D" parent="Sockets/West/Blocker/Mesh2" unique_id=205688125]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.95, 2, 0, 0.5)
+mesh = ExtResource("3_wldot")
+
+[node name="EntranceTrigger" type="Area3D" parent="." unique_id=49487931]
 collision_layer = 32
 collision_mask = 2
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="EntranceTrigger" unique_id=280619096]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EntranceTrigger" unique_id=1437343211]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 shape = SubResource("BoxShape3D_l763q")
 
-[node name="GoldCrate" type="RigidBody3D" parent="." unique_id=1186004013 instance=ExtResource("4_cghxc")]
-transform = Transform3D(0.9783371, 0, 0.20701803, 0, 1, 0, -0.20701803, 0, 0.9783371, -2.5, 0.7, -2.5)
+[node name="GoldCrate" type="RigidBody3D" parent="." unique_id=412062640 instance=ExtResource("4_cghxc")]
+transform = Transform3D(0.99195516, 0, 0.12658964, 0, 1, 0, -0.12658964, 0, 0.99195516, -2.5, 0.7, -2.5)
 collision_layer = 64
 collision_mask = 69
 mass = 20.0
@@ -199,8 +231,8 @@ break_effect = ExtResource("7_87wji")
 break_sound = ExtResource("8_2fimu")
 hit_sound = ExtResource("9_jrdws")
 
-[node name="GoldCrate2" type="RigidBody3D" parent="." unique_id=929646012 instance=ExtResource("4_cghxc")]
-transform = Transform3D(0.9893307, 0, -0.14568718, 0, 1, 0, 0.14568718, 0, 0.9893307, 2.5, 0.7, -2.5)
+[node name="GoldCrate2" type="RigidBody3D" parent="." unique_id=645300962 instance=ExtResource("4_cghxc")]
+transform = Transform3D(0.9767745, 0, -0.21426976, 0, 1, 0, 0.21426976, 0, 0.9767745, 2.5, 0.7, -2.5)
 collision_layer = 64
 collision_mask = 69
 mass = 20.0
@@ -212,8 +244,8 @@ break_effect = ExtResource("7_87wji")
 break_sound = ExtResource("8_2fimu")
 hit_sound = ExtResource("9_jrdws")
 
-[node name="GoldCrate3" type="RigidBody3D" parent="." unique_id=2046919940 instance=ExtResource("4_cghxc")]
-transform = Transform3D(0.9503991, 0, -0.311033, 0, 1, 0, 0.311033, 0, 0.9503991, -2.5, 0.7, 2.5)
+[node name="GoldCrate3" type="RigidBody3D" parent="." unique_id=856897931 instance=ExtResource("4_cghxc")]
+transform = Transform3D(0.95403194, 0, -0.29970503, 0, 1, 0, 0.29970503, 0, 0.95403194, -2.5, 0.7, 2.5)
 collision_layer = 64
 collision_mask = 69
 mass = 20.0
@@ -225,8 +257,8 @@ break_effect = ExtResource("7_87wji")
 break_sound = ExtResource("8_2fimu")
 hit_sound = ExtResource("9_jrdws")
 
-[node name="GoldCrate4" type="RigidBody3D" parent="." unique_id=1759258651 instance=ExtResource("4_cghxc")]
-transform = Transform3D(0.982816, 0, -0.184588, 0, 1, 0, 0.184588, 0, 0.982816, 2.5, 0.7, 2.5)
+[node name="GoldCrate4" type="RigidBody3D" parent="." unique_id=1274010556 instance=ExtResource("4_cghxc")]
+transform = Transform3D(0.99768496, 0, 0.06800509, 0, 1, 0, -0.06800509, 0, 0.99768496, 2.5, 0.7, 2.5)
 collision_layer = 64
 collision_mask = 69
 mass = 20.0
@@ -238,8 +270,8 @@ break_effect = ExtResource("7_87wji")
 break_sound = ExtResource("8_2fimu")
 hit_sound = ExtResource("9_jrdws")
 
-[node name="LootCrate" type="RigidBody3D" parent="." unique_id=1920114567 instance=ExtResource("10_v7oag")]
-transform = Transform3D(0.9996989, 0, -0.02453894, 0, 1, 0, 0.02453894, 0, 0.9996989, 0, 0.7, -6)
+[node name="LootCrate" type="RigidBody3D" parent="." unique_id=706153888 instance=ExtResource("10_v7oag")]
+transform = Transform3D(0.9479189, 0, 0.31851178, 0, 1, 0, -0.31851178, 0, 0.9479189, 0, 0.7, -6)
 collision_layer = 64
 collision_mask = 69
 mass = 12.0
@@ -250,8 +282,8 @@ break_effect = ExtResource("11_ujmoj")
 break_sound = ExtResource("12_m42m7")
 hit_sound = ExtResource("9_jrdws")
 
-[node name="LootCrate2" type="RigidBody3D" parent="." unique_id=1130063918 instance=ExtResource("10_v7oag")]
-transform = Transform3D(0.9999933, 0, -0.0036494588, 0, 1, 0, 0.0036494588, 0, 0.9999933, 0, 0.7, 6)
+[node name="LootCrate2" type="RigidBody3D" parent="." unique_id=614057832 instance=ExtResource("10_v7oag")]
+transform = Transform3D(0.9652852, 0, -0.26119834, 0, 1, 0, 0.26119834, 0, 0.9652852, 0, 0.7, 6)
 collision_layer = 64
 collision_mask = 69
 mass = 12.0
@@ -262,8 +294,8 @@ break_effect = ExtResource("11_ujmoj")
 break_sound = ExtResource("12_m42m7")
 hit_sound = ExtResource("9_jrdws")
 
-[node name="LootCrate3" type="RigidBody3D" parent="." unique_id=341853720 instance=ExtResource("10_v7oag")]
-transform = Transform3D(0.99949723, 0, -0.031706523, 0, 1, 0, 0.031706523, 0, 0.99949723, -6, 0.7, 0)
+[node name="LootCrate3" type="RigidBody3D" parent="." unique_id=575328666 instance=ExtResource("10_v7oag")]
+transform = Transform3D(0.97973645, 0, 0.20029116, 0, 1, 0, -0.20029116, 0, 0.97973645, -6, 0.7, 0)
 collision_layer = 64
 collision_mask = 69
 mass = 12.0
@@ -274,79 +306,79 @@ break_effect = ExtResource("11_ujmoj")
 break_sound = ExtResource("12_m42m7")
 hit_sound = ExtResource("9_jrdws")
 
-[node name="ScrapPickup" type="Node3D" parent="." unique_id=1398469332 instance=ExtResource("6_8l3nj")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.865548, 0.4, 2.4052658)
+[node name="ScrapPickup" type="Node3D" parent="." unique_id=69734551 instance=ExtResource("6_8l3nj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.364576, 0.4, 2.3037136)
 script = ExtResource("13_40c4d")
 value = 2
 pickup_sound = ExtResource("14_nluss")
 
-[node name="ScrapPickup2" type="Node3D" parent="." unique_id=554949118 instance=ExtResource("6_8l3nj")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.7872777, 0.4, 6.8797107)
+[node name="ScrapPickup2" type="Node3D" parent="." unique_id=1482267569 instance=ExtResource("6_8l3nj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.644087, 0.4, 8.520119)
 script = ExtResource("13_40c4d")
 value = 2
 pickup_sound = ExtResource("14_nluss")
 
-[node name="ScrapPickup3" type="Node3D" parent="." unique_id=721359166 instance=ExtResource("6_8l3nj")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7116315, 0.4, 11.066673)
+[node name="ScrapPickup3" type="Node3D" parent="." unique_id=776958137 instance=ExtResource("6_8l3nj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9429572, 0.4, 11.756399)
 script = ExtResource("13_40c4d")
 value = 2
 pickup_sound = ExtResource("14_nluss")
 
-[node name="ScrapPickup4" type="Node3D" parent="." unique_id=1464193702 instance=ExtResource("6_8l3nj")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2438564, 0.4, 11.069291)
+[node name="ScrapPickup4" type="Node3D" parent="." unique_id=1179738018 instance=ExtResource("6_8l3nj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.395901, 0.4, 11.819351)
 script = ExtResource("13_40c4d")
 value = 2
 pickup_sound = ExtResource("14_nluss")
 
-[node name="ScrapPickup5" type="Node3D" parent="." unique_id=265777298 instance=ExtResource("6_8l3nj")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.688005, 0.4, 9.834121)
+[node name="ScrapPickup5" type="Node3D" parent="." unique_id=1323207071 instance=ExtResource("6_8l3nj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.357714, 0.4, 8.328339)
 script = ExtResource("13_40c4d")
 value = 2
 pickup_sound = ExtResource("14_nluss")
 
-[node name="ScrapPickup6" type="Node3D" parent="." unique_id=333805827 instance=ExtResource("6_8l3nj")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5128, 0.4, 3.525869)
+[node name="ScrapPickup6" type="Node3D" parent="." unique_id=865595803 instance=ExtResource("6_8l3nj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.030037, 0.4, 3.699344)
 script = ExtResource("13_40c4d")
 value = 2
 pickup_sound = ExtResource("14_nluss")
 
-[node name="ScrapPickup7" type="Node3D" parent="." unique_id=941520183 instance=ExtResource("6_8l3nj")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.362544, 0.4, -2.7087219)
+[node name="ScrapPickup7" type="Node3D" parent="." unique_id=2057285206 instance=ExtResource("6_8l3nj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.976875, 0.4, -2.0224128)
 script = ExtResource("13_40c4d")
 value = 2
 pickup_sound = ExtResource("14_nluss")
 
-[node name="ScrapPickup8" type="Node3D" parent="." unique_id=1542473900 instance=ExtResource("6_8l3nj")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.623435, 0.4, -8.501874)
+[node name="ScrapPickup8" type="Node3D" parent="." unique_id=2013446712 instance=ExtResource("6_8l3nj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.812799, 0.4, -7.785714)
 script = ExtResource("13_40c4d")
 value = 2
 pickup_sound = ExtResource("14_nluss")
 
-[node name="ScrapPickup9" type="Node3D" parent="." unique_id=1667385093 instance=ExtResource("6_8l3nj")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.987012, 0.4, -11.887753)
+[node name="ScrapPickup9" type="Node3D" parent="." unique_id=977592536 instance=ExtResource("6_8l3nj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2221906, 0.4, -9.607347)
 script = ExtResource("13_40c4d")
 value = 2
 pickup_sound = ExtResource("14_nluss")
 
-[node name="ScrapPickup10" type="Node3D" parent="." unique_id=1332417715 instance=ExtResource("6_8l3nj")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5663016, 0.4, -12.659963)
+[node name="ScrapPickup10" type="Node3D" parent="." unique_id=72779684 instance=ExtResource("6_8l3nj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.747482, 0.4, -13.553754)
 script = ExtResource("13_40c4d")
 value = 2
 pickup_sound = ExtResource("14_nluss")
 
-[node name="ScrapPickup11" type="Node3D" parent="." unique_id=1633627696 instance=ExtResource("6_8l3nj")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.636981, 0.4, -9.776365)
+[node name="ScrapPickup11" type="Node3D" parent="." unique_id=384670057 instance=ExtResource("6_8l3nj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.770845, 0.4, -9.927889)
 script = ExtResource("13_40c4d")
 value = 2
 pickup_sound = ExtResource("14_nluss")
 
-[node name="ScrapPickup12" type="Node3D" parent="." unique_id=1622304141 instance=ExtResource("6_8l3nj")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.899929, 0.4, -3.3203192)
+[node name="ScrapPickup12" type="Node3D" parent="." unique_id=1196553991 instance=ExtResource("6_8l3nj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.253299, 0.4, -4.4449997)
 script = ExtResource("13_40c4d")
 value = 2
 pickup_sound = ExtResource("14_nluss")
 
-[node name="SpikeTrap" type="Node3D" parent="." unique_id=917073500 node_paths=PackedStringArray("audio_player") instance=ExtResource("15_medph")]
+[node name="SpikeTrap" type="Node3D" parent="." unique_id=55370209 node_paths=PackedStringArray("audio_player") instance=ExtResource("15_medph")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6, 0, 0)
 script = ExtResource("16_blcv4")
 retracted_offset = Vector3(0, -0.85, 0)
@@ -354,7 +386,7 @@ warning_offset = Vector3(0, -0.62, 0)
 audio_player = NodePath("Audio")
 extend_sound = ExtResource("17_q4m0p")
 
-[node name="SpikeTrap2" type="Node3D" parent="." unique_id=2094746321 node_paths=PackedStringArray("audio_player") instance=ExtResource("15_medph")]
+[node name="SpikeTrap2" type="Node3D" parent="." unique_id=647700857 node_paths=PackedStringArray("audio_player") instance=ExtResource("15_medph")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 0, 0)
 script = ExtResource("16_blcv4")
 start_delay = 1.0
@@ -363,14 +395,14 @@ warning_offset = Vector3(0, -0.62, 0)
 audio_player = NodePath("Audio")
 extend_sound = ExtResource("17_q4m0p")
 
-[node name="Torch" type="Node3D" parent="." unique_id=157471216 instance=ExtResource("18_f2l5e")]
+[node name="Torch" type="Node3D" parent="." unique_id=1245284128 instance=ExtResource("18_f2l5e")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 2.6, -26.95)
 
-[node name="Torch2" type="Node3D" parent="." unique_id=379957624 instance=ExtResource("18_f2l5e")]
+[node name="Torch2" type="Node3D" parent="." unique_id=1287057482 instance=ExtResource("18_f2l5e")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 2.6, -26.95)
 
-[node name="Torch3" type="Node3D" parent="." unique_id=1582643060 instance=ExtResource("18_f2l5e")]
+[node name="Torch3" type="Node3D" parent="." unique_id=1504678454 instance=ExtResource("18_f2l5e")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -14, 1.3, 26.95)
 
-[node name="Torch4" type="Node3D" parent="." unique_id=1591916089 instance=ExtResource("18_f2l5e")]
+[node name="Torch4" type="Node3D" parent="." unique_id=624307613 instance=ExtResource("18_f2l5e")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 14, 1.3, 26.95)

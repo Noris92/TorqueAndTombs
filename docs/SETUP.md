@@ -15,7 +15,8 @@ Drop the whole folder into your project, e.g. `res://scripts/`:
 scripts/
   autoload/     PlayerData.gd, GameManager.gd
   resources/    WeaponResource.gd, UpgradeResource.gd, WaveData.gd, SpawnGroup.gd
-  player/       PlayerVehicle.gd, WeaponMount.gd, TurretController.gd, RocketLauncher.gd, IsometricCamera.gd
+  player/       PlayerVehicle.gd, WeaponMount.gd, PlayerWeapon.gd, MainGun.gd, RocketLauncher.gd, TurretController.gd,
+            AimProvider.gd, TargetSelector.gd, DriftModule.gd, BoostTank.gd, IsometricCamera.gd
   projectiles/  Bullet.gd, Rocket.gd
   enemies/      BaseEnemy.gd, RammerEnemy.gd, RangedEnemy.gd, TrainingDummy.gd, WaveSpawner.gd
   world/        BaseRoom.gd, ArenaRoom.gd, ExitRoom.gd, DungeonGenerator.gd, Door.gd, Teleporter.gd, TutorialLevel.gd
@@ -61,7 +62,8 @@ anything up. If you add them yourself in Project Settings > Input Map, your bind
 | `steer_right` | D, Right         | Left stick    |
 | `drift`       | Space            | A             |
 | `boost`       | Shift            | X             |
-| `fire_rocket` | E, Right mouse   | RB            |
+| `fire_main`   | J, Left mouse    | RB            |
+| `fire_rocket` | E, Right mouse   | LB            |
 | `interact`    | F                | Y             |
 | `toggle_shop` | Tab              | Back/Select   |
 | `pause`       | Esc, P           | Start         |
@@ -90,7 +92,7 @@ Name them in Project Settings > Layer Names > 3D Physics:
 | Rocket's SplashArea | none | 3, 7 |
 | Enemy projectile (Area3D) | 5 | 1, 2 (RangedEnemy sets the mask to 1+2 automatically) |
 | Enemy shell's SplashArea | none | 2 |
-| Turret DetectionArea | none | 3 |
+| Turret DetectionArea | none | 3, 7 |
 | EntranceTrigger, ShopZone, Teleporter, BoostPad | 6 | 2 |
 | LavaPit, Spike HurtArea | 6 | 2, 3 |
 
@@ -125,12 +127,14 @@ PlayerVehicle (CharacterBody3D) [PlayerVehicle.gd]         layer 2, mask 1,3,7
 │   │   ├── RoofMount (Node3D)
 │   │   ├── FrontMount (Node3D)
 │   │   └── SideMounts (Node3D)
-│   ├── RoofTurret (Node3D) [TurretController.gd]     slot_name = "turret", weapon = autocannon.tres
+│   ├── MainGun (Node3D) [MainGun.gd]                 slot_name = "main", weapon = autocannon.tres
+│   │   ├── **Muzzle** (Marker3D), **AimReticle** (Node3D)
+│   ├── RoofTurret (Node3D) [TurretController.gd]     weapon = auto_turret.tres, shown once bought
 │   │   ├── TurretMesh (MeshInstance3D)
 │   │   ├── **Muzzle** (Marker3D)      ← at the barrel tip, -Z pointing out of the barrel
 │   │   ├── MuzzleFlash (GPUParticles3D, One Shot)    → muzzle_flash
 │   │   ├── FireSound (AudioStreamPlayer3D)           → audio_player
-│   │   └── **DetectionArea** (Area3D)  mask 3, Monitorable OFF
+│   │   └── **DetectionArea** (Area3D)  mask 3,7, Monitorable OFF
 │   │       └── CollisionShape3D (SphereShape3D, radius set from weapon.detection_range)
 │   └── RocketLauncher (Node3D) [RocketLauncher.gd]   slot_name = "rocket", weapon = rocket.tres
 │       ├── LauncherMesh (MeshInstance3D)
@@ -425,9 +429,10 @@ Right-click in the FileSystem > **New Resource...** and pick the class.
 
 | File | projectile_scene | damage | fire_rate | speed | splash_radius | detection_range |
 |------|------------------|--------|-----------|-------|---------------|-----------------|
-| `autocannon.tres` | Bullet.tscn | 8  | 6   | 45 | 0   | 16 |
-| `rocket.tres`     | Rocket.tscn | 40 | 0.8 | 28 | 3.5 | – |
-| `twin_cannon.tres` (unlock) | Bullet.tscn | 7 | 9 | 50 | 0 | 18 (projectiles_per_shot 2, spread 4) |
+| `autocannon.tres` | Bullet.tscn | 10 | 4    | 40 | 0 | – |
+| `rocket_pod.tres` | Rocket.tscn | 35 | 0.83 | 30 | 4 | – |
+| `twin_cannon.tres` (unlock) | Bullet.tscn | 7 | 5 | 45 | 0 | – (projectiles_per_shot 2, spread 3) |
+| `auto_turret.tres` | Bullet.tscn | 6 | 3 | 45 | 0 | 15 (turn_speed 4 rad/s) |
 
 **Upgrades** (`res://data/upgrades/`, these appear in the shop automatically)
 
@@ -442,7 +447,9 @@ Right-click in the FileSystem > **New Resource...** and pick the class.
 | `drift_tires.tres`     | TIRES | drift_factor | 0.03 | FLAT | 30 | 3 |
 | `hot_rounds.tres`      | WEAPONS | weapon_damage_multiplier | 0.15 | FLAT | 50 | 5 |
 | `rapid_loader.tres`    | WEAPONS | fire_rate_multiplier | 0.1 | PERCENT | 50 | 5 |
-| `twin_cannon_unlock.tres` | WEAPONS | none | 0 | FLAT | 150 | 1 (weapon_unlock = twin_cannon.tres, weapon_slot = "turret", visual_scene = TwinCannonMesh.tscn, visual_attach_point = "RoofMount") |
+| `twin_cannon_unlock.tres` | WEAPONS | none | 0 | FLAT | 160 | 1 (weapon_unlock = twin_cannon.tres, weapon_slot = "main") |
+| `auto_turret.tres` | WEAPONS | none | 0 | FLAT | 220 | 1 (unlock_flag = "auto_turret") |
+| `gunner_rig.tres` | WEAPONS | none | 0 | FLAT | 160 | 1 (unlock_flag = "gunner_rig") |
 
 **Waves** go directly on a WaveSpawner: `waves` > Add Element > New WaveData > `groups` > New
 SpawnGroup > set enemy_scene + count.

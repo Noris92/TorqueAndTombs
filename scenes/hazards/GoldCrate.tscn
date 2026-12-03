@@ -1,45 +1,53 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/hazards/LootCrate.gd" id="1_7av5d"]
-[ext_resource type="PackedScene" path="res://scenes/hazards/ScrapPickup.tscn" id="2_15nes"]
-[ext_resource type="PackedScene" path="res://scenes/effects/Sparkle.tscn" id="3_nn5e1"]
-[ext_resource type="AudioStream" path="res://audio/purchase.tres" id="4_wq5nt"]
-[ext_resource type="AudioStream" path="res://audio/hit.tres" id="5_hvor7"]
-[ext_resource type="ArrayMesh" path="res://models/gold_crate.tres" id="6_shgi0"]
+[ext_resource type="Script" path="res://scripts/hazards/LootCrate.gd" id="1_15nes"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/ScrapPickup.tscn" id="2_nn5e1"]
+[ext_resource type="PackedScene" path="res://scenes/effects/Sparkle.tscn" id="3_wq5nt"]
+[ext_resource type="AudioStream" path="res://assets/kenney_audio/confirmation_002.ogg" id="4_hvor7"]
+[ext_resource type="AudioStream" path="res://assets/kenney_audio/impactMetal_light_000.ogg" id="5_shgi0"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/kaykit/chest_gold_chest_gold.res" id="6_1nkme"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/kaykit/chest_gold_chest_gold_lid.res" id="7_ff6g2"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_1nkme"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_mrlng"]
 size = Vector3(1.4, 1.4, 1.4)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_ff6g2"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_4jpat"]
 size = Vector3(1.7, 1.7, 1.7)
 
-[node name="GoldCrate" type="RigidBody3D" unique_id=1186004013]
+[node name="GoldCrate" type="RigidBody3D" unique_id=412062640]
 collision_layer = 64
 collision_mask = 69
 mass = 20.0
-script = ExtResource("1_7av5d")
+script = ExtResource("1_15nes")
 max_health = 30.0
 scrap_value = 25
-scrap_pickup_scene = ExtResource("2_15nes")
-break_effect = ExtResource("3_nn5e1")
-break_sound = ExtResource("4_wq5nt")
-hit_sound = ExtResource("5_hvor7")
+scrap_pickup_scene = ExtResource("2_nn5e1")
+break_effect = ExtResource("3_wq5nt")
+break_sound = ExtResource("4_hvor7")
+hit_sound = ExtResource("5_shgi0")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1639913256]
-shape = SubResource("BoxShape3D_1nkme")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1913470989]
+shape = SubResource("BoxShape3D_mrlng")
 
-[node name="TouchArea" type="Area3D" parent="." unique_id=715927204]
+[node name="TouchArea" type="Area3D" parent="." unique_id=932895175]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="TouchArea" unique_id=1167064521]
-shape = SubResource("BoxShape3D_ff6g2")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TouchArea" unique_id=1117797088]
+shape = SubResource("BoxShape3D_4jpat")
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=747247113]
-mesh = ExtResource("6_shgi0")
+[node name="Mesh" type="Node3D" parent="." unique_id=463865542]
 
-[node name="Light" type="OmniLight3D" parent="." unique_id=1159933249]
+[node name="Piece" type="MeshInstance3D" parent="Mesh" unique_id=710645688]
+transform = Transform3D(0.82352936, 0, 0, 0, 0.8461537, 0, 0, 0, 0.8299882, 0, -0.6999998, -0.019007657)
+mesh = ExtResource("6_1nkme")
+
+[node name="Piece2" type="MeshInstance3D" parent="Mesh" unique_id=168696432]
+transform = Transform3D(0.82352936, 0, 0, 0, 0.8461537, 0, 0, 0, 0.8299882, 0, -0.27692297, -0.48785406)
+mesh = ExtResource("7_ff6g2")
+
+[node name="Light" type="OmniLight3D" parent="." unique_id=1244489621]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 light_color = Color(1, 0.8, 0.3, 1)
 light_energy = 1.2

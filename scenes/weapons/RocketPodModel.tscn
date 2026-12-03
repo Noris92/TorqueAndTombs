@@ -1,8 +1,19 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://models/rocket_pod.tres" id="1_5np5r"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/rocket_pod/middle_missile_turret_1.res" id="1_4e004"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/rocket_pod/guns_missile_turret_1.res" id="2_6jkca"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/rocket_pod/head_missile_turret_1.res" id="3_y5r5s"]
 
-[node name="RocketPodModel" type="Node3D" unique_id=2023080166]
+[node name="RocketPodModel" type="Node3D" unique_id=1378165831]
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1193522101]
-mesh = ExtResource("1_5np5r")
+[node name="MiddleMissileTurret1" type="MeshInstance3D" parent="." unique_id=98491867]
+transform = Transform3D(-0.23, 0, 0, 0, 0.23, 0, 0, 0, -0.23, -0.03005993, 0.08747439, -0.009938012)
+mesh = ExtResource("1_4e004")
+
+[node name="GunsMissileTurret1" type="MeshInstance3D" parent="." unique_id=1135030651]
+transform = Transform3D(-0.23, 0, 0, 0, 0.23, 0, 0, 0, -0.23, -0.030074934, 0.4193075, -0.016171748)
+mesh = ExtResource("2_6jkca")
+
+[node name="HeadMissileTurret1" type="MeshInstance3D" parent="." unique_id=1192255413]
+transform = Transform3D(-0.23, 0, 0, 0, 0.23, 0, 0, 0, -0.23, -0.03005956, 0.30597234, -0.12533784)
+mesh = ExtResource("3_y5r5s")

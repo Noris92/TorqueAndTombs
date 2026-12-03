@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/OptionsMenu.tscn" id="3_cctyv"]
 [ext_resource type="Script" path="res://scripts/ui/OptionsMenu.gd" id="4_csaq8"]
 
-[node name="PauseMenu" type="CanvasLayer" unique_id=901041888 node_paths=PackedStringArray("panel", "resume_button", "options_button", "abandon_button", "main_menu_button", "options_menu")]
+[node name="PauseMenu" type="CanvasLayer" unique_id=294248943 node_paths=PackedStringArray("panel", "resume_button", "options_button", "abandon_button", "main_menu_button", "options_menu")]
 script = ExtResource("1_5twic")
 panel = NodePath("Root")
 resume_button = NodePath("Root/Center/Panel/VBox/ResumeButton")
@@ -14,60 +14,60 @@ abandon_button = NodePath("Root/Center/Panel/VBox/AbandonButton")
 main_menu_button = NodePath("Root/Center/Panel/VBox/MainMenuButton")
 options_menu = NodePath("OptionsMenu")
 
-[node name="Root" type="Control" parent="." unique_id=931337987]
+[node name="Root" type="Control" parent="." unique_id=1404569087]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 theme = ExtResource("2_v5pi0")
 
-[node name="Dim" type="ColorRect" parent="Root" unique_id=1123036809]
+[node name="Dim" type="ColorRect" parent="Root" unique_id=927383013]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0, 0, 0, 0.6)
 
-[node name="Center" type="CenterContainer" parent="Root" unique_id=945855732]
+[node name="Center" type="CenterContainer" parent="Root" unique_id=595241267]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="Panel" type="PanelContainer" parent="Root/Center" unique_id=49941265]
+[node name="Panel" type="PanelContainer" parent="Root/Center" unique_id=1478506287]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 
-[node name="VBox" type="VBoxContainer" parent="Root/Center/Panel" unique_id=2069833574]
+[node name="VBox" type="VBoxContainer" parent="Root/Center/Panel" unique_id=746092758]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Title" type="Label" parent="Root/Center/Panel/VBox" unique_id=1260673456]
+[node name="Title" type="Label" parent="Root/Center/Panel/VBox" unique_id=710674560]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.65, 0.2, 1)
 theme_override_font_sizes/font_size = 36
 text = "PAUSED"
 horizontal_alignment = 1
 
-[node name="ResumeButton" type="Button" parent="Root/Center/Panel/VBox" unique_id=1648735649]
+[node name="ResumeButton" type="Button" parent="Root/Center/Panel/VBox" unique_id=883463028]
 custom_minimum_size = Vector2(280, 52)
 layout_mode = 2
 text = "Resume"
 
-[node name="OptionsButton" type="Button" parent="Root/Center/Panel/VBox" unique_id=637327118]
+[node name="OptionsButton" type="Button" parent="Root/Center/Panel/VBox" unique_id=107056817]
 custom_minimum_size = Vector2(280, 52)
 layout_mode = 2
 text = "Options"
 
-[node name="AbandonButton" type="Button" parent="Root/Center/Panel/VBox" unique_id=1015446470]
+[node name="AbandonButton" type="Button" parent="Root/Center/Panel/VBox" unique_id=1389879650]
 custom_minimum_size = Vector2(280, 52)
 layout_mode = 2
 text = "Abandon Run"
 
-[node name="MainMenuButton" type="Button" parent="Root/Center/Panel/VBox" unique_id=1762854114]
+[node name="MainMenuButton" type="Button" parent="Root/Center/Panel/VBox" unique_id=1090171122]
 custom_minimum_size = Vector2(280, 52)
 layout_mode = 2
 text = "Main Menu"
 
-[node name="OptionsMenu" type="Control" parent="." unique_id=2012531128 node_paths=PackedStringArray("master_slider", "music_slider", "sfx_slider", "fullscreen_toggle", "vsync_toggle", "back_button") instance=ExtResource("3_cctyv")]
+[node name="OptionsMenu" type="Control" parent="." unique_id=647817794 node_paths=PackedStringArray("master_slider", "music_slider", "sfx_slider", "fullscreen_toggle", "vsync_toggle", "back_button", "aim_assist_toggle", "target_breakables_toggle") instance=ExtResource("3_cctyv")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -80,3 +80,5 @@ sfx_slider = NodePath("Center/Panel/VBox/Grid/SFXSlider")
 fullscreen_toggle = NodePath("Center/Panel/VBox/Fullscreen")
 vsync_toggle = NodePath("Center/Panel/VBox/VSync")
 back_button = NodePath("Center/Panel/VBox/BackButton")
+aim_assist_toggle = NodePath("Center/Panel/VBox/AimAssist")
+target_breakables_toggle = NodePath("Center/Panel/VBox/TargetBreakables")

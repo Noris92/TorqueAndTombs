@@ -1,8 +1,24 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://models/spoiler.tres" id="1_qrj1k"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/kaykit/column_column.res" id="1_p00vi"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/kaykit/barrier_barrier.res" id="2_8mswo"]
 
-[node name="Spoiler" type="Node3D" unique_id=2060039216]
+[node name="Spoiler" type="Node3D" unique_id=468555911]
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=2130809107]
-mesh = ExtResource("1_qrj1k")
+[node name="Post" type="Node3D" parent="." unique_id=792871562]
+
+[node name="Piece" type="MeshInstance3D" parent="Post" unique_id=1911582210]
+transform = Transform3D(0.17142856, 0, 0, 0, 0.24999999, 0, 0, 0, 0.17142856, -0.55, -0.004999995, 0)
+mesh = ExtResource("1_p00vi")
+
+[node name="Post2" type="Node3D" parent="." unique_id=1273338542]
+
+[node name="Piece" type="MeshInstance3D" parent="Post2" unique_id=891891263]
+transform = Transform3D(0.17142856, 0, 0, 0, 0.24999999, 0, 0, 0, 0.17142856, 0.55, -0.004999995, 0)
+mesh = ExtResource("1_p00vi")
+
+[node name="Wing" type="Node3D" parent="." unique_id=1655344961]
+
+[node name="Piece" type="MeshInstance3D" parent="Wing" unique_id=1620318400]
+transform = Transform3D(0.45, 0, 0, 0, 0.12727273, 0, 0, 0, 0.9, 0, 0.33, 0.05)
+mesh = ExtResource("2_8mswo")

@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/derived/auto_turret/middle_plasma_turret_1.res" id="1_sk8q3"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/auto_turret/plasma_ammo_plasma_turret_1.res" id="2_rfplc"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/auto_turret/storage_plasma_turret_1.res" id="3_jvvln"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/auto_turret/gun_plasma_turret_1.res" id="4_fnl2j"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/auto_turret/laser_sight_plasma_turret_1.res" id="5_igknf"]
+
+[node name="AutoTurretModel" type="Node3D" unique_id=1342326057]
+
+[node name="MiddlePlasmaTurret1" type="MeshInstance3D" parent="." unique_id=801158253]
+transform = Transform3D(-0.28, 0, 0, 0, 0.28, 0, 0, 0, -0.28, 0.00071880856, 0.27837527, 0.11120584)
+mesh = ExtResource("1_sk8q3")
+
+[node name="PlasmaAmmoPlasmaTurret1" type="MeshInstance3D" parent="." unique_id=364139531]
+transform = Transform3D(-0.28, 0, 0, 0, 0.28, 0, 0, 0, -0.28, -0.00132352, 0.55767953, 0.117810264)
+mesh = ExtResource("2_rfplc")
+
+[node name="StoragePlasmaTurret1" type="MeshInstance3D" parent="." unique_id=610008658]
+transform = Transform3D(-0.28, 0, 0, 0, 0.28, 0, 0, 0, -0.28, 0, 0.6472559, -0.043921378)
+mesh = ExtResource("3_jvvln")
+
+[node name="GunPlasmaTurret1" type="MeshInstance3D" parent="." unique_id=460795107]
+transform = Transform3D(-0.28, 0, 0, 0, 0.28, 0, 0, 0, -0.28, 0, 0.5178616, -0.16287571)
+mesh = ExtResource("4_fnl2j")
+
+[node name="LaserSightPlasmaTurret1" type="MeshInstance3D" parent="." unique_id=2093188385]
+transform = Transform3D(-0.28, 0, 0, 0, 0.28, 0, 0, 0, -0.28, -0.35741165, 0.49092698, -0.5850237)
+mesh = ExtResource("5_igknf")

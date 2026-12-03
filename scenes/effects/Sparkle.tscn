@@ -29,19 +29,19 @@ scale_max = 1.2
 scale_curve = SubResource("CurveTexture_gqofn")
 color_ramp = SubResource("GradientTexture1D_k5gj0")
 
-[sub_resource type="BoxMesh" id="BoxMesh_htimu"]
+[sub_resource type="QuadMesh" id="QuadMesh_htimu"]
 material = ExtResource("2_5bl32")
-size = Vector3(0.15, 0.15, 0.15)
+size = Vector2(0.36, 0.36)
 
-[node name="Sparkle" type="Node3D" unique_id=786341204]
+[node name="Sparkle" type="Node3D" unique_id=571422721]
 script = ExtResource("1_a3wjk")
 lifetime = 1.5
 
-[node name="Sparks" type="GPUParticles3D" parent="." unique_id=1994537189]
+[node name="Sparks" type="GPUParticles3D" parent="." unique_id=630270371]
 emitting = false
 amount = 30
 one_shot = true
 explosiveness = 0.8
 visibility_aabb = AABB(-10, -10, -10, 20, 20, 20)
 process_material = SubResource("ParticleProcessMaterial_mjx7k")
-draw_pass_1 = SubResource("BoxMesh_htimu")
+draw_pass_1 = SubResource("QuadMesh_htimu")

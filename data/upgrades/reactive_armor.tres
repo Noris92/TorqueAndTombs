@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="UpgradeResource" format=3]
 
-[ext_resource type="Texture2D" path="res://data/upgrade_icons/reactive_armor.tres" id="1_ul42o"]
+[ext_resource type="Texture2D" path="res://assets/kenney_icons/locked.png" id="1_ul42o"]
 [ext_resource type="Script" path="res://scripts/resources/UpgradeResource.gd" id="2_mcgnt"]
 [ext_resource type="PackedScene" path="res://scenes/upgrades/RamPlow.tscn" id="3_vt1bv"]
 

@@ -1,17 +1,59 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://models/torch.tres" id="1_3tqjq"]
-[ext_resource type="Script" path="res://scripts/effects/Flicker.gd" id="2_lybsn"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/kaykit/torch_mounted_torch_mounted.res" id="1_lybsn"]
+[ext_resource type="Material" path="res://materials/particle_glow.tres" id="2_xcq2f"]
+[ext_resource type="Script" path="res://scripts/effects/Flicker.gd" id="3_7caay"]
 
-[node name="Torch" type="Node3D" unique_id=157471216]
+[sub_resource type="Gradient" id="Gradient_0hybp"]
+colors = PackedColorArray(1, 0.75, 0.25, 1, 1, 0.2, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=2088360210]
-mesh = ExtResource("1_3tqjq")
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_rvhi2"]
+gradient = SubResource("Gradient_0hybp")
 
-[node name="Light" type="OmniLight3D" parent="." unique_id=1918929605]
+[sub_resource type="Curve" id="Curve_e1djn"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.05), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_1lyhv"]
+curve = SubResource("Curve_e1djn")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_qyjjh"]
+emission_shape = 1
+emission_sphere_radius = 0.05
+direction = Vector3(0, 1, 0)
+spread = 12.0
+initial_velocity_min = 0.4
+initial_velocity_max = 0.9
+gravity = Vector3(0, 1, 0)
+scale_min = 0.6
+scale_max = 1.2
+scale_curve = SubResource("CurveTexture_1lyhv")
+color_ramp = SubResource("GradientTexture1D_rvhi2")
+
+[sub_resource type="QuadMesh" id="QuadMesh_5jy2g"]
+material = ExtResource("2_xcq2f")
+size = Vector2(0.33600003, 0.33600003)
+
+[node name="Torch" type="Node3D" unique_id=1245284128]
+
+[node name="Mesh" type="Node3D" parent="." unique_id=144222084]
+
+[node name="Piece" type="MeshInstance3D" parent="Mesh" unique_id=374281949]
+transform = Transform3D(0.8177605, 0, 0, 0, 0.8941456, 0, 0, 0, 0.8930884, -4.216211e-06, -0.034503035, 0.025000006)
+mesh = ExtResource("1_lybsn")
+
+[node name="Flame" type="GPUParticles3D" parent="." unique_id=1339875728]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0.45)
+amount = 10
+lifetime = 0.5
+visibility_aabb = AABB(-10, -10, -10, 20, 20, 20)
+process_material = SubResource("ParticleProcessMaterial_qyjjh")
+draw_pass_1 = SubResource("QuadMesh_5jy2g")
+
+[node name="Light" type="OmniLight3D" parent="." unique_id=1620724484]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0.45)
 light_color = Color(1, 0.62, 0.3, 1)
 light_energy = 2.2
 omni_range = 11.0
 omni_attenuation = 1.2
-script = ExtResource("2_lybsn")
+script = ExtResource("3_7caay")

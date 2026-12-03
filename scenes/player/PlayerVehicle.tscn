@@ -1,37 +1,53 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/player/PlayerVehicle.gd" id="1_tjkl6"]
-[ext_resource type="PackedScene" path="res://scenes/effects/BigExplosion.tscn" id="2_od1wg"]
-[ext_resource type="ArrayMesh" path="res://models/buggy_body.tres" id="3_sdv4m"]
-[ext_resource type="ArrayMesh" path="res://models/wheel.tres" id="4_pqepj"]
-[ext_resource type="Material" path="res://materials/particle.tres" id="5_v54pt"]
-[ext_resource type="Material" path="res://materials/particle_glow.tres" id="6_4n86c"]
-[ext_resource type="Script" path="res://scripts/player/TurretController.gd" id="7_wgtes"]
-[ext_resource type="Resource" path="res://data/weapons/autocannon.tres" id="8_w20uy"]
-[ext_resource type="AudioStream" path="res://audio/shoot.tres" id="9_vo01w"]
-[ext_resource type="Script" path="res://scripts/player/RocketLauncher.gd" id="10_tkl2g"]
-[ext_resource type="Resource" path="res://data/weapons/rocket_pod.tres" id="11_xqcoj"]
-[ext_resource type="ArrayMesh" path="res://models/aim_reticle.tres" id="12_hwl1l"]
-[ext_resource type="AudioStream" path="res://audio/rocket.tres" id="13_jy5hl"]
-[ext_resource type="AudioStream" path="res://audio/engine.tres" id="14_6b7nw"]
+[ext_resource type="Script" path="res://scripts/player/PlayerVehicle.gd" id="1_mav0p"]
+[ext_resource type="PackedScene" path="res://scenes/effects/BigExplosion.tscn" id="2_hcaa8"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/truck_body.res" id="3_smot3"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/snorkel.res" id="4_ff0jf"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/bumper.res" id="5_bpm1f"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/spot_lights.res" id="6_asxq0"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/spot_light.res" id="7_e3wah"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/spot_lights_001.res" id="8_6g1wo"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/rear_bar.res" id="9_w1yls"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/spot_light_002.res" id="10_vqmao"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/spot_light_003.res" id="11_iblu0"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/spot_light_004.res" id="12_x21n5"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/spot_light_005.res" id="13_rtnbh"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/side_mirror_002.res" id="14_yj55i"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/front_tire.res" id="15_x3rsq"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/rear_tire.res" id="16_4ikx6"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/front_tire_001.res" id="17_y8qcc"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/rear_tire_001.res" id="18_a8352"]
+[ext_resource type="Material" path="res://materials/particle.tres" id="19_wp10n"]
+[ext_resource type="Material" path="res://materials/particle_glow.tres" id="20_ghdvp"]
+[ext_resource type="Script" path="res://scripts/player/MainGun.gd" id="21_0nnl0"]
+[ext_resource type="Resource" path="res://data/weapons/autocannon.tres" id="22_8n4a1"]
+[ext_resource type="Texture2D" path="res://assets/kenney_icons/target.png" id="23_3kkqk"]
+[ext_resource type="AudioStream" path="res://assets/kenney_audio/laserSmall_001.ogg" id="24_dhmlj"]
+[ext_resource type="Script" path="res://scripts/player/RocketLauncher.gd" id="25_on3hn"]
+[ext_resource type="Resource" path="res://data/weapons/rocket_pod.tres" id="26_wu3ir"]
+[ext_resource type="AudioStream" path="res://assets/kenney_audio/thrusterFire_000.ogg" id="27_hyq4t"]
+[ext_resource type="Script" path="res://scripts/player/TurretController.gd" id="28_70ivp"]
+[ext_resource type="Resource" path="res://data/weapons/auto_turret.tres" id="29_0ugbg"]
+[ext_resource type="AudioStream" path="res://assets/derived/audio/engine_loop.res" id="30_8j7bm"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_bssfi"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_xbv7t"]
 size = Vector3(1.9, 1, 3.3)
 
-[sub_resource type="Gradient" id="Gradient_w8hpn"]
+[sub_resource type="Gradient" id="Gradient_qehk4"]
 colors = PackedColorArray(0.8, 0.75, 0.7, 0.7, 0.5, 0.48, 0.45, 0)
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_mav0p"]
-gradient = SubResource("Gradient_w8hpn")
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_37qsh"]
+gradient = SubResource("Gradient_qehk4")
 
-[sub_resource type="Curve" id="Curve_hcaa8"]
+[sub_resource type="Curve" id="Curve_ehsjq"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.05), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="CurveTexture" id="CurveTexture_smot3"]
-curve = SubResource("Curve_hcaa8")
+[sub_resource type="CurveTexture" id="CurveTexture_vsejx"]
+curve = SubResource("Curve_ehsjq")
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ff0jf"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_t3rum"]
 emission_shape = 1
 emission_sphere_radius = 0.2
 direction = Vector3(0, 1, 0)
@@ -41,27 +57,27 @@ initial_velocity_max = 1.5
 gravity = Vector3(0, 1.2, 0)
 scale_min = 0.6
 scale_max = 1.2
-scale_curve = SubResource("CurveTexture_smot3")
-color_ramp = SubResource("GradientTexture1D_mav0p")
+scale_curve = SubResource("CurveTexture_vsejx")
+color_ramp = SubResource("GradientTexture1D_37qsh")
 
-[sub_resource type="BoxMesh" id="BoxMesh_bpm1f"]
-material = ExtResource("5_v54pt")
-size = Vector3(0.45, 0.45, 0.45)
+[sub_resource type="QuadMesh" id="QuadMesh_ghgdj"]
+material = ExtResource("19_wp10n")
+size = Vector2(1.08, 1.08)
 
-[sub_resource type="Gradient" id="Gradient_asxq0"]
+[sub_resource type="Gradient" id="Gradient_x4yom"]
 colors = PackedColorArray(0.8, 0.75, 0.7, 0.7, 0.5, 0.48, 0.45, 0)
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_e3wah"]
-gradient = SubResource("Gradient_asxq0")
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_ufycq"]
+gradient = SubResource("Gradient_x4yom")
 
-[sub_resource type="Curve" id="Curve_6g1wo"]
+[sub_resource type="Curve" id="Curve_jpmf8"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.05), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="CurveTexture" id="CurveTexture_w1yls"]
-curve = SubResource("Curve_6g1wo")
+[sub_resource type="CurveTexture" id="CurveTexture_q3tf8"]
+curve = SubResource("Curve_jpmf8")
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_vqmao"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_y2wfw"]
 emission_shape = 1
 emission_sphere_radius = 0.2
 direction = Vector3(0, 1, 0)
@@ -71,27 +87,87 @@ initial_velocity_max = 1.5
 gravity = Vector3(0, 1.2, 0)
 scale_min = 0.6
 scale_max = 1.2
-scale_curve = SubResource("CurveTexture_w1yls")
-color_ramp = SubResource("GradientTexture1D_e3wah")
+scale_curve = SubResource("CurveTexture_q3tf8")
+color_ramp = SubResource("GradientTexture1D_ufycq")
 
-[sub_resource type="BoxMesh" id="BoxMesh_iblu0"]
-material = ExtResource("5_v54pt")
-size = Vector3(0.45, 0.45, 0.45)
+[sub_resource type="QuadMesh" id="QuadMesh_3mc4a"]
+material = ExtResource("19_wp10n")
+size = Vector2(1.08, 1.08)
 
-[sub_resource type="Gradient" id="Gradient_x21n5"]
+[sub_resource type="Gradient" id="Gradient_fl1r2"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_38oxr"]
+gradient = SubResource("Gradient_fl1r2")
+
+[sub_resource type="Curve" id="Curve_glttj"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.05), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_ms02v"]
+curve = SubResource("Curve_glttj")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ut2a4"]
+emission_shape = 1
+emission_sphere_radius = 0.1
+direction = Vector3(0, 0.6, 1)
+spread = 35.0
+initial_velocity_min = 2.0
+initial_velocity_max = 5.0
+gravity = Vector3(0, -9, 0)
+scale_min = 0.6
+scale_max = 1.2
+scale_curve = SubResource("CurveTexture_ms02v")
+color_ramp = SubResource("GradientTexture1D_38oxr")
+
+[sub_resource type="QuadMesh" id="QuadMesh_mafqm"]
+material = ExtResource("20_ghdvp")
+size = Vector2(0.24000001, 0.24000001)
+
+[sub_resource type="Gradient" id="Gradient_71xru"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_o5lrs"]
+gradient = SubResource("Gradient_71xru")
+
+[sub_resource type="Curve" id="Curve_647vk"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.05), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_ekrmn"]
+curve = SubResource("Curve_647vk")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_jrq13"]
+emission_shape = 1
+emission_sphere_radius = 0.1
+direction = Vector3(0, 0.6, 1)
+spread = 35.0
+initial_velocity_min = 2.0
+initial_velocity_max = 5.0
+gravity = Vector3(0, -9, 0)
+scale_min = 0.6
+scale_max = 1.2
+scale_curve = SubResource("CurveTexture_ekrmn")
+color_ramp = SubResource("GradientTexture1D_o5lrs")
+
+[sub_resource type="QuadMesh" id="QuadMesh_r8mqj"]
+material = ExtResource("20_ghdvp")
+size = Vector2(0.24000001, 0.24000001)
+
+[sub_resource type="Gradient" id="Gradient_a8ksy"]
 colors = PackedColorArray(0.5, 0.9, 1, 1, 1, 0.4, 0.1, 0)
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_rtnbh"]
-gradient = SubResource("Gradient_x21n5")
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_xur7x"]
+gradient = SubResource("Gradient_a8ksy")
 
-[sub_resource type="Curve" id="Curve_yj55i"]
+[sub_resource type="Curve" id="Curve_kfakc"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.05), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="CurveTexture" id="CurveTexture_x3rsq"]
-curve = SubResource("Curve_yj55i")
+[sub_resource type="CurveTexture" id="CurveTexture_3jlue"]
+curve = SubResource("Curve_kfakc")
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_4ikx6"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_fa8u1"]
 emission_shape = 1
 emission_sphere_radius = 0.08
 direction = Vector3(0, 0.4, 1)
@@ -101,27 +177,27 @@ initial_velocity_max = 7.0
 gravity = Vector3(0, 0, 0)
 scale_min = 0.6
 scale_max = 1.2
-scale_curve = SubResource("CurveTexture_x3rsq")
-color_ramp = SubResource("GradientTexture1D_rtnbh")
+scale_curve = SubResource("CurveTexture_3jlue")
+color_ramp = SubResource("GradientTexture1D_xur7x")
 
-[sub_resource type="BoxMesh" id="BoxMesh_y8qcc"]
-material = ExtResource("6_4n86c")
-size = Vector3(0.22, 0.22, 0.22)
+[sub_resource type="QuadMesh" id="QuadMesh_6g81y"]
+material = ExtResource("20_ghdvp")
+size = Vector2(0.528, 0.528)
 
-[sub_resource type="Gradient" id="Gradient_a8352"]
+[sub_resource type="Gradient" id="Gradient_am07y"]
 colors = PackedColorArray(1, 0.85, 0.4, 1, 1, 0.4, 0.1, 0)
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_wp10n"]
-gradient = SubResource("Gradient_a8352")
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_kmumm"]
+gradient = SubResource("Gradient_am07y")
 
-[sub_resource type="Curve" id="Curve_ghdvp"]
+[sub_resource type="Curve" id="Curve_tbmgg"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.05), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="CurveTexture" id="CurveTexture_0nnl0"]
-curve = SubResource("Curve_ghdvp")
+[sub_resource type="CurveTexture" id="CurveTexture_rchyc"]
+curve = SubResource("Curve_tbmgg")
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_8n4a1"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_7xos0"]
 emission_shape = 1
 emission_sphere_radius = 0.2
 direction = Vector3(0, 0, -1)
@@ -131,117 +207,217 @@ initial_velocity_max = 4.0
 gravity = Vector3(0, 0, 0)
 scale_min = 0.6
 scale_max = 1.2
-scale_curve = SubResource("CurveTexture_0nnl0")
-color_ramp = SubResource("GradientTexture1D_wp10n")
+scale_curve = SubResource("CurveTexture_rchyc")
+color_ramp = SubResource("GradientTexture1D_kmumm")
 
-[sub_resource type="BoxMesh" id="BoxMesh_3kkqk"]
-material = ExtResource("6_4n86c")
-size = Vector3(0.18, 0.18, 0.18)
+[sub_resource type="QuadMesh" id="QuadMesh_onima"]
+material = ExtResource("20_ghdvp")
+size = Vector2(0.43200004, 0.43200004)
 
-[sub_resource type="SphereShape3D" id="SphereShape3D_dhmlj"]
-radius = 16.0
+[sub_resource type="Gradient" id="Gradient_su3ek"]
+colors = PackedColorArray(1, 0.85, 0.4, 1, 1, 0.4, 0.1, 0)
 
-[node name="PlayerVehicle" type="CharacterBody3D" unique_id=1370571593 node_paths=PackedStringArray("front_wheels", "rear_wheels", "visual_root", "mounts_root", "drift_particles", "boost_particles", "engine_audio")]
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_5tfxh"]
+gradient = SubResource("Gradient_su3ek")
+
+[sub_resource type="Curve" id="Curve_bp0ve"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.05), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_4tv5e"]
+curve = SubResource("Curve_bp0ve")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_cimmg"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 0, -1)
+spread = 25.0
+initial_velocity_min = 2.0
+initial_velocity_max = 4.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.6
+scale_max = 1.2
+scale_curve = SubResource("CurveTexture_4tv5e")
+color_ramp = SubResource("GradientTexture1D_5tfxh")
+
+[sub_resource type="QuadMesh" id="QuadMesh_d2y4h"]
+material = ExtResource("20_ghdvp")
+size = Vector2(0.43200004, 0.43200004)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_t5rha"]
+radius = 15.0
+
+[node name="PlayerVehicle" type="CharacterBody3D" unique_id=640573901 node_paths=PackedStringArray("front_wheels", "rear_wheels", "visual_root", "mounts_root", "drift_particles", "spark_particles", "boost_particles", "engine_audio")]
 collision_layer = 2
 collision_mask = 5
-script = ExtResource("1_tjkl6")
-death_effect = ExtResource("2_od1wg")
-front_wheels = [NodePath("VisualRoot/WheelFL"), NodePath("VisualRoot/WheelFR")]
-rear_wheels = [NodePath("VisualRoot/WheelRL"), NodePath("VisualRoot/WheelRR")]
+script = ExtResource("1_mav0p")
+death_effect = ExtResource("2_hcaa8")
+front_wheels = [NodePath("VisualRoot/WheelF0"), NodePath("VisualRoot/WheelF2")]
+rear_wheels = [NodePath("VisualRoot/WheelR1"), NodePath("VisualRoot/WheelR3")]
+wheel_radius = 0.36
 visual_root = NodePath("VisualRoot")
 mounts_root = NodePath("VisualRoot/Mounts")
 drift_particles = [NodePath("VisualRoot/DriftSmokeL"), NodePath("VisualRoot/DriftSmokeR")]
+spark_particles = [NodePath("VisualRoot/DriftSparksL"), NodePath("VisualRoot/DriftSparksR")]
 boost_particles = NodePath("VisualRoot/BoostFlame")
 engine_audio = NodePath("EngineAudio")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1204313989]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=884116451]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-shape = SubResource("BoxShape3D_bssfi")
+shape = SubResource("BoxShape3D_xbv7t")
 
-[node name="VisualRoot" type="Node3D" parent="." unique_id=133577554]
+[node name="VisualRoot" type="Node3D" parent="." unique_id=563142395]
 
-[node name="Body" type="MeshInstance3D" parent="VisualRoot" unique_id=1346861863]
-mesh = ExtResource("3_sdv4m")
+[node name="Body" type="Node3D" parent="VisualRoot" unique_id=810904172]
 
-[node name="WheelFL" type="Node3D" parent="VisualRoot" unique_id=316349723]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0.45, -1.05)
+[node name="Truck Body" type="MeshInstance3D" parent="VisualRoot/Body" unique_id=1441745940]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, 0, 0.8761759, 0.08841483)
+mesh = ExtResource("3_smot3")
 
-[node name="Mesh" type="MeshInstance3D" parent="VisualRoot/WheelFL" unique_id=2112969211]
-mesh = ExtResource("4_pqepj")
+[node name="Snorkel" type="MeshInstance3D" parent="VisualRoot/Body" unique_id=1283418991]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, 0.57614195, 0.8693717, -0.7599087)
+mesh = ExtResource("4_ff0jf")
 
-[node name="WheelFR" type="Node3D" parent="VisualRoot" unique_id=1714831076]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0.45, -1.05)
+[node name="Bumper" type="MeshInstance3D" parent="VisualRoot/Body" unique_id=153214507]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, 1.1689956e-16, 0.33499736, -1.4303682)
+mesh = ExtResource("5_bpm1f")
 
-[node name="Mesh" type="MeshInstance3D" parent="VisualRoot/WheelFR" unique_id=1467410706]
-mesh = ExtResource("4_pqepj")
+[node name="Spot Lights" type="MeshInstance3D" parent="VisualRoot/Body" unique_id=865013897]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, -0.16345556, 0.8452556, -1.6763966)
+mesh = ExtResource("6_asxq0")
 
-[node name="WheelRL" type="Node3D" parent="VisualRoot" unique_id=1680640719]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0.45, 1.05)
+[node name="Spot Light" type="MeshInstance3D" parent="VisualRoot/Body" unique_id=397022442]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, 0.0012116997, 0.8452556, -1.6763966)
+mesh = ExtResource("7_e3wah")
 
-[node name="Mesh" type="MeshInstance3D" parent="VisualRoot/WheelRL" unique_id=857145702]
-mesh = ExtResource("4_pqepj")
+[node name="Spot Lights_001" type="MeshInstance3D" parent="VisualRoot/Body" unique_id=1312492378]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, 0.1634555, 0.8365506, -1.6786262)
+mesh = ExtResource("8_6g1wo")
 
-[node name="WheelRR" type="Node3D" parent="VisualRoot" unique_id=998390685]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0.45, 1.05)
+[node name="Rear Bar" type="MeshInstance3D" parent="VisualRoot/Body" unique_id=137298098]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, -2.1962952e-17, 0.9750882, 0.50001764)
+mesh = ExtResource("9_w1yls")
 
-[node name="Mesh" type="MeshInstance3D" parent="VisualRoot/WheelRR" unique_id=1622714648]
-mesh = ExtResource("4_pqepj")
+[node name="Spot Light_002" type="MeshInstance3D" parent="VisualRoot/Body" unique_id=1044262689]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, -0.11641984, 1.5355914, 0.3555464)
+mesh = ExtResource("10_vqmao")
 
-[node name="DriftSmokeL" type="GPUParticles3D" parent="VisualRoot" unique_id=1287958632]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0.15, 1.1)
+[node name="Spot Light_003" type="MeshInstance3D" parent="VisualRoot/Body" unique_id=1798132923]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, -0.32800457, 1.5319432, 0.3555464)
+mesh = ExtResource("11_iblu0")
+
+[node name="Spot Light_004" type="MeshInstance3D" parent="VisualRoot/Body" unique_id=1097176130]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, 0.3280045, 1.5232383, 0.3533169)
+mesh = ExtResource("12_x21n5")
+
+[node name="Spot Light_005" type="MeshInstance3D" parent="VisualRoot/Body" unique_id=51432138]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, 0.1164198, 1.5268862, 0.3533169)
+mesh = ExtResource("13_rtnbh")
+
+[node name="Side Mirror_002" type="MeshInstance3D" parent="VisualRoot/Body" unique_id=818258123]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, -0.5811601, 0.86653334, -0.34845877)
+mesh = ExtResource("14_yj55i")
+
+[node name="WheelF0" type="Node3D" parent="VisualRoot" unique_id=1694720950]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.54198265, 0.33434907, -1.0235344)
+
+[node name="Mesh" type="MeshInstance3D" parent="VisualRoot/WheelF0" unique_id=364201267]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, 0, -5.9604645e-08, 0)
+mesh = ExtResource("15_x3rsq")
+
+[node name="WheelR1" type="Node3D" parent="VisualRoot" unique_id=1504733629]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.54198265, 0.3343491, 0.967405)
+
+[node name="Mesh" type="MeshInstance3D" parent="VisualRoot/WheelR1" unique_id=752758631]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, 0, -5.9604645e-08, 0)
+mesh = ExtResource("16_4ikx6")
+
+[node name="WheelF2" type="Node3D" parent="VisualRoot" unique_id=560093175]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54198265, 0.33434904, -1.0235344)
+
+[node name="Mesh" type="MeshInstance3D" parent="VisualRoot/WheelF2" unique_id=664300902]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, -2.3841858e-07, -2.9802322e-08, 0)
+mesh = ExtResource("17_y8qcc")
+
+[node name="WheelR3" type="Node3D" parent="VisualRoot" unique_id=107893861]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54198265, 0.33434907, 0.967405)
+
+[node name="Mesh" type="MeshInstance3D" parent="VisualRoot/WheelR3" unique_id=1851361365]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, -2.3841858e-07, -2.9802322e-08, 0)
+mesh = ExtResource("18_a8352")
+
+[node name="DriftSmokeL" type="GPUParticles3D" parent="VisualRoot" unique_id=267247536]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.15, 1.1)
 emitting = false
 amount = 40
 lifetime = 0.9
 visibility_aabb = AABB(-10, -10, -10, 20, 20, 20)
-process_material = SubResource("ParticleProcessMaterial_ff0jf")
-draw_pass_1 = SubResource("BoxMesh_bpm1f")
+process_material = SubResource("ParticleProcessMaterial_t3rum")
+draw_pass_1 = SubResource("QuadMesh_ghgdj")
 
-[node name="DriftSmokeR" type="GPUParticles3D" parent="VisualRoot" unique_id=1096086339]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0.15, 1.1)
+[node name="DriftSmokeR" type="GPUParticles3D" parent="VisualRoot" unique_id=1545861862]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.15, 1.1)
 emitting = false
 amount = 40
 lifetime = 0.9
 visibility_aabb = AABB(-10, -10, -10, 20, 20, 20)
-process_material = SubResource("ParticleProcessMaterial_vqmao")
-draw_pass_1 = SubResource("BoxMesh_iblu0")
+process_material = SubResource("ParticleProcessMaterial_y2wfw")
+draw_pass_1 = SubResource("QuadMesh_3mc4a")
 
-[node name="BoostFlame" type="GPUParticles3D" parent="VisualRoot" unique_id=1353467023]
+[node name="DriftSparksL" type="GPUParticles3D" parent="VisualRoot" unique_id=1254291806]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.12, 1.45)
+emitting = false
+amount = 24
+lifetime = 0.25
+visibility_aabb = AABB(-10, -10, -10, 20, 20, 20)
+process_material = SubResource("ParticleProcessMaterial_ut2a4")
+draw_pass_1 = SubResource("QuadMesh_mafqm")
+
+[node name="DriftSparksR" type="GPUParticles3D" parent="VisualRoot" unique_id=1542557391]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.12, 1.45)
+emitting = false
+amount = 24
+lifetime = 0.25
+visibility_aabb = AABB(-10, -10, -10, 20, 20, 20)
+process_material = SubResource("ParticleProcessMaterial_jrq13")
+draw_pass_1 = SubResource("QuadMesh_r8mqj")
+
+[node name="BoostFlame" type="GPUParticles3D" parent="VisualRoot" unique_id=1144839196]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 1.95)
 emitting = false
 amount = 36
 lifetime = 0.3
 visibility_aabb = AABB(-10, -10, -10, 20, 20, 20)
-process_material = SubResource("ParticleProcessMaterial_4ikx6")
-draw_pass_1 = SubResource("BoxMesh_y8qcc")
+process_material = SubResource("ParticleProcessMaterial_fa8u1")
+draw_pass_1 = SubResource("QuadMesh_6g81y")
 
-[node name="Mounts" type="Node3D" parent="VisualRoot" unique_id=29746613]
+[node name="Mounts" type="Node3D" parent="VisualRoot" unique_id=1251228938]
 
-[node name="FrontMount" type="Node3D" parent="VisualRoot/Mounts" unique_id=1542374263]
+[node name="FrontMount" type="Node3D" parent="VisualRoot/Mounts" unique_id=212747148]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, -1.75)
 
-[node name="SideMounts" type="Node3D" parent="VisualRoot/Mounts" unique_id=860918592]
+[node name="SideMounts" type="Node3D" parent="VisualRoot/Mounts" unique_id=485963762]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
 
-[node name="RearMount" type="Node3D" parent="VisualRoot/Mounts" unique_id=1869499523]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 1.6)
+[node name="RearMount" type="Node3D" parent="VisualRoot/Mounts" unique_id=1442927382]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 1.6)
 
-[node name="TankMount" type="Node3D" parent="VisualRoot/Mounts" unique_id=1469168366]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 1.3)
+[node name="TankMount" type="Node3D" parent="VisualRoot/Mounts" unique_id=220365269]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 1.35)
 
-[node name="RoofTurret" type="Node3D" parent="VisualRoot" unique_id=178239572 node_paths=PackedStringArray("detection_area", "muzzle", "muzzle_flash", "audio_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.88, 0.35)
-script = ExtResource("7_wgtes")
-detection_area = NodePath("DetectionArea")
-weapon = ExtResource("8_w20uy")
-slot_name = "turret"
+[node name="MainGun" type="Node3D" parent="VisualRoot" unique_id=1254856276 node_paths=PackedStringArray("muzzle", "muzzle_flash", "audio_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -0.95)
+script = ExtResource("21_0nnl0")
+weapon = ExtResource("22_8n4a1")
+slot_name = "main"
 muzzle = NodePath("Muzzle")
 muzzle_flash = NodePath("Muzzle/MuzzleFlash")
 audio_player = NodePath("FireSound")
 
-[node name="Muzzle" type="Marker3D" parent="VisualRoot/RoofTurret" unique_id=1825753056]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -1.3)
+[node name="Muzzle" type="Marker3D" parent="VisualRoot/MainGun" unique_id=2129996609]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -0.7)
 
-[node name="MuzzleFlash" type="GPUParticles3D" parent="VisualRoot/RoofTurret/Muzzle" unique_id=1882929420]
+[node name="MuzzleFlash" type="GPUParticles3D" parent="VisualRoot/MainGun/Muzzle" unique_id=1706363985]
 emitting = false
 amount = 6
 lifetime = 0.08
@@ -249,50 +425,84 @@ one_shot = true
 explosiveness = 1.0
 visibility_aabb = AABB(-10, -10, -10, 20, 20, 20)
 local_coords = true
-process_material = SubResource("ParticleProcessMaterial_8n4a1")
-draw_pass_1 = SubResource("BoxMesh_3kkqk")
+process_material = SubResource("ParticleProcessMaterial_7xos0")
+draw_pass_1 = SubResource("QuadMesh_onima")
 
-[node name="DetectionArea" type="Area3D" parent="VisualRoot/RoofTurret" unique_id=1481196882]
-collision_layer = 0
-collision_mask = 4
-monitorable = false
+[node name="AimReticle" type="Node3D" parent="VisualRoot/MainGun" unique_id=1912250271]
+visible = false
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="VisualRoot/RoofTurret/DetectionArea" unique_id=1987931255]
-shape = SubResource("SphereShape3D_dhmlj")
+[node name="Mesh" type="Sprite3D" parent="VisualRoot/MainGun/AimReticle" unique_id=622776236]
+modulate = Color(0.4, 1.6, 2, 1)
+pixel_size = 0.024
+axis = 1
+texture = ExtResource("23_3kkqk")
 
-[node name="FireSound" type="AudioStreamPlayer3D" parent="VisualRoot/RoofTurret" unique_id=235039771]
-stream = ExtResource("9_vo01w")
+[node name="FireSound" type="AudioStreamPlayer3D" parent="VisualRoot/MainGun" unique_id=1982252799]
+stream = ExtResource("24_dhmlj")
 volume_db = -8.0
 unit_size = 12.0
 max_distance = 70.0
 bus = &"SFX"
 
-[node name="RocketLauncher" type="Node3D" parent="VisualRoot" unique_id=1448201869 node_paths=PackedStringArray("muzzle", "audio_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.97, -1)
-script = ExtResource("10_tkl2g")
-weapon = ExtResource("11_xqcoj")
+[node name="RocketLauncher" type="Node3D" parent="VisualRoot" unique_id=1157858173 node_paths=PackedStringArray("muzzle", "audio_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+script = ExtResource("25_on3hn")
+fire_action = &"fire_rocket"
+hold_to_fire = false
+weapon = ExtResource("26_wu3ir")
 slot_name = "rocket"
 muzzle = NodePath("Muzzle")
 audio_player = NodePath("FireSound")
 
-[node name="Muzzle" type="Marker3D" parent="VisualRoot/RocketLauncher" unique_id=2035824435]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -0.6)
+[node name="Muzzle" type="Marker3D" parent="VisualRoot/RocketLauncher" unique_id=2043046688]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -0.4)
 
-[node name="AimReticle" type="Node3D" parent="VisualRoot/RocketLauncher" unique_id=248038054]
-visible = false
-
-[node name="Mesh" type="MeshInstance3D" parent="VisualRoot/RocketLauncher/AimReticle" unique_id=530531550]
-mesh = ExtResource("12_hwl1l")
-
-[node name="FireSound" type="AudioStreamPlayer3D" parent="VisualRoot/RocketLauncher" unique_id=805519390]
-stream = ExtResource("13_jy5hl")
+[node name="FireSound" type="AudioStreamPlayer3D" parent="VisualRoot/RocketLauncher" unique_id=1389522369]
+stream = ExtResource("27_hyq4t")
 volume_db = -3.0
 unit_size = 12.0
 max_distance = 70.0
 bus = &"SFX"
 
-[node name="EngineAudio" type="AudioStreamPlayer3D" parent="." unique_id=1764612663]
-stream = ExtResource("14_6b7nw")
+[node name="RoofTurret" type="Node3D" parent="VisualRoot" unique_id=1942466568 node_paths=PackedStringArray("detection_area", "muzzle", "muzzle_flash", "audio_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 1.15)
+script = ExtResource("28_70ivp")
+detection_area = NodePath("DetectionArea")
+weapon = ExtResource("29_0ugbg")
+muzzle = NodePath("Muzzle")
+muzzle_flash = NodePath("Muzzle/MuzzleFlash")
+audio_player = NodePath("FireSound")
+
+[node name="Muzzle" type="Marker3D" parent="VisualRoot/RoofTurret" unique_id=773725809]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -0.7)
+
+[node name="MuzzleFlash" type="GPUParticles3D" parent="VisualRoot/RoofTurret/Muzzle" unique_id=1218675591]
+emitting = false
+amount = 6
+lifetime = 0.08
+one_shot = true
+explosiveness = 1.0
+visibility_aabb = AABB(-10, -10, -10, 20, 20, 20)
+local_coords = true
+process_material = SubResource("ParticleProcessMaterial_cimmg")
+draw_pass_1 = SubResource("QuadMesh_d2y4h")
+
+[node name="DetectionArea" type="Area3D" parent="VisualRoot/RoofTurret" unique_id=674371347]
+collision_layer = 0
+collision_mask = 68
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VisualRoot/RoofTurret/DetectionArea" unique_id=1071757348]
+shape = SubResource("SphereShape3D_t5rha")
+
+[node name="FireSound" type="AudioStreamPlayer3D" parent="VisualRoot/RoofTurret" unique_id=168339860]
+stream = ExtResource("24_dhmlj")
+volume_db = -11.0
+unit_size = 12.0
+max_distance = 70.0
+bus = &"SFX"
+
+[node name="EngineAudio" type="AudioStreamPlayer3D" parent="." unique_id=183895736]
+stream = ExtResource("30_8j7bm")
 volume_db = -16.0
 unit_size = 12.0
 max_distance = 70.0

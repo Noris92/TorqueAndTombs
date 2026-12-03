@@ -16,8 +16,10 @@ then spend it in the Garage on weapons, engines, armor and tires.
 | Steer         | A / D            | Left stick    |
 | Drift         | Space (hold while turning, release for a boost) | A |
 | Nitro         | Shift            | X             |
-| Fire rocket   | E / Right mouse  | RB            |
-| Roof turret   | automatic        | automatic     |
+| Main gun      | Left mouse / J   | RB            |
+| Rocket        | E / Right mouse  | LB            |
+| Aim (Gunner rig) | Mouse         | Right stick   |
+| Auto turret (upgrade) | automatic | automatic    |
 | Shop          | Park in the bay, F in the bay, or Tab anywhere in the Garage | Y / Back |
 | Pause         | Esc / P          | Start         |
 
@@ -58,8 +60,11 @@ then spend it in the Garage on weapons, engines, armor and tires.
 - **Crates** smash on contact without slowing you down.
 - **Utility tab:** Scrap Magnet (2 tiers, pull range 7 → 19 → 31 m) and Scrap Vacuum (auto-collects every piece of
   scrap in the room you're in).
-- **Targeting Computer** (shop, Weapons tab): the rocket pod swivels to fire wherever the mouse points, or the right
-  stick on a gamepad.
+- **Weapons** (shop, Weapons tab): the main gun fires forward, with light aim assist (can be turned off in Options).
+  The **Gunner Rig** lets you aim it and the rockets with the mouse or right stick. The **Auto Turret** picks and
+  shoots nearby enemies on its own. The **Twin Cannon** replaces the main gun.
+- **Drifting:** hold a drift for 0.6 s for a small burst on release, 1.4 s for a big one. Tyre sparks turn blue, then
+  orange. Steer into the slide to tighten it, counter-steer to widen it.
 - Reach the exit teleporter to bank your scrap and get a bonus. If you're wrecked you lose half of the scrap you found
   that run.
 - Progress saves to `user://torque_tombs_save.json`. Use **Reset Save** in the main menu to start over.
@@ -69,9 +74,8 @@ then spend it in the Garage on weapons, engines, armor and tires.
 ```
 scripts/      All gameplay code (see docs/SETUP.md for what each script does)
 scenes/       Generated scenes: player, enemies, projectiles, hazards, rooms, levels, UI
-models/       Low-poly meshes (.tres), flat-shaded with vertex colors
-materials/    Shared materials (vertex-color, metal, glow, lava, particles)
-audio/        Placeholder synthesized sound effects (swap in real ones anytime)
+assets/       Imported model packs (sources and licences in assets/LICENSES.md); derived/ is generated
+materials/    Shared materials (lava, glow, warning, particles)
 data/         WeaponResource and UpgradeResource files (shop items live in data/upgrades/)
 ui/           UI theme
 tools/        The generator that built all of the above, plus playtest scripts
@@ -98,8 +102,8 @@ Everything is ordinary Godot content, so you can open any scene and change it in
 Godot_v4.7.2-stable_win64_console.exe --headless --path . -s res://tools/build.gd
 ```
 
-**This overwrites** `scenes/`, `models/`, `materials/`, `audio/`, `data/` and `ui/`. Only use it if you'd
-rather change the generator than the scenes. The headless playtest (77 checks) covers:
+**This overwrites** `scenes/`, `assets/derived/`, `materials/`, `data/` and `ui/`. Only use it if you'd
+rather change the generator than the scenes. The headless playtest (118 checks) covers:
 - a full dungeon run, the shop, death and the tutorial
 - lava jumps and the gauntlets, wall-hopping and crate smashing
 - combos, aimed rockets, the bosses and enemy pathfinding

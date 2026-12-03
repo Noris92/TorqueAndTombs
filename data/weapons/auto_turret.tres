@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponResource" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/kenney_audio/laserSmall_001.ogg" id="1_il4we"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/AutoTurretModel.tscn" id="2_16pnh"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/Bullet.tscn" id="3_e6o1y"]
+[ext_resource type="Script" path="res://scripts/resources/WeaponResource.gd" id="4_j8o6e"]
+
+[resource]
+script = ExtResource("4_j8o6e")
+weapon_name = "Auto Turret"
+projectile_scene = ExtResource("3_e6o1y")
+damage = 6.0
+fire_rate = 3.0
+projectile_lifetime = 0.5
+spread_degrees = 1.5
+detection_range = 15.0
+fire_sound = ExtResource("1_il4we")
+model_scene = ExtResource("2_16pnh")

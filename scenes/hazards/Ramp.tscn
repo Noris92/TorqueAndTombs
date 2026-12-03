@@ -1,15 +1,88 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://models/ramp.tres" id="1_vwjii"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/kaykit/floor_wood_large_floor_wood_large.res" id="1_pvv5c"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/kaykit/wall_wall.res" id="2_7f7bi"]
 
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_pvv5c"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wylnp"]
+albedo_color = Color(0.96, 0.78, 0.14, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_ed5ex"]
+material = SubResource("StandardMaterial3D_wylnp")
+size = Vector3(7.4, 0.03, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_reeps"]
+albedo_color = Color(0.05, 0.05, 0.06, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_8elyn"]
+material = SubResource("StandardMaterial3D_reeps")
+size = Vector3(7.4, 0.03, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ywqml"]
+albedo_color = Color(0.96, 0.78, 0.14, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_43ouo"]
+material = SubResource("StandardMaterial3D_ywqml")
+size = Vector3(7.4, 0.03, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fdjw0"]
+albedo_color = Color(0.05, 0.05, 0.06, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_tanvq"]
+material = SubResource("StandardMaterial3D_fdjw0")
+size = Vector3(7.4, 0.03, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e0mk5"]
+albedo_color = Color(0.96, 0.78, 0.14, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_m881j"]
+material = SubResource("StandardMaterial3D_e0mk5")
+size = Vector3(7.4, 0.03, 0.3)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_e4yql"]
 points = PackedVector3Array(-4, 0, -2.25, 4, 0, -2.25, 4, 0, 2.25, -4, 0, 2.25, -4, 1.2, -2.25, 4, 1.2, -2.25)
 
-[node name="Ramp" type="StaticBody3D" unique_id=464896748]
+[node name="Ramp" type="StaticBody3D" unique_id=673583444]
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=130394899]
-mesh = ExtResource("1_vwjii")
+[node name="Deck" type="Node3D" parent="." unique_id=1034115122]
+transform = Transform3D(1, 0, 0, 0, 0.9662349, -0.25766265, 0, 0.25766265, 0.9662349, 0, 0.52270126, -0.020613011)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1634912103]
-shape = SubResource("ConvexPolygonShape3D_pvv5c")
+[node name="Prop" type="Node3D" parent="Deck" unique_id=106680123]
+
+[node name="Piece" type="MeshInstance3D" parent="Deck/Prop" unique_id=1070962589]
+transform = Transform3D(2, 0, 0, 0, 1.0666666, 0, 0, 0, 1.1643131, 0, 0.026666664, 0)
+mesh = ExtResource("1_pvv5c")
+
+[node name="Back" type="Node3D" parent="." unique_id=1951346815]
+
+[node name="Piece" type="MeshInstance3D" parent="Back" unique_id=1943322152]
+transform = Transform3D(2, 0, 0, 0, 0.26, 0, 0, 0, 0.14, 0, 0, -2.18)
+mesh = ExtResource("2_7f7bi")
+
+[node name="Marking" type="MeshInstance3D" parent="." unique_id=717581031]
+transform = Transform3D(1, 0, 0, 0, 0.9662349, -0.25766265, 0, 0.25766265, 0.9662349, 0, 1.11, -1.8)
+mesh = SubResource("BoxMesh_ed5ex")
+
+[node name="Marking2" type="MeshInstance3D" parent="." unique_id=999166926]
+transform = Transform3D(1, 0, 0, 0, 0.9662349, -0.25766265, 0, 0.25766265, 0.9662349, 0, 0.87, -0.9)
+mesh = SubResource("BoxMesh_8elyn")
+
+[node name="Marking3" type="MeshInstance3D" parent="." unique_id=602442151]
+transform = Transform3D(1, 0, 0, 0, 0.9662349, -0.25766265, 0, 0.25766265, 0.9662349, 0, 0.63, 0)
+mesh = SubResource("BoxMesh_43ouo")
+
+[node name="Marking4" type="MeshInstance3D" parent="." unique_id=1833547795]
+transform = Transform3D(1, 0, 0, 0, 0.9662349, -0.25766265, 0, 0.25766265, 0.9662349, 0, 0.39, 0.9)
+mesh = SubResource("BoxMesh_tanvq")
+
+[node name="Marking5" type="MeshInstance3D" parent="." unique_id=2065653837]
+transform = Transform3D(1, 0, 0, 0, 0.9662349, -0.25766265, 0, 0.25766265, 0.9662349, 0, 0.15, 1.8)
+mesh = SubResource("BoxMesh_m881j")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1006430567]
+shape = SubResource("ConvexPolygonShape3D_e4yql")
