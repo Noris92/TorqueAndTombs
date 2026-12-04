@@ -90,6 +90,15 @@ tools/        The generator that built all of the above, plus playtest scripts
 docs/         SETUP.md: script reference, node hierarchies, physics layers
 ```
 
+## Credits
+
+Third-party models in `models/itch/`:
+
+| Asset | Author | Source | License |
+|-------|--------|--------|---------|
+| Turret Pack 01 (`turret_pack_01/`) | T Allen Studios | https://t-allen-studios.itch.io/turret-pack-01 | Free for personal and commercial use, credit not required |
+| Low Poly Bomb (`low_poly_bomb/`) | Egideon | https://egideon.itch.io/low-poly-bomb | Free for personal and commercial use |
+
 ## Editing
 
 Everything is ordinary Godot content, so you can open any scene and change it in the editor:
