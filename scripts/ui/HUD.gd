@@ -88,10 +88,10 @@ func _update_weapon_label() -> void:
 	if weapon_label == null:
 		return
 	var parts: PackedStringArray = []
-	var rocket := _player.get_node_or_null("VisualRoot/RocketLauncher") as RocketLauncher
+	var rocket := _player.rocket_launcher
 	if rocket != null:
 		parts.append("ROCKET ready" if rocket.get_reload_left() <= 0.0 else "ROCKET %.1f s" % rocket.get_reload_left())
-	var turret := _player.get_node_or_null("VisualRoot/RoofTurret") as TurretController
+	var turret := _player.roof_turret
 	if turret != null and turret.is_installed():
 		parts.append("TURRET tracking" if turret.current_target != null else "TURRET scanning")
 	weapon_label.text = "  |  ".join(parts)

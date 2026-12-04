@@ -19,7 +19,6 @@ extends Bullet
 
 func _ready() -> void:
 	super()
-	explode_on_expire = true
 	if splash_area == null:
 		splash_area = get_node_or_null("SplashArea") as Area3D
 

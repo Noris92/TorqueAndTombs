@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materials/particle_glow.tres" id="20_ghdvp"]
+
+[sub_resource type="Gradient" id="Gradient_am07y"]
+colors = PackedColorArray(1, 0.85, 0.4, 1, 1, 0.4, 0.1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_kmumm"]
+gradient = SubResource("Gradient_am07y")
+
+[sub_resource type="Curve" id="Curve_tbmgg"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.05), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_rchyc"]
+curve = SubResource("Curve_tbmgg")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_7xos0"]
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 0, -1)
+spread = 25.0
+initial_velocity_min = 2.0
+initial_velocity_max = 4.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.6
+scale_max = 1.2
+scale_curve = SubResource("CurveTexture_rchyc")
+color_ramp = SubResource("GradientTexture1D_kmumm")
+
+[sub_resource type="QuadMesh" id="QuadMesh_onima"]
+material = ExtResource("20_ghdvp")
+size = Vector2(0.43200004, 0.43200004)
+
+[node name="MuzzleFlash" type="GPUParticles3D"]
+emitting = false
+amount = 6
+lifetime = 0.08
+one_shot = true
+explosiveness = 1.0
+visibility_aabb = AABB(-10, -10, -10, 20, 20, 20)
+local_coords = true
+process_material = SubResource("ParticleProcessMaterial_7xos0")
+draw_pass_1 = SubResource("QuadMesh_onima")

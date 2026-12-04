@@ -60,6 +60,10 @@ signal respawned
 @export var drift_large_burst: float = 8.0
 ## Hitting a wall faster than this loses the drift.
 @export var drift_wall_cancel_speed: float = 4.0
+## A running drift is lost below this fraction of min_drift_speed.
+@export_range(0.0, 1.0) var drift_collapse_ratio: float = 0.7
+## Multiplies how fast the drift charge builds.
+@export var drift_charge_rate: float = 1.0
 
 @export_group("Boost")
 @export var boost_speed_multiplier: float = 1.4
@@ -100,16 +104,43 @@ signal respawned
 @export var stuck_invulnerability_time: float = 2.5
 @export var death_effect: PackedScene
 @export var hit_camera_shake: float = 0.35
+@export var ram_camera_shake: float = 0.2
+@export var boost_pad_camera_shake: float = 0.15
+@export var wreck_camera_shake: float = 0.8
 
 @export_group("Wheels")
-## Spin with speed and steer with input (rotation is set on these nodes, so use pivots).
-@export var front_wheels: Array[Node3D] = []
-## Spin with speed only.
-@export var rear_wheels: Array[Node3D] = []
-@export var wheel_radius: float = 0.45
 @export var max_wheel_steer_degrees: float = 28.0
+## How quickly the front wheels follow the steering input.
+@export var wheel_steer_response: float = 12.0
+
+@export_group("Surfaces")
+## Used on floors without "surface" metadata.
+@export var default_surface: SurfaceProfile
+
+@export_group("Advanced")
+## Seconds the buggy may stay above top speed before it starts bleeding off, per cause.
+@export var drift_burst_overspeed_grace: float = 0.6
+@export var boost_overspeed_grace: float = 0.25
+@export var boost_pad_overspeed_grace: float = 1.0
+## Share of the boost acceleration that still pushes while airborne.
+@export var air_boost_ratio: float = 0.5
+## Safe-ground tracking: how often a position is stored, the minimum speed for it to count,
+## and how many are kept. Respawning uses the oldest.
+@export var safe_sample_interval: float = 0.25
+@export var safe_sample_min_speed: float = 2.0
+@export var safe_sample_count: int = 6
+@export var default_respawn_delay: float = 0.6
+@export var stuck_respawn_delay: float = 0.3
+## Engine sound pitch standing still and at 150% of top speed.
+@export var engine_idle_pitch: float = 0.8
+@export var engine_max_pitch: float = 1.9
 
 @export_group("Nodes")
+## The truck's body and wheels.
+@export var model: VehicleModel
+@export var main_gun: WeaponMount
+@export var rocket_launcher: WeaponMount
+@export var roof_turret: TurretController
 ## Defaults to the child named "VisualRoot".
 @export var visual_root: Node3D
 ## Parent of named attach points for shop visuals. Defaults to "VisualRoot/Mounts".
@@ -140,8 +171,7 @@ var _spark_level: int = 0
 var _steer_input: float = 0.0
 var _yaw_rate: float = 0.0
 var _grip_blend: float = 1.0
-var _surface: SurfaceProfile = SurfaceProfile.new()
-var _surface_cache: Dictionary = {}
+var _surface: SurfaceProfile
 var _stuck_timer: float = 0.0
 var _stuck_anchor: Vector3 = Vector3.ZERO
 var _respawn_invulnerability: float = 0.0
@@ -169,8 +199,9 @@ var _wheel_steer: float = 0.0
 
 func _ready() -> void:
 	add_to_group("player")
-	floor_snap_length = 0.6
-	floor_max_angle = deg_to_rad(50.0)
+	if default_surface == null:
+		default_surface = SurfaceProfile.new()
+	_surface = default_surface
 	if visual_root == null:
 		visual_root = get_node_or_null("VisualRoot") as Node3D
 	if mounts_root == null and visual_root != null:
@@ -361,18 +392,13 @@ func _read_surface() -> SurfaceProfile:
 			continue
 		var collider := collision.get_collider() as Object
 		if collider == null or not collider.has_meta("surface"):
-			return _surface_for("stone")
+			return default_surface
 		var value: Variant = collider.get_meta("surface")
 		if value is SurfaceProfile:
 			return value
-		return _surface_for(String(value))
+		var preset := SurfaceProfile.from_preset(String(value))
+		return preset if preset != null else default_surface
 	return _surface
-
-
-func _surface_for(preset: String) -> SurfaceProfile:
-	if not _surface_cache.has(preset):
-		_surface_cache[preset] = SurfaceProfile.from_preset(preset)
-	return _surface_cache[preset]
 
 
 ## Keeps the velocity parallel to the ground so ramps actually launch the buggy off their lip
@@ -440,7 +466,7 @@ func _end_drift(award_boost: bool) -> void:
 		var exit_velocity := exit_direction * (planar.length() + burst)
 		velocity.x = exit_velocity.x
 		velocity.z = exit_velocity.z
-		_overspeed_grace = maxf(_overspeed_grace, 0.6)
+		_overspeed_grace = maxf(_overspeed_grace, drift_burst_overspeed_grace)
 	drift_charge_changed.emit(0)
 	drift_ended.emit(duration, burst > 0.0)
 	if not is_wrecked:
@@ -465,7 +491,7 @@ func _apply_air_movement(delta: float) -> void:
 		_air_roll = lerpf(_air_roll, 0.0, upright_weight)
 	rotate_y(_steer * steer_speed * air_steer_ratio * delta)
 	if is_boosting:
-		velocity += _flat_forward() * boost_acceleration_bonus * 0.5 * delta
+		velocity += _flat_forward() * boost_acceleration_bonus * air_boost_ratio * delta
 
 
 func _handle_landing(delta: float) -> void:
@@ -520,7 +546,7 @@ func _update_boost(delta: float) -> void:
 	var previous := boost_meter
 	is_boosting = _tank.update(delta, _boost_held, capacity)
 	if is_boosting:
-		_overspeed_grace = maxf(_overspeed_grace, 0.25)
+		_overspeed_grace = maxf(_overspeed_grace, boost_overspeed_grace)
 	if not is_equal_approx(previous, boost_meter):
 		boost_changed.emit(boost_meter, capacity)
 
@@ -559,7 +585,7 @@ func _handle_collisions() -> void:
 		collider.take_damage(impact_speed * ram_damage_per_speed, self)
 		if collider.has_method("apply_knockback"):
 			collider.apply_knockback(-normal * impact_speed * ram_knockback)
-		_shake_camera(0.2)
+		_shake_camera(ram_camera_shake)
 
 
 # --------------------------------------------------------------------------
@@ -599,8 +625,8 @@ func apply_boost_pad(direction: Vector3, target_speed: float, vertical_speed: fl
 		velocity += flat_direction * (target_speed - along)
 	if vertical_speed > 0.0:
 		velocity.y = maxf(velocity.y, vertical_speed)
-	_overspeed_grace = maxf(_overspeed_grace, 1.0)
-	_shake_camera(0.15)
+	_overspeed_grace = maxf(_overspeed_grace, boost_pad_overspeed_grace)
+	_shake_camera(boost_pad_camera_shake)
 
 
 func get_speed() -> float:
@@ -621,9 +647,12 @@ func teleport_to(target: Transform3D) -> void:
 		camera.snap_to_target()
 
 
-func respawn_at_safe_position(delay: float = 0.6, invulnerability: float = -1.0) -> void:
+## Negative arguments mean "use the exported default".
+func respawn_at_safe_position(delay: float = -1.0, invulnerability: float = -1.0) -> void:
 	if _respawning or is_wrecked:
 		return
+	if delay < 0.0:
+		delay = default_respawn_delay
 	_respawn_invulnerability = respawn_invulnerability_time if invulnerability < 0.0 else invulnerability
 	_end_drift(false)
 	_respawning = true
@@ -685,15 +714,15 @@ func _update_safe_position(delta: float) -> void:
 	_safe_sample_timer -= delta
 	if _safe_sample_timer > 0.0 or _respawning:
 		return
-	_safe_sample_timer = 0.25
+	_safe_sample_timer = safe_sample_interval
 	if not is_on_floor() or _is_on_unsafe_ground():
 		return
 	# A car wedged somewhere must not overwrite the good positions with the bad one.
-	if not _safe_transforms.is_empty() and get_speed() < 2.0:
+	if not _safe_transforms.is_empty() and get_speed() < safe_sample_min_speed:
 		return
 	_safe_transforms.append(global_transform)
-	# Respawn uses the oldest sample (~1.5 s ago) so we don't land right at the pit's edge.
-	if _safe_transforms.size() > 6:
+	# Respawn uses the oldest sample so we don't land right at the pit's edge.
+	if _safe_transforms.size() > safe_sample_count:
 		_safe_transforms.pop_front()
 
 
@@ -715,7 +744,7 @@ func _update_stuck(delta: float) -> void:
 	_stuck_timer += delta
 	if _stuck_timer >= stuck_reset_time:
 		_stuck_timer = 0.0
-		respawn_at_safe_position(0.3, stuck_invulnerability_time)
+		respawn_at_safe_position(stuck_respawn_delay, stuck_invulnerability_time)
 
 
 func _configure_modules() -> void:
@@ -725,6 +754,8 @@ func _configure_modules() -> void:
 	_drift.large_charge_time = drift_large_charge_time
 	_drift.small_burst = drift_small_burst
 	_drift.large_burst = drift_large_burst
+	_drift.collapse_ratio = drift_collapse_ratio
+	_drift.charge_rate = drift_charge_rate
 	_tank.drain_per_second = boost_drain_per_second
 	_tank.regen_per_second = boost_regen_per_second
 	_tank.regen_delay = boost_regen_delay
@@ -761,20 +792,20 @@ func _update_effects() -> void:
 		boost_particles.emitting = is_boosting
 	if engine_audio != null:
 		var ratio := clampf(get_speed() / maxf(PlayerData.top_speed, 0.01), 0.0, 1.5)
-		engine_audio.pitch_scale = lerpf(0.8, 1.9, ratio / 1.5)
+		engine_audio.pitch_scale = lerpf(engine_idle_pitch, engine_max_pitch, ratio / 1.5)
 
 
 func _update_wheels(delta: float) -> void:
-	if front_wheels.is_empty() and rear_wheels.is_empty():
+	if model == null:
 		return
 	# Rolling toward -Z is a negative rotation around the axle (X).
 	var forward_speed := velocity.dot(_flat_forward())
-	_wheel_spin = wrapf(_wheel_spin - forward_speed / maxf(wheel_radius, 0.05) * delta, -PI, PI)
-	_wheel_steer = lerpf(_wheel_steer, deg_to_rad(max_wheel_steer_degrees) * _steer, clampf(12.0 * delta, 0.0, 1.0))
-	for wheel in front_wheels:
+	_wheel_spin = wrapf(_wheel_spin - forward_speed / maxf(model.wheel_radius, 0.05) * delta, -PI, PI)
+	_wheel_steer = lerpf(_wheel_steer, deg_to_rad(max_wheel_steer_degrees) * _steer, clampf(wheel_steer_response * delta, 0.0, 1.0))
+	for wheel in model.front_wheels:
 		if wheel != null:
 			wheel.rotation = Vector3(_wheel_spin, _wheel_steer, 0.0)
-	for wheel in rear_wheels:
+	for wheel in model.rear_wheels:
 		if wheel != null:
 			wheel.rotation = Vector3(_wheel_spin, 0.0, 0.0)
 
@@ -808,4 +839,4 @@ func _on_player_died() -> void:
 	_drift.finish(false)
 	is_boosting = false
 	GameManager.spawn_effect(death_effect, global_position)
-	_shake_camera(0.8)
+	_shake_camera(wreck_camera_shake)

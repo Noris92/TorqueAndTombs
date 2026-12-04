@@ -9,8 +9,8 @@ signal changed
 
 enum Kind { WEAPON, TURRET, ATTACHMENT }
 
-## Children of the car's VisualRoot that only matter while playing.
-const GAMEPLAY_NODES: Array[String] = ["DetectionArea", "FireSound", "AimReticle", "WeaponPreview"]
+## Nodes in this group only matter while playing and are removed from the display car.
+const GAMEPLAY_GROUP := &"gameplay_only"
 
 
 class Option:
@@ -99,12 +99,12 @@ func _build() -> void:
 	upgrades.sort_custom(func(a: UpgradeResource, b: UpgradeResource) -> bool: return a.base_cost < b.base_cost)
 
 	# The car never enters the tree, so none of its scripts run.
-	var car := car_scene.instantiate()
-	var visual := car.get_node("VisualRoot") as Node3D
-	_add_weapon_slot("Main gun", visual.get_node("MainGun") as WeaponMount, upgrades)
-	_add_turret_slot("Roof turret", visual.get_node("RoofTurret") as TurretController, upgrades)
-	_add_weapon_slot("Rockets", visual.get_node("RocketLauncher") as WeaponMount, upgrades)
-	for point in visual.get_node("Mounts").get_children():
+	var car := car_scene.instantiate() as PlayerVehicle
+	var visual := car.visual_root
+	_add_weapon_slot("Main gun", car.main_gun, upgrades)
+	_add_turret_slot("Roof turret", car.roof_turret, upgrades)
+	_add_weapon_slot("Rockets", car.rocket_launcher, upgrades)
+	for point in car.mounts_root.get_children():
 		_add_attachment_slot(point as Node3D, upgrades)
 
 	car.remove_child(visual)
@@ -174,7 +174,7 @@ func _empty_option() -> Option:
 
 func _strip_gameplay(node: Node) -> void:
 	for child in node.get_children():
-		if GAMEPLAY_NODES.has(String(child.name)):
+		if child.is_in_group(GAMEPLAY_GROUP):
 			node.remove_child(child)
 			child.free()
 		else:

@@ -53,7 +53,7 @@ func is_installed() -> bool:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
-	if not is_installed():
+	if not is_installed() or weapon == null:
 		return
 	_retarget_timer -= delta
 	var lost := current_target != null and not _is_valid_target(current_target)
@@ -63,13 +63,12 @@ func _physics_process(delta: float) -> void:
 		_retarget_timer = retarget_interval
 		current_target = _pick_target()
 
-	var turn_speed: float = weapon.turn_speed if weapon != null else 4.0
 	if current_target == null:
 		_turn_toward(0.0, idle_return_speed * delta)
 		return
 
 	var aim_point := get_aim_point(current_target)
-	_turn_toward(_yaw_offset_to(aim_point), turn_speed * delta)
+	_turn_toward(_yaw_offset_to(aim_point), weapon.turn_speed * delta)
 
 	var vehicle := _owner_body as PlayerVehicle
 	var can_act := vehicle == null or not (vehicle.controls_locked or vehicle.is_wrecked)
@@ -123,7 +122,7 @@ func _pick_target() -> Node3D:
 
 func _score_candidates(breakables: bool) -> Dictionary:
 	var scores := {}
-	var reach: float = weapon.detection_range if weapon != null else 15.0
+	var reach: float = weapon.detection_range
 	for candidate in _candidates.duplicate():
 		if not is_instance_valid(candidate):
 			_candidates.erase(candidate)

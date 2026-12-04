@@ -2,11 +2,12 @@ class_name BoostTank
 extends RefCounted
 ## Nitro fuel. Drains while used, refills after a pause, and once run dry cannot
 ## be re-engaged until it holds `restart_level`, which stops the boost from stuttering.
+## All tuning comes from PlayerVehicle's exports.
 
-var drain_per_second: float = 35.0
-var regen_per_second: float = 8.0
-var regen_delay: float = 1.5
-var restart_level: float = 10.0
+var drain_per_second: float
+var regen_per_second: float
+var regen_delay: float
+var restart_level: float
 
 var level: float = 0.0
 var is_empty_locked: bool = false
