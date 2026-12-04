@@ -1,20 +1,28 @@
 class_name TurretController
 extends WeaponMount
-## 360° roof turret. Scans its DetectionArea for bodies in `target_groups`, smoothly yaws
-## toward the nearest visible one and fires automatically once lined up.
+## Auto-targeting roof turret, a shop upgrade. Picks a visible hostile
+## with TargetSelector, turns toward it at a limited rate, leads its movement and fires once
+## lined up.
 
+## PlayerData flag that installs the turret. Empty = always installed.
+@export var enabled_flag: String = "auto_turret"
 @export var detection_area: Area3D
 @export var target_groups: Array[String] = ["enemies"]
+## Only shot at when there is no hostile, and only if enabled in Options.
+@export var breakable_group: String = "breakable"
 @export var auto_fire: bool = true
 @export var aim_tolerance_degrees: float = 10.0
 @export var require_line_of_sight: bool = true
 ## Layers that block the turret's view (usually just World).
 @export_flags_3d_physics var line_of_sight_mask: int = 1
-## How fast the turret swings back to face forward with no target.
-@export var idle_return_speed: float = 2.0
+## Seconds between target re-evaluations.
+@export var retarget_interval: float = 0.2
+## How fast the turret swings back to face forward with no target, radians/second.
+@export var idle_return_speed: float = 3.0
 @export var aim_height_offset: float = 0.5
 
 var current_target: Node3D
+var selector := TargetSelector.new()
 var _candidates: Array[Node3D] = []
 var _retarget_timer: float = 0.0
 
@@ -31,58 +39,99 @@ func _ready() -> void:
 
 func refresh_weapon() -> void:
 	super()
+	visible = is_installed()
+	if not visible:
+		current_target = null
 	_apply_detection_range()
+
+
+func is_installed() -> bool:
+	return enabled_flag == "" or PlayerData.has_flag(enabled_flag)
 
 
 func _physics_process(delta: float) -> void:
 	super(delta)
+	if not is_installed():
+		return
 	_retarget_timer -= delta
-	if _retarget_timer <= 0.0 or not _is_valid_target(current_target):
-		_retarget_timer = 0.15
+	var lost := current_target != null and not _is_valid_target(current_target)
+	if lost:
+		current_target = null
+	if _retarget_timer <= 0.0 or lost:
+		_retarget_timer = retarget_interval
 		current_target = _pick_target()
 
+	var turn_speed: float = weapon.turn_speed if weapon != null else 4.0
 	if current_target == null:
-		rotation.y = lerp_angle(rotation.y, 0.0, clampf(idle_return_speed * delta, 0.0, 1.0))
+		rotation.y = rotate_toward(rotation.y, 0.0, idle_return_speed * delta)
 		return
 
-	var aim_point := current_target.global_position + Vector3.UP * aim_height_offset
+	var aim_point := get_aim_point(current_target)
 	# Work in the parent's space so the turret tracks correctly while the chassis tilts.
 	var local_direction := aim_point - global_position
 	var parent_node := get_parent() as Node3D
 	if parent_node != null:
 		local_direction = parent_node.global_transform.basis.inverse() * local_direction
-	var desired_yaw := atan2(-local_direction.x, -local_direction.z)
-	var turn_speed: float = weapon.turn_speed if weapon != null else 8.0
-	rotation.y = lerp_angle(rotation.y, desired_yaw, clampf(turn_speed * delta, 0.0, 1.0))
+	rotation.y = rotate_toward(rotation.y, atan2(-local_direction.x, -local_direction.z), turn_speed * delta)
 
-	if auto_fire and _is_aimed_at(aim_point):
-		var origin := muzzle.global_position if muzzle != null else global_position
-		fire((aim_point - origin).normalized())
+	var vehicle := _owner_body as PlayerVehicle
+	var can_act := vehicle == null or not (vehicle.controls_locked or vehicle.is_wrecked)
+	if auto_fire and can_act and _is_aimed_at(aim_point):
+		fire((aim_point - get_shot_origin()).normalized())
+
+
+## The point to shoot at: the target's body, led by its velocity.
+func get_aim_point(target: Node3D) -> Vector3:
+	var point := target.global_position + Vector3.UP * aim_height_offset
+	var body := target as CharacterBody3D
+	if body == null or weapon == null:
+		return point
+	var motion := Vector3(body.velocity.x, 0.0, body.velocity.z)
+	return TargetSelector.lead_point(get_shot_origin(), point, motion, weapon.projectile_speed)
 
 
 func _pick_target() -> Node3D:
-	var best: Node3D = null
-	var best_distance := INF
+	var scores := _score_candidates(false)
+	if scores.is_empty() and OptionsMenu.target_breakables_enabled:
+		scores = _score_candidates(true)
+	return selector.choose(scores, current_target)
+
+
+func _score_candidates(breakables: bool) -> Dictionary:
+	var scores := {}
+	var reach: float = weapon.detection_range if weapon != null else 15.0
+	var forward := -global_transform.basis.z
+	forward.y = 0.0
 	for candidate in _candidates.duplicate():
-		if not _is_valid_target(candidate):
+		if not is_instance_valid(candidate):
 			_candidates.erase(candidate)
 			continue
-		var distance := global_position.distance_squared_to(candidate.global_position)
-		if distance < best_distance and (not require_line_of_sight or _has_line_of_sight(candidate)):
-			best = candidate
-			best_distance = distance
-	return best
+		if not _is_valid_target(candidate) or _is_breakable_only(candidate) != breakables:
+			continue
+		var offset: Vector3 = candidate.global_position - global_position
+		offset.y = 0.0
+		if offset.length() > reach or (require_line_of_sight and not _has_line_of_sight(candidate)):
+			continue
+		var threat := 1.0 if candidate.has_method("is_winding_up") and candidate.is_winding_up() else 0.0
+		scores[candidate] = selector.score(offset.length(), reach, forward.angle_to(offset), threat)
+	return scores
+
+
+func _is_breakable_only(node: Node3D) -> bool:
+	for group_name in target_groups:
+		if node.is_in_group(group_name):
+			return false
+	return true
 
 
 func _is_valid_target(node: Node3D) -> bool:
-	if not is_instance_valid(node) or not node.is_inside_tree():
+	if not is_instance_valid(node) or not node.is_inside_tree() or node.is_queued_for_deletion():
 		return false
 	if node.has_method("is_alive") and not node.is_alive():
 		return false
-	for group_name in target_groups:
-		if node.is_in_group(group_name):
-			return true
-	return false
+	if not _is_breakable_only(node):
+		return true
+	return OptionsMenu.target_breakables_enabled and node.is_in_group(breakable_group)
 
 
 func _is_aimed_at(point: Vector3) -> bool:
@@ -96,8 +145,7 @@ func _is_aimed_at(point: Vector3) -> bool:
 
 
 func _has_line_of_sight(target: Node3D) -> bool:
-	var from := muzzle.global_position if muzzle != null else global_position
-	var query := PhysicsRayQueryParameters3D.create(from, target.global_position + Vector3.UP * aim_height_offset, line_of_sight_mask)
+	var query := PhysicsRayQueryParameters3D.create(get_shot_origin(), target.global_position + Vector3.UP * aim_height_offset, line_of_sight_mask)
 	if _owner_body != null:
 		query.exclude = [_owner_body.get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
@@ -114,10 +162,11 @@ func _apply_detection_range() -> void:
 
 
 func _on_body_entered(body: Node3D) -> void:
-	for group_name in target_groups:
+	if _candidates.has(body):
+		return
+	for group_name in target_groups + [breakable_group]:
 		if body.is_in_group(group_name):
-			if not _candidates.has(body):
-				_candidates.append(body)
+			_candidates.append(body)
 			return
 
 
@@ -125,3 +174,4 @@ func _on_body_exited(body: Node3D) -> void:
 	_candidates.erase(body)
 	if body == current_target:
 		current_target = null
+		_retarget_timer = 0.0

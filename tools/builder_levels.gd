@@ -16,7 +16,6 @@ func build_all() -> bool:
 	var start := Time.get_ticks_msec()
 	build_materials()
 	build_sounds()
-	build_models()
 	build_effects()
 	build_projectiles()
 	build_hazards()
@@ -59,16 +58,27 @@ func _flat(bg: Color, border: Color, border_width: int, radius: int, margin: flo
 	return sb
 
 
+func _skin(texture: String, tint: Color, margin: float = 12.0) -> StyleBoxTexture:
+	var box := StyleBoxTexture.new()
+	box.texture = load("res://assets/kenney_ui/%s.png" % texture)
+	box.set_texture_margin_all(16.0)
+	box.set_content_margin_all(margin)
+	box.modulate_color = tint
+	return box
+
+
 func _build_theme() -> Theme:
 	var t := Theme.new()
+	t.default_font = load("res://assets/kenney_ui/kenney_future_narrow.ttf")
 	t.default_font_size = 20
-	var panel := _flat(Color(0.09, 0.07, 0.06, 0.94), Color(0.85, 0.5, 0.15), 2, 8, 18)
+	var panel := _skin("grey_button_rectangle_depth_flat", Color(0.16, 0.12, 0.1, 0.95), 18.0)
 	t.set_stylebox("panel", "PanelContainer", panel)
 	t.set_stylebox("panel", "Panel", panel)
-	t.set_stylebox("normal", "Button", _flat(Color(0.2, 0.13, 0.08), Color(0.55, 0.32, 0.12), 2, 6, 10))
-	t.set_stylebox("hover", "Button", _flat(Color(0.34, 0.2, 0.1), Color(1.0, 0.6, 0.2), 2, 6, 10))
-	t.set_stylebox("pressed", "Button", _flat(Color(0.5, 0.28, 0.08), Color(1.0, 0.75, 0.3), 2, 6, 10))
-	t.set_stylebox("disabled", "Button", _flat(Color(0.14, 0.12, 0.11), Color(0.3, 0.28, 0.26), 2, 6, 10))
+	t.set_stylebox("normal", "Button", _skin("grey_button_rectangle_depth_flat", Color(0.42, 0.28, 0.18), 10.0))
+	t.set_stylebox("hover", "Button", _skin("yellow_button_rectangle_depth_flat", Color(0.72, 0.5, 0.35), 10.0))
+	t.set_stylebox("pressed", "Button", _skin("yellow_button_rectangle_flat", Color(0.65, 0.42, 0.25), 10.0))
+	t.set_stylebox("disabled", "Button", _skin("grey_button_rectangle_flat", Color(0.25, 0.22, 0.2), 10.0))
+	# A plain outline: the pack's bordered buttons have a light centre that hides the text.
 	var focus := _flat(Color(0, 0, 0, 0), Color(1.0, 0.85, 0.35), 3, 6, 10)
 	focus.draw_center = false
 	t.set_stylebox("focus", "Button", focus)
@@ -147,8 +157,14 @@ func _build_options_menu() -> void:
 	var vsync := CheckButton.new()
 	vsync.text = "V-Sync"
 	attach(vbox, vsync, "VSync")
+	var aim_assist := CheckButton.new()
+	aim_assist.text = "Aim assist"
+	attach(vbox, aim_assist, "AimAssist")
+	var breakables := CheckButton.new()
+	breakables.text = "Auto turret shoots crates"
+	attach(vbox, breakables, "TargetBreakables")
 	var back := button(vbox, "Back", "BackButton")
-	set_props(root, {"master_slider": sliders["Master"], "music_slider": sliders["Music"], "sfx_slider": sliders["SFX"],
+	set_props(root, {"aim_assist_toggle": aim_assist, "target_breakables_toggle": breakables, "master_slider": sliders["Master"], "music_slider": sliders["Music"], "sfx_slider": sliders["SFX"],
 		"fullscreen_toggle": fullscreen, "vsync_toggle": vsync, "back_button": back})
 	save_scene(root, "res://scenes/ui/OptionsMenu.tscn", "OptionsMenu")
 
@@ -189,7 +205,7 @@ func _build_hud() -> void:
 	attach(root, ui, "Root")
 
 	var stats := PanelContainer.new()
-	place(stats, Vector4(0, 0, 0, 0), Vector4(16, 16, 420, 110))
+	place(stats, Vector4(0, 0, 0, 0), Vector4(16, 16, 420, 156))
 	stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	attach(ui, stats, "Stats")
 	var rows := VBoxContainer.new()
@@ -211,6 +227,11 @@ func _build_hud() -> void:
 		bars[entry[0]] = bar
 		if entry[0] == "HULL":
 			bars["HULL_LABEL"] = label(row, "100 / 100", 18, "Value")
+
+	var drift_label := label(rows, "", 18, "DriftLabel")
+	drift_label.visible = false
+
+	var weapon_status := label(rows, "", 16, "WeaponLabel")
 
 	var scrap_panel := PanelContainer.new()
 	place(scrap_panel, Vector4(1, 0, 1, 0), Vector4(-240, 16, -16, 70))
@@ -248,13 +269,13 @@ func _build_hud() -> void:
 	message.add_theme_color_override("font_color", Color(1.0, 0.92, 0.75))
 	place(message, Vector4(0, 0, 1, 0), Vector4(160, 120, -160, 230))
 
-	var hint := label(ui, "W/S drive  |  A/D steer  |  SPACE drift  |  SHIFT nitro  |  E rocket  |  ESC pause", 16, "Hint")
+	var hint := label(ui, "W/S drive  |  A/D steer  |  SPACE drift  |  SHIFT nitro  |  LMB/J gun  |  RMB/E rocket  |  ESC pause", 16, "Hint")
 	hint.modulate = Color(1, 1, 1, 0.65)
 	place(hint, Vector4(0, 1, 0, 1), Vector4(20, -44, 1000, -16))
 
 	for node in ui.find_children("*", "Control", true, false):
 		(node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_props(root, {"health_bar": bars["HULL"], "health_label": bars["HULL_LABEL"], "boost_bar": bars["NITRO"],
+	set_props(root, {"health_bar": bars["HULL"], "health_label": bars["HULL_LABEL"], "boost_bar": bars["NITRO"], "drift_label": drift_label, "weapon_label": weapon_status,
 		"scrap_label": scrap, "speed_label": speed, "message_label": message,
 		"combo_panel": combo_panel, "combo_label": combo_label, "combo_detail_label": combo_detail, "combo_bar": combo_bar})
 	save_scene(root, "res://scenes/ui/HUD.tscn", "HUD")
@@ -341,21 +362,21 @@ func _build_main_menu() -> void:
 	var stage := node3d("Showcase", viewport)
 	environment_node(stage, Color(0.05, 0.035, 0.03), Color(0.6, 0.45, 0.35), 0.5, 0.0, 0.9)
 	sun(stage, Color(1.0, 0.8, 0.6), 0.9, Vector3(-40, -20, 0))
-	var floor_mesh := lp(301)
-	floor_mesh.cylinder(T(Vector3(0, -0.15, 0)), 6.0, 6.5, 0.3, 10, C.stone_dark)
-	floor_mesh.cylinder(T(Vector3(0, 0.02, 0)), 4.0, 4.0, 0.06, 10, C.stone)
+	var plinth := {}
+	for x in [-4.0, 0.0, 4.0]:
+		for z in [-4.0, 0.0, 4.0]:
+			kit_add(plinth, "floor_tile_large", Vector3(2.4 + x, -0.07, z), Vector3(4.0, 0.16, 4.0))
 	for i in 10:
 		var angle := TAU * i / 10.0
-		floor_mesh.sphere(T(Vector3(cos(angle) * 5.6, 0.2, sin(angle) * 5.6)), 0.45, C.stone_dark, "main", 0, 0.3)
-	mesh_node("Plinth", floor_mesh.commit(), stage, Vector3(2.4, 0, 0))
-	var buggy := node3d("Buggy", stage, Vector3(2.4, 0.06, 0), Vector3(0, -30, 0))
+		kit_add(plinth, "rubble_half", Vector3(2.4 + cos(angle) * 5.8, 0.3, sin(angle) * 5.8), Vector3(1.0, 0.6, 0.8), i * 53.0)
+	kit_commit(plinth, stage, "MenuPlinth")
+	var buggy := node3d("Buggy", stage, Vector3(2.4, 0.02, 0), Vector3(0, -30, 0))
 	with_script(buggy, "effects/Spin.gd", {"speed": Vector3(0, 0.35, 0)})
-	mesh_node("Body", meshes["buggy_body"], buggy)
-	for x in [-0.95, 0.95]:
-		for z in [-1.05, 1.05]:
-			mesh_node("Wheel", meshes["wheel"], buggy, Vector3(x, 0.45, z))
-	mesh_node("Turret", meshes["autocannon"], buggy, Vector3(0, 1.88, 0.35))
-	mesh_node("Rockets", meshes["rocket_pod"], buggy, Vector3(0, 0.97, -1.0))
+	var front: Array[Node3D] = []
+	var rear: Array[Node3D] = []
+	_player_model(buggy, front, rear)
+	instance("autocannon_model", buggy, Vector3(0, 1.05, -0.95))
+	instance("rocket_pod_model", buggy, Vector3(0, 1.5, 0.0))
 	omni(stage, Vector3(5.5, 3.0, 2.5), Color(1.0, 0.6, 0.3), 4.0, 12.0, "KeyLight")
 	omni(stage, Vector3(-1.0, 2.5, -3.0), Color(0.3, 0.7, 1.0), 3.0, 10.0, "RimLight")
 	instance("Torch", stage, Vector3(-0.5, 1.5, -4.2))
@@ -387,12 +408,22 @@ func _build_main_menu() -> void:
 	var options_menu := instance_control("OptionsMenu", root)
 	set_props(root, {"play_button": play, "tutorial_button": tutorial, "options_button": options, "reset_button": reset,
 		"quit_button": quit, "main_panel": menu, "options_menu": options_menu, "scrap_label": scrap})
+	var credits := label(root, "Models: Kay Lousberg, Cosmo, Quaternius, Rgsdev, Sami  |  Vehicles and turrets by Zsky (CC BY 4.0)", 14, "Credits")
+	credits.modulate = Color(1, 1, 1, 0.7)
+	credits.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	place(credits, Vector4(0, 1, 1, 1), Vector4(16, -34, -16, -10))
 	save_scene(root, "res://scenes/ui/MainMenu.tscn", "MainMenu")
 
 
 # ==========================================================================
 # Room building helpers
 # ==========================================================================
+
+func _rng(seed_value: int) -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	return rng
+
 
 func _room_begin(room_name: String, script_file: String, seed_value: int, props: Dictionary = {}) -> Dictionary:
 	var root := with_script(Node3D.new(), script_file, props) as Node3D
@@ -402,13 +433,12 @@ func _room_begin(room_name: String, script_file: String, seed_value: int, props:
 	region.name = "NavigationRegion3D"
 	region.navigation_mesh = new_navmesh()
 	var body := static_body("Geometry", region)
-	return {"root": root, "region": region, "body": body, "lp": lp(seed_value), "key": room_name}
+	return {"root": root, "region": region, "body": body, "rng": _rng(seed_value), "key": room_name}
 
 
 func _room_finish(ctx: Dictionary, path: String) -> void:
 	var region: NavigationRegion3D = ctx.region
-	var mesh := save_res((ctx.lp as LowPolyMesh).commit(), "res://models/rooms/%s.tres" % ctx.key) as Mesh
-	mesh_node("GeometryMesh", mesh, region)
+	kit_commit(ctx, region, ctx.key)
 	var polygons := bake_region(region)
 	if polygons == 0:
 		fail("Navmesh for %s is empty" % ctx.key)
@@ -419,66 +449,52 @@ func _room_finish(ctx: Dictionary, path: String) -> void:
 	save_scene(root, path, ctx.key)
 
 
-## Tiled stone floor. `rect` is in X/Z. `pattern` tints tiles ("arena", "exit").
-func _tile_floor(ctx: Dictionary, rect: Rect2, top: float = 0.0, thickness: float = 1.0, tint: Color = C.floor, tile: float = 5.0, pattern: String = "", collide: bool = true) -> void:
-	var m: LowPolyMesh = ctx.lp
+## Floor of 4 m KayKit tiles. `rect` is in X/Z. `pattern` marks tiles ("arena", "exit").
+func _tile_floor(ctx: Dictionary, rect: Rect2, top: float = 0.0, thickness: float = 1.0, _tint: Color = C.floor, _tile: float = 4.0, pattern: String = "", collide: bool = true) -> void:
+	var rng: RandomNumberGenerator = ctx.rng
 	var center := rect.get_center()
-	var nx := maxi(int(round(rect.size.x / tile)), 1)
-	var nz := maxi(int(round(rect.size.y / tile)), 1)
+	var nx := maxi(int(round(rect.size.x / 4.0)), 1)
+	var nz := maxi(int(round(rect.size.y / 4.0)), 1)
 	var tw := rect.size.x / nx
 	var td := rect.size.y / nz
-	m.box(T(Vector3(center.x, top - 0.16, center.y)), Vector3(rect.size.x, 0.1, rect.size.y), C.grout)
 	for ix in nx:
 		for iz in nz:
 			var cx := rect.position.x + tw * (ix + 0.5)
 			var cz := rect.position.y + td * (iz + 0.5)
-			var color := tint.lerp(C.stone_dark, m.rng.randf() * 0.3)
+			var key := "floor_tile_large_rocks" if rng.randf() < 0.04 else "floor_tile_large"
 			var dist := Vector2(cx, cz).length()
 			if pattern == "arena" and dist > 5.0 and dist < 9.5:
-				color = Color(0.5, 0.24, 0.16).lerp(color, 0.35)
+				key = "floor_tile_big_grate"
 			elif pattern == "exit" and dist < 9.0:
-				color = C.purple_dark.lerp(color, 0.5)
-			m.box(T(Vector3(cx, top - 0.09, cz)), Vector3(tw - 0.12, 0.18, td - 0.12), color)
+				key = "floor_wood_large_dark"
+			var height := 0.5 if key == "floor_tile_large_rocks" else 0.16
+			kit_add(ctx, key, Vector3(cx, top + 0.01 - height * 0.5 + (height - 0.16), cz), Vector3(tw, height, td))
 	if thickness > 0.4:
-		m.box(T(Vector3(center.x, top - 0.21 - (thickness - 0.21) * 0.5, center.y)), Vector3(rect.size.x, thickness - 0.21, rect.size.y), C.stone_dark)
+		kit_add(ctx, "floor_foundation_allsides", Vector3(center.x, top - 0.15 - (thickness - 0.15) * 0.5, center.y), Vector3(rect.size.x, thickness - 0.15, rect.size.y))
 	if collide:
 		collision(ctx.body, box_shape(Vector3(rect.size.x, thickness, rect.size.y)), Vector3(center.x, top - thickness * 0.5, center.y))
 
 
-## Stone wall / block built from staggered blocks. `center` is the box center.
-func _wall(ctx: Dictionary, center: Vector3, size: Vector3, collide: bool = true, cap: bool = true) -> void:
-	var m: LowPolyMesh = ctx.lp
+## Wall of KayKit sections filling the box `center` / `size`.
+func _wall(ctx: Dictionary, center: Vector3, size: Vector3, collide: bool = true, _cap: bool = true) -> void:
+	var rng: RandomNumberGenerator = ctx.rng
 	var along_x := size.x >= size.z
 	var length := size.x if along_x else size.z
 	var depth := size.z if along_x else size.x
-	var rows := maxi(int(round(size.y)), 1)
-	var row_height := size.y / rows
-	for row in rows:
-		var pos := -length * 0.5 - (0.0 if row % 2 == 0 else 0.7)
-		while pos < length * 0.5 - 0.01:
-			var segment := 1.4 + m.rng.randf() * 1.3
-			var start := maxf(pos, -length * 0.5)
-			var finish := minf(pos + segment, length * 0.5)
-			if finish - start > 0.08:
-				var mid := (start + finish) * 0.5
-				var y := center.y - size.y * 0.5 + row_height * (row + 0.5)
-				var color: Color = C.stone.lerp(C.stone_dark, m.rng.randf() * 0.7)
-				if m.rng.randf() < 0.07:
-					color = C.moss.lerp(color, 0.45)
-				var d := depth + m.rng.randf_range(-0.04, 0.1)
-				var p := Vector3(center.x + (mid if along_x else 0.0), y, center.z + (0.0 if along_x else mid))
-				var s := Vector3(finish - start - 0.06, row_height - 0.06, d) if along_x else Vector3(d, row_height - 0.06, finish - start - 0.06)
-				m.box(T(p), s, color)
-			pos += segment
-	if cap:
-		m.box(T(Vector3(center.x, center.y + size.y * 0.5 + 0.12, center.z)), Vector3(size.x + 0.2, 0.25, size.z + 0.2), C.stone_light)
+	var count := maxi(int(round(length / 4.0)), 1)
+	var section := length / count
+	for i in count:
+		var offset := -length * 0.5 + section * (i + 0.5)
+		var key := "wall_cracked" if rng.randf() < 0.1 else "wall"
+		var at := center + (Vector3(offset, 0, 0) if along_x else Vector3(0, 0, offset))
+		kit_add(ctx, key, at, Vector3(section, size.y, depth), 0.0 if along_x else 90.0)
 	if collide:
 		# Invisible extra height so boost jumps can't sail over walls.
 		collision(ctx.body, box_shape(size + Vector3(0, WALL_COLLIDER_EXTRA, 0)), center + Vector3(0, WALL_COLLIDER_EXTRA * 0.5, 0))
 
 
 func _room_shell(ctx: Dictionary, with_floor: bool = true, pattern: String = "", tint: Color = C.floor) -> void:
-	var m: LowPolyMesh = ctx.lp
+	var rng: RandomNumberGenerator = ctx.rng
 	var h := ROOM_HALF
 	if with_floor:
 		_tile_floor(ctx, Rect2(-h, -h, h * 2.0, h * 2.0), 0.0, 1.0, tint, 5.0, pattern)
@@ -494,13 +510,12 @@ func _room_shell(ctx: Dictionary, with_floor: bool = true, pattern: String = "",
 	for side in [-1.0, 1.0]:
 		for s in [-1.0, 1.0]:
 			for p in [Vector3(s * 4.8, 0, side * (h - 0.6)), Vector3(side * (h - 0.6), 0, s * 4.8)]:
-				m.box(T(p + Vector3(0, 2.3, 0)), Vector3(1.2, 4.6, 1.2), C.stone_dark)
-				m.box(T(p + Vector3(0, 4.7, 0)), Vector3(1.5, 0.3, 1.5), C.stone_light)
-			m.box(T(Vector3(s * (h - 0.8), 2.6, side * (h - 0.8))), Vector3(1.8, 5.2, 1.8), C.stone_dark)
-			m.box(T(Vector3(s * (h - 0.8), 5.3, side * (h - 0.8))), Vector3(2.1, 0.3, 2.1), C.stone_light)
+				kit_add(ctx, "pillar", p + Vector3(0, 2.4, 0), Vector3(1.2, 4.8, 1.2))
+			kit_add(ctx, "pillar_decorated", Vector3(s * (h - 0.8), 2.7, side * (h - 0.8)), Vector3(1.9, 5.4, 1.9))
 			for i in 3:
-				var rock_pos := Vector3(s * (h - 2.6 - m.rng.randf() * 1.5), 0.2, side * (h - 2.6 - m.rng.randf() * 1.5))
-				m.sphere(T(rock_pos, Vector3(0, m.rng.randf() * 90.0, 0), Vector3(1, 0.7, 1)), 0.3 + m.rng.randf() * 0.35, C.stone_dark, "main", 0, 0.3)
+				var rock_pos := Vector3(s * (h - 2.6 - rng.randf() * 1.5), 0.2, side * (h - 2.6 - rng.randf() * 1.5))
+				var width := 0.7 + rng.randf() * 0.6
+				kit_add(ctx, "rubble_half", rock_pos, Vector3(width, width * 0.5, width * 0.8), rng.randf() * 360.0)
 	_sockets(ctx)
 	var trigger := make_area("EntranceTrigger", ctx.root, L_TRIGGER, L_PLAYER)
 	collision(trigger, box_shape(Vector3(h * 2.0 - 8.0, 4, h * 2.0 - 8.0)), Vector3(0, 2, 0))
@@ -514,7 +529,8 @@ func _sockets(ctx: Dictionary) -> void:
 		var socket := marker(socket_name, sockets, data[socket_name][0], Vector3(0, data[socket_name][1], 0))
 		var blocker := static_body("Blocker", socket)
 		collision(blocker, box_shape(Vector3(8.2, 4.0 + WALL_COLLIDER_EXTRA, 1.0)), Vector3(0, 2.0 + WALL_COLLIDER_EXTRA * 0.5, 0.5))
-		mesh_node("Mesh", meshes["blocker"], blocker, Vector3(0, 0, 0.5))
+		for x in [-2.0, 2.0]:
+			kit_node(blocker, "Mesh", "wall", Vector3(x, 2.0, 0.5), Vector3(4.0, 4.0, 0.95))
 
 
 func _torches(ctx: Dictionary) -> void:
@@ -585,10 +601,14 @@ func make_lava_pit(parent: Node, node_name: String, size: Vector2, position: Vec
 	with_script(pit, "hazards/LavaPit.gd", {"damage": 30.0, "respawn_delay": 0.75, "splash_effect": scenes["FireImpact"],
 		"splash_sound": sounds["fireball"]})
 	collision(pit, box_shape(Vector3(size.x, 1.6, size.y)))
-	var lava := lp(int(size.x * 10 + size.y))
-	lava.jitter = 0.18
-	lava.grid(T(Vector3.ZERO), size.x, size.y, maxi(int(size.x / 1.5), 2), maxi(int(size.y / 1.5), 2), Color(1.0, 0.5, 0.12), "lava", 0.12)
-	mesh_node("LavaMesh", lava.commit(), pit)
+	var surface := PlaneMesh.new()
+	surface.size = size
+	surface.material = mats["lava"]
+	mesh_node("LavaMesh", surface, pit)
+	var rng := _rng(int(size.x * 10 + size.y))
+	for i in int(size.x * size.y / 14.0):
+		var spot := Vector3(rng.randf_range(-0.45, 0.45) * size.x, 0.06 + rng.randf() * 0.04, rng.randf_range(-0.45, 0.45) * size.y)
+		sprite(pit, "Swirl", "kenney_particles/smoke_04", 2.5 + rng.randf() * 2.0, Color(1.9, 0.95, 0.15, 0.55), spot).rotation.y = rng.randf() * TAU
 	omni(pit, Vector3(0, 1.8, 0), Color(1.0, 0.45, 0.1), 3.0, maxf(size.x, size.y) * 0.9)
 	particles("Embers", pit, {"amount": 24, "lifetime": 2.0, "spread": 15.0, "vel_min": 0.5, "vel_max": 1.5, "gravity": Vector3(0, 0.6, 0),
 		"radius": minf(size.x, size.y) * 0.45, "size": 0.1, "color": Color(1, 0.6, 0.2), "color_end": Color(1, 0.2, 0.0, 0), "mat": "particle_glow"})
@@ -675,7 +695,7 @@ func _room_platform() -> void:
 	var pool_floor := static_body("PoolFloor", root)
 	pool_floor.add_to_group("unsafe_ground", true)
 	collision(pool_floor, box_shape(Vector3(pool * 2.0, 0.5, pool * 2.0)), Vector3(0, -2.75, 0))
-	(ctx.lp as LowPolyMesh).box(T(Vector3(0, -2.75, 0)), Vector3(pool * 2.0, 0.5, pool * 2.0), C.black)
+	kit_add(ctx, "floor_foundation_allsides", Vector3(0, -2.75, 0), Vector3(pool * 2.0, 0.5, pool * 2.0))
 	make_lava_pit(root, "LavaPit", Vector2(pool * 2.0, pool * 2.0), Vector3(0, -1.4, 0))
 	# Two jump lanes aimed across the lava, set beside the doorways (not in front of them):
 	# south -> north at x = +9 and west -> east at z = -9.
@@ -714,16 +734,15 @@ func _room_treasure() -> void:
 		_crate(ctx.root, spot, "GoldCrate")
 	for spot in [Vector3(0, 0.7, -6), Vector3(0, 0.7, 6), Vector3(-6, 0.7, 0)]:
 		_crate(ctx.root, spot)
-	var m: LowPolyMesh = ctx.lp
+	var rng: RandomNumberGenerator = ctx.rng
 	for i in 12:
 		var angle := TAU * i / 12.0 + 0.2
-		var dist := 10.0 + m.rng.randf() * 4.0
+		var dist := 10.0 + rng.randf() * 4.0
 		instance("ScrapPickup", ctx.root, Vector3(cos(angle) * dist, 0.4, sin(angle) * dist), Vector3.ZERO, {"value": 2})
 	for i in 18:
-		var angle := m.rng.randf() * TAU
-		var dist := 7.0 + m.rng.randf() * 4.0
-		var pile := T(Vector3(cos(angle) * dist, 0.1, sin(angle) * dist), Vector3(m.rng.randf() * 30.0, m.rng.randf() * 360.0, 0))
-		m.cylinder(pile, 0.28, 0.28, 0.12, 8, C.gold, "metal")
+		var angle := rng.randf() * TAU
+		var dist := 7.0 + rng.randf() * 4.0
+		kit_add(ctx, "coin_stack_large", Vector3(cos(angle) * dist, 0.2, sin(angle) * dist), Vector3(0.55, 0.4, 0.6), rng.randf() * 360.0)
 	instance("SpikeTrap", ctx.root, S(Vector3(-9, 0, 0)))
 	instance("SpikeTrap", ctx.root, S(Vector3(9, 0, 0)), Vector3.ZERO, {"start_delay": 1.0})
 	_torches(ctx)
@@ -734,12 +753,11 @@ func _room_exit(key: String, boss_key: String, boss_message: String, seed_value:
 	var ctx := _room_begin(key, "world/ExitRoom.gd", seed_value, {"heavy_scrap_value": 25, "clear_scrap_bonus": 8,
 		"lock_message": boss_message, "clear_message": "The guardian falls! Take the teleporter home."})
 	_room_shell(ctx, true, "exit")
-	var m: LowPolyMesh = ctx.lp
 	var o := ROOM_HALF * 0.6
 	for x in [-o, o]:
 		for z in [-o, o]:
 			_wall(ctx, Vector3(x, 3, z), Vector3(1.6, 6, 1.6))
-			m.sphere(T(Vector3(x, 6.6, z)), 0.45, Color.WHITE, "glow_purple", 1)
+			kit_add(ctx, "candle_triple", Vector3(x, 6.45, z), Vector3(0.9, 0.9, 0.7))
 			omni(ctx.root, Vector3(x, 6.6, z), Color(0.65, 0.3, 1.0), 2.5, 16.0, "ObeliskLight")
 	var teleporter := instance("Teleporter", ctx.root, Vector3.ZERO)
 	# Random warm-up waves; the final wave is always this room's boss plus random escorts.
@@ -761,7 +779,6 @@ func _room_gauntlet(key: String, hazard: String, heading: String, seed_value: in
 	var ctx := _room_begin(key, "world/BaseRoom.gd", seed_value,
 		{"enter_message": "No way around - hit the boost pad and jump the %s!" % ("lava" if hazard == "Lava" else "spikes")})
 	var root: Node3D = ctx.root
-	var m: LowPolyMesh = ctx.lp
 	var h := ROOM_HALF
 	var angle: float = {"North": 0.0, "West": 90.0, "South": 180.0, "East": -90.0}[heading]
 	var basis := Basis(Vector3.UP, deg_to_rad(angle))
@@ -777,13 +794,13 @@ func _room_gauntlet(key: String, hazard: String, heading: String, seed_value: in
 	# Side walls carry on down into the trench where they cross it.
 	for side in [-1.0, 1.0]:
 		var filler_size := Vector3(1, 3, trench * 2.0)
-		m.box(T(basis * Vector3(side * (h - 0.5), -1.5, 0)), (basis * filler_size).abs(), C.stone_dark)
+		_wall(ctx, basis * Vector3(side * (h - 0.5), -1.5, 0), (basis * filler_size).abs(), false)
 	var pit_size_3d := (basis * Vector3(h * 2.0 - 2.0, 0, trench * 2.0)).abs()
 	var pit_size := Vector2(pit_size_3d.x, pit_size_3d.z)
 	var pit_floor := static_body("PitFloor", root)
 	pit_floor.add_to_group("unsafe_ground", true)
 	collision(pit_floor, box_shape(Vector3(pit_size.x, 0.5, pit_size.y)), Vector3(0, -3.25, 0))
-	m.box(T(Vector3(0, -3.25, 0)), Vector3(pit_size.x, 0.5, pit_size.y), C.black)
+	kit_add(ctx, "floor_foundation_allsides", Vector3(0, -3.25, 0), Vector3(pit_size.x, 0.5, pit_size.y))
 	if hazard == "Lava":
 		make_lava_pit(root, "LavaPit", pit_size, Vector3(0, -1.6, 0))
 	else:
@@ -792,7 +809,7 @@ func _room_gauntlet(key: String, hazard: String, heading: String, seed_value: in
 	var yaw := Vector3(0, angle, 0)
 	instance("Ramp", root, basis * Vector3(0, 0, trench + 2.25), yaw)
 	for x in [-2.0, 2.0]:
-		instance("BoostPad", root, basis * Vector3(x, 0, trench + 4.5 + 2.25), yaw, {"boost_speed": 24.0, "refill_boost": 30.0})
+		instance("BoostPad", root, basis * Vector3(x, 0, trench + 4.5 + 2.25), yaw, {"boost_speed": 24.0})
 	label3d(root, "JUMP!", basis * Vector3(0, 0.06, trench + 10.5), Vector3(-90, angle, 0), 150, Color(0.4, 0.9, 1.0, 0.85))
 	_torches(ctx)
 	_room_finish(ctx, "res://scenes/world/rooms/gauntlets/%s.tscn" % key)
@@ -803,19 +820,16 @@ func make_spike_pit(parent: Node, node_name: String, size: Vector2, position: Ve
 	with_script(pit, "hazards/LavaPit.gd", {"damage": 25.0, "respawn_delay": 0.75, "splash_effect": scenes["SmallImpact"],
 		"splash_sound": sounds["spike"]})
 	collision(pit, box_shape(Vector3(size.x, 1.6, size.y)))
-	var field := lp(int(size.x * 7 + size.y))
-	field.jitter = 0.1
-	var nx := int(size.x / 1.3)
-	var nz := int(size.y / 1.3)
+	var rng := _rng(int(size.x * 7 + size.y))
+	var pieces: Array = []
+	var nx := maxi(int(size.x / 2.0), 1)
+	var nz := maxi(int(size.y / 2.0), 1)
 	for ix in nx:
 		for iz in nz:
 			var p := Vector3(-size.x * 0.5 + (ix + 0.5) * size.x / nx, 0, -size.y * 0.5 + (iz + 0.5) * size.y / nz)
-			p += Vector3(field.rng.randf_range(-0.3, 0.3), 0, field.rng.randf_range(-0.3, 0.3))
-			var height := field.rng.randf_range(1.0, 1.6)
-			field.cylinder(T(p + Vector3(0, -1.4 + height * 0.5, 0)), 0.22, 0.0, height, 5, C.chrome, "metal")
-			if field.rng.randf() < 0.15:
-				field.sphere(T(p + Vector3(0.3, -1.25, 0.2)), 0.2, C.bone)
-	mesh_node("Spikes", field.commit(), pit)
+			var height := rng.randf_range(1.0, 1.6)
+			pieces.append_array(kit_fit("floor_tile_big_spikes", p + Vector3(0, -1.4 + height * 0.5, 0), Vector3(1.7, height, 1.7), 0.0, "spikes"))
+	kit_commit({"kit": pieces}, pit, "SpikeField%dx%d" % [int(size.x), int(size.y)])
 	omni(pit, Vector3(0, 0.5, 0), Color(0.9, 0.25, 0.15), 1.2, maxf(size.x, size.y) * 0.6)
 	return pit
 
@@ -866,71 +880,44 @@ func build_garage() -> void:
 	environment_node(root, Color(0.06, 0.06, 0.07), Color(0.65, 0.62, 0.58), 0.75, 0.0, 0.6)
 	sun(root, Color(1.0, 0.95, 0.9), 0.35)
 	var body := static_body("Geometry", root)
-	var ctx := {"lp": lp(401), "body": body}
-	var m: LowPolyMesh = ctx.lp
+	var ctx := {"rng": _rng(401), "body": body}
 	_tile_floor(ctx, Rect2(-18, -14, 36, 28), 0.0, 1.0, C.concrete, 4.0)
-	for i in 6:
-		var stain := Vector3(m.rng.randf_range(-15, 15), 0.01, m.rng.randf_range(-11, 11))
-		m.cylinder(T(stain), 0.5 + m.rng.randf() * 0.5, 0.5 + m.rng.randf() * 0.5, 0.02, 9, C.concrete_dark)
-	# Corrugated metal walls (the camera-side south wall is kept low)
+	# Walls (the camera-side south wall is kept low)
 	for wall in [[Vector3(0, 2.5, -14.5), Vector3(37, 5, 1)], [Vector3(0, 0.75, 14.5), Vector3(37, 1.5, 1)], [Vector3(-18.5, 2.5, 0), Vector3(1, 5, 28)], [Vector3(18.5, 2.5, 0), Vector3(1, 5, 28)]]:
-		var c: Vector3 = wall[0]
-		var s: Vector3 = wall[1]
-		m.box(T(c), s, C.concrete_dark, "metal")
-		var along_x := s.x > s.z
-		var length := s.x if along_x else s.z
-		var count := int(length / 1.5)
-		for i in count:
-			var offset := -length * 0.5 + (i + 0.5) * length / count
-			var inward := -signf(c.z) if along_x else -signf(c.x)
-			var p := Vector3(offset, c.y, c.z + inward * 0.55) if along_x else Vector3(c.x + inward * 0.55, c.y, offset)
-			m.box(T(p), Vector3(0.25, s.y - 0.4, 0.1) if along_x else Vector3(0.1, s.y - 0.4, 0.25), C.metal, "metal")
-		m.box(T(Vector3(c.x, 0.4, c.z) + (Vector3(0, 0, -signf(c.z) * 0.52) if along_x else Vector3(-signf(c.x) * 0.52, 0, 0))), Vector3(s.x, 0.8, 0.06) if along_x else Vector3(0.06, 0.8, s.z), C.yellow)
-		collision(body, box_shape(s + Vector3(0, WALL_COLLIDER_EXTRA, 0)), c + Vector3(0, WALL_COLLIDER_EXTRA * 0.5, 0))
-	# Workbench + pegboard
-	m.box(T(Vector3(-6, 1.0, -12.9)), Vector3(5, 0.15, 1.5), C.wood)
-	for x in [-8.3, -3.7]:
-		m.box(T(Vector3(x, 0.5, -12.9)), Vector3(0.15, 1.0, 1.3), C.metal_dark, "metal")
-	m.box(T(Vector3(-6, 2.4, -13.95)), Vector3(5, 2, 0.1), C.wood_dark)
-	for i in 6:
-		m.box(T(Vector3(-8 + i * 0.8, 2.4 + (i % 2) * 0.3, -13.85)), Vector3(0.12, 0.7, 0.06), C.chrome, "metal")
-	m.box(T(Vector3(-4.5, 1.25, -12.8)), Vector3(0.9, 0.35, 0.5), C.red, "metal")
+		_wall(ctx, wall[0], wall[1])
+	# Workbench + shelves
+	kit_add(ctx, "table_long", Vector3(-6, 0.55, -12.9), Vector3(1.5, 1.1, 5.0), 90.0)
+	kit_add(ctx, "shelves", Vector3(-6, 2.4, -13.85), Vector3(5.0, 2.0, 0.35))
 	collision(body, box_shape(Vector3(5, 1.1, 1.5)), Vector3(-6, 0.55, -12.9))
 	# Car lift
 	for x in [3.2, 6.8]:
-		m.box(T(Vector3(x, 1.6, -11)), Vector3(0.4, 3.2, 0.4), C.yellow, "metal")
-		m.box(T(Vector3(x, 0.05, -11)), Vector3(1.0, 0.1, 1.0), C.metal_dark, "metal")
+		kit_add(ctx, "column", Vector3(x, 1.6, -11), Vector3(0.4, 3.2, 0.4))
 		collision(body, box_shape(Vector3(0.5, 3.2, 0.5)), Vector3(x, 1.6, -11))
-	m.box(T(Vector3(5, 1.2, -11)), Vector3(3.2, 0.12, 0.25), C.metal, "metal")
-	# Tires and barrels
+	kit_add(ctx, "barrier", Vector3(5, 1.2, -11), Vector3(3.2, 0.2, 0.25))
+	# Stacked kegs and barrels
 	for stack in [Vector3(13, 0, -12), Vector3(14.4, 0, -12.3), Vector3(-15.5, 0, 12)]:
-		for i in 4:
-			m.cylinder(T(stack + Vector3(0, 0.2 + i * 0.36, 0)), 0.55, 0.55, 0.34, 10, C.tire)
+		kit_add(ctx, "barrel_small_stack", stack + Vector3(0, 0.75, 0), Vector3(1.2, 1.5, 1.0))
 		collision(body, box_shape(Vector3(1.1, 1.5, 1.1)), stack + Vector3(0, 0.75, 0))
-	for barrel in [[Vector3(-16, 0, -12), C.red], [Vector3(-14.9, 0, -12.4), C.blue], [Vector3(16, 0, 12), C.red], [Vector3(14.9, 0, 12.3), C.green]]:
-		var bp: Vector3 = barrel[0]
-		m.cylinder(T(bp + Vector3(0, 0.65, 0)), 0.48, 0.48, 1.3, 9, barrel[1], "metal")
-		for y in [0.3, 1.0]:
-			m.cylinder(T(bp + Vector3(0, y, 0)), 0.5, 0.5, 0.06, 9, C.metal_dark, "metal")
-		collision(body, box_shape(Vector3(1.0, 1.3, 1.0)), bp + Vector3(0, 0.65, 0))
+	for barrel in [Vector3(-16, 0, -12), Vector3(-14.9, 0, -12.4), Vector3(16, 0, 12), Vector3(14.9, 0, 12.3)]:
+		kit_add(ctx, "barrel_large", barrel + Vector3(0, 0.65, 0), Vector3(1.0, 1.3, 1.0))
+		collision(body, box_shape(Vector3(1.0, 1.3, 1.0)), barrel + Vector3(0, 0.65, 0))
 	# Shop bay
 	for line in [[Vector3(11, 0.01, -4.5), Vector3(8.2, 0.03, 0.2)], [Vector3(11, 0.01, 4.5), Vector3(8.2, 0.03, 0.2)], [Vector3(7, 0.01, 0), Vector3(0.2, 0.03, 9)]]:
-		m.box(T(line[0]), line[1], C.yellow)
-	m.box(T(Vector3(16.6, 0.55, 0)), Vector3(2.2, 1.1, 7), C.metal_dark, "metal")
-	m.box(T(Vector3(16.6, 1.12, 0)), Vector3(2.3, 0.06, 7.1), C.orange)
+		flat_box(root, line[0], line[1], C.yellow)
+	kit_add(ctx, "table_long", Vector3(16.6, 0.55, 0), Vector3(2.2, 1.1, 7.0))
 	for i in 5:
-		m.box(T(Vector3(16.4, 1.35, -2.6 + i * 1.3)), Vector3(0.6, 0.4, 0.6), [C.red, C.blue, C.green, C.yellow, C.chrome][i], "metal")
+		kit_add(ctx, "box_small", Vector3(16.4, 1.35, -2.6 + i * 1.3), Vector3(0.6, 0.5, 0.6), i * 17.0)
 	collision(body, box_shape(Vector3(2.2, 1.1, 7)), Vector3(16.6, 0.55, 0))
 	label3d(root, "SHOP", Vector3(11, 0.04, 0), Vector3(-90, 0, 0), 260, Color(1.0, 0.8, 0.2, 0.85))
 	label3d(root, "UPGRADES", Vector3(17.25, 3.4, 0), Vector3(0, -90, 0), 140, Color(1.0, 0.6, 0.2))
 	# Start-run teleporter
 	for i in 12:
 		var angle := TAU * i / 12.0
-		m.box(T(Vector3(-12 + cos(angle) * 3.0, 0.01, sin(angle) * 3.0), Vector3(0, -rad_to_deg(angle), 0)), Vector3(0.25, 0.03, 0.9), C.yellow if i % 2 == 0 else C.black)
+		flat_box(root, Vector3(-12 + cos(angle) * 3.0, 0.01, sin(angle) * 3.0), Vector3(0.25, 0.03, 0.9), C.yellow if i % 2 == 0 else C.black, -rad_to_deg(angle))
 	instance("Teleporter", root, Vector3(-12, 0, 0), Vector3.ZERO, {"destination": 1, "activate_message": ""}, "StartRunTeleporter")
 	var start_label := label3d(root, "START RUN", Vector3(-12, 3.6, 0), Vector3.ZERO, 120, Color(0.4, 0.9, 1.0))
 	start_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	mesh_node("GeometryMesh", m.commit(), root)
+	kit_commit(ctx, root, "Garage")
 
 	for p in [Vector3(-8, 4.6, -6), Vector3(8, 4.6, -6), Vector3(-8, 4.6, 6), Vector3(8, 4.6, 6)]:
 		omni(root, p, Color(1.0, 0.92, 0.8), 1.8, 16.0, "Lamp")
@@ -962,8 +949,7 @@ func build_tutorial() -> void:
 	environment_node(root, Color(0.04, 0.032, 0.03), Color(0.6, 0.5, 0.42), 0.6, 0.006, 0.8)
 	sun(root, Color(1.0, 0.85, 0.7), 0.55)
 	var body := static_body("Geometry", root)
-	var ctx := {"lp": lp(501), "body": body}
-	var m: LowPolyMesh = ctx.lp
+	var ctx := {"rng": _rng(501), "body": body}
 	# Course runs from z = 0 toward -Z, `w` metres either side of x = 0. Lava pit between z -81 and -95.
 	var w := TUTORIAL_HALF_WIDTH
 	_tile_floor(ctx, Rect2(-w, -81, w * 2.0, 82), 0.0, 3.0, C.floor, 5.0)
@@ -971,7 +957,7 @@ func build_tutorial() -> void:
 	var pit_floor := static_body("PitFloor", root)
 	pit_floor.add_to_group("unsafe_ground", true)
 	collision(pit_floor, box_shape(Vector3(w * 2.0, 0.5, 14)), Vector3(0, -3.25, -88))
-	m.box(T(Vector3(0, -3.25, -88)), Vector3(w * 2.0, 0.5, 14), C.black)
+	kit_add(ctx, "floor_foundation_allsides", Vector3(0, -3.25, -88), Vector3(w * 2.0, 0.5, 14))
 	for x in [-w - 0.5, w + 0.5]:
 		_wall(ctx, Vector3(x, 1.5, -100), Vector3(1, 3, 203))
 	_wall(ctx, Vector3(0, 1.5, 1.5), Vector3(w * 2.0 + 2.0, 3, 1))
@@ -987,7 +973,7 @@ func build_tutorial() -> void:
 	for x in [-2.0, 2.0]:
 		instance("BoostPad", root, Vector3(x, 0, -71), Vector3.ZERO, {"boost_speed": 30.0})
 	instance("Ramp", root, Vector3(0, 0, -78.75))
-	mesh_node("GeometryMesh", m.commit(), root)
+	kit_commit(ctx, root, "Tutorial")
 
 	var zone_texts := [["A  -  DRIFT", -14.0], ["B  -  JUMP", -67.0], ["C  -  SMASH", -112.0], ["D  -  SHOOT", -148.0], ["E  -  TELEPORT", -184.0]]
 	for entry in zone_texts:
@@ -1036,6 +1022,8 @@ func verify() -> void:
 	_check(player.get("visual_root") != null, "player visual_root")
 	_check((player.get("drift_particles") as Array).size() == 2, "player drift particles")
 	_check((player.get("front_wheels") as Array).size() == 2, "player front wheels")
+	var gun := player.get_node("VisualRoot/MainGun")
+	_check(gun.get("weapon") != null and gun.get("muzzle") != null, "main gun weapon/muzzle")
 	var turret := player.get_node("VisualRoot/RoofTurret")
 	_check(turret.get("weapon") != null and turret.get("detection_area") != null, "turret weapon/detection")
 	player.free()

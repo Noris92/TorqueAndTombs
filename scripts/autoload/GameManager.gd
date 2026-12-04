@@ -34,6 +34,8 @@ var max_extra_enemies_per_wave: int = 4
 ## Enemy scrap drops grow a little with depth so upgrades stay within reach.
 var scrap_per_depth: float = 0.1
 
+## True when the last thing the player touched was a gamepad.
+var using_gamepad: bool = false
 var run_active: bool = false
 var in_tutorial: bool = false
 var run_scrap_collected: int = 0
@@ -64,6 +66,13 @@ func _ready() -> void:
 	PlayerData.player_died.connect(_on_player_died)
 	PlayerData.health_changed.connect(_on_health_changed)
 	OptionsMenu.apply_saved_settings()
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.5):
+		using_gamepad = true
+	elif event is InputEventKey or event is InputEventMouseButton or event is InputEventMouseMotion:
+		using_gamepad = false
 
 
 func _process(delta: float) -> void:
@@ -365,7 +374,8 @@ func _register_default_inputs() -> void:
 	_add_action("steer_right", [KEY_D, KEY_RIGHT], [], [], [[JOY_AXIS_LEFT_X, 1.0]])
 	_add_action("drift", [KEY_SPACE], [], [JOY_BUTTON_A])
 	_add_action("boost", [KEY_SHIFT], [], [JOY_BUTTON_X])
-	_add_action("fire_rocket", [KEY_E], [MOUSE_BUTTON_RIGHT], [JOY_BUTTON_RIGHT_SHOULDER])
+	_add_action("fire_main", [KEY_J], [MOUSE_BUTTON_LEFT], [JOY_BUTTON_RIGHT_SHOULDER])
+	_add_action("fire_rocket", [KEY_E], [MOUSE_BUTTON_RIGHT], [JOY_BUTTON_LEFT_SHOULDER])
 	_add_action("interact", [KEY_F], [], [JOY_BUTTON_Y])
 	_add_action("toggle_shop", [KEY_TAB], [], [JOY_BUTTON_BACK])
 	_add_action("pause", [KEY_ESCAPE, KEY_P], [], [JOY_BUTTON_START])

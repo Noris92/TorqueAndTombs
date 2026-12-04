@@ -10,6 +10,8 @@ func _init() -> void:
 
 
 func _run() -> void:
+	# Fixed seed: regenerating gives the same files, so diffs only show real changes.
+	seed(1)
 	var builder: Node = load("res://tools/builder_levels.gd").new()
 	root.add_child(builder)
 	var ok: bool = builder.build_all()

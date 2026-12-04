@@ -1,6 +1,23 @@
 extends "res://tools/builder_base.gd"
-## Materials, sounds, low-poly models and the reusable scenes (effects, projectiles, hazards,
+## Materials, sounds, imported models and the reusable scenes (effects, projectiles, hazards,
 ## doors, teleporter, weapons, player buggy, enemies) plus weapon/upgrade data.
+
+
+const ModelImport := preload("res://tools/model_import.gd")
+const VehicleCast := preload("res://tools/vehicle_cast.gd")
+const TURRETS := "res://assets/zsky_turrets/"
+const KIT := "res://assets/kaykit_dungeon/"
+## Upgrade id -> Kenney Game Icons file.
+const UPGRADE_ICONS := {
+	"engine_turbo": "fastForward", "engine_torque": "gear", "nitro_tank": "power", "armor_plating": "plus",
+	"reactive_armor": "locked", "grippy_tires": "contrast", "drift_tires": "return", "hot_rounds": "exclamation",
+	"rapid_loader": "barsVertical", "twin_cannon_unlock": "barsHorizontal", "auto_turret": "target",
+	"gunner_rig": "joystick", "scrap_magnet": "import", "scrap_vacuum": "shoppingBasket",
+}
+
+var _kit_cache: Dictionary = {}
+## Every KayKit model uses the same texture atlas, so one material serves them all.
+var _kit_material: Material
 
 
 # ==========================================================================
@@ -9,32 +26,15 @@ extends "res://tools/builder_base.gd"
 
 func build_materials() -> void:
 	print("Materials")
-	mats["main"] = _vertex_material(0.0, 0.88)
-	mats["metal"] = _vertex_material(0.55, 0.38)
-	mats["glow_orange"] = _glow_material(Color(1.0, 0.45, 0.08), 3.0)
-	mats["glow_cyan"] = _glow_material(Color(0.25, 0.85, 1.0), 3.0)
-	mats["glow_yellow"] = _glow_material(Color(1.0, 0.86, 0.45), 2.5)
 	mats["glow_red"] = _glow_material(Color(1.0, 0.12, 0.08), 3.0)
-	mats["glow_purple"] = _glow_material(Color(0.7, 0.3, 1.0), 3.0)
 
-	var lava := _vertex_material(0.0, 0.5)
-	lava.emission_enabled = true
-	lava.emission = Color(1.0, 0.32, 0.04)
-	lava.emission_energy_multiplier = 1.8
+	var lava := _glow_material(Color(1.0, 0.36, 0.05), 1.6)
 	mats["lava"] = lava
 
-	var particle := StandardMaterial3D.new()
-	particle.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	particle.vertex_color_use_as_albedo = true
-	particle.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mats["particle"] = particle
-
-	var particle_glow := particle.duplicate() as StandardMaterial3D
-	particle_glow.albedo_color = Color(2.5, 2.5, 2.5, 1.0)
-	mats["particle_glow"] = particle_glow
-
-	var particle_solid := _vertex_material(0.0, 0.9)
-	mats["particle_solid"] = particle_solid
+	mats["particle"] = _particle_material("smoke_04", false)
+	mats["particle_glow"] = _particle_material("circle_05", true)
+	(mats["particle_glow"] as StandardMaterial3D).albedo_color = Color(2.5, 2.5, 2.5, 1.0)
+	mats["particle_solid"] = _particle_material("dirt_01", false)
 
 	var telegraph := StandardMaterial3D.new()
 	telegraph.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -47,12 +47,16 @@ func build_materials() -> void:
 		mats[key] = save_res(mats[key], "res://materials/%s.tres" % key)
 
 
-func _vertex_material(metallic: float, roughness: float) -> StandardMaterial3D:
+## Camera-facing particle sprite from the Kenney Particle Pack, tinted by the particle colour.
+func _particle_material(texture: String, additive: bool) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD if additive else BaseMaterial3D.BLEND_MODE_MIX
 	m.vertex_color_use_as_albedo = true
-	m.vertex_color_is_srgb = true
-	m.metallic = metallic
-	m.roughness = roughness
+	m.albedo_texture = load("res://assets/kenney_particles/%s.png" % texture)
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.billboard_keep_scale = true
 	return m
 
 
@@ -68,378 +72,71 @@ func _glow_material(color: Color, energy: float) -> StandardMaterial3D:
 
 func build_sounds() -> void:
 	print("Sounds")
-	var generators := {
-		"shoot": AudioGen.shoot(), "rocket": AudioGen.rocket(), "explosion": AudioGen.explosion(),
-		"hit": AudioGen.hit(), "pickup": AudioGen.pickup(), "boost": AudioGen.boost(),
-		"door": AudioGen.door(), "engine": AudioGen.engine_loop(), "purchase": AudioGen.purchase(),
-		"error": AudioGen.error_buzz(), "teleport": AudioGen.teleport(), "spike": AudioGen.spike(),
-		"crate": AudioGen.crate_break(), "fireball": AudioGen.fireball(),
+	var files := {
+		"shoot": "laserSmall_001", "rocket": "thrusterFire_000", "explosion": "explosionCrunch_000", "hit": "impactMetal_light_000",
+		"pickup": "pluck_001", "boost": "thrusterFire_002", "door": "doorClose_000", "purchase": "confirmation_002",
+		"error": "error_004", "teleport": "forceField_000", "spike": "impactMetal_medium_000", "crate": "impactWood_heavy_000",
+		"fireball": "lowFrequency_explosion_000",
 	}
-	for key in generators:
-		sounds[key] = save_res(generators[key], "res://audio/%s.tres" % key)
-
-	# Master / Music / SFX buses for the options menu.
-	if AudioServer.get_bus_index("Music") == -1:
-		AudioServer.add_bus()
-		AudioServer.set_bus_name(AudioServer.bus_count - 1, "Music")
-	if AudioServer.get_bus_index("SFX") == -1:
-		AudioServer.add_bus()
-		AudioServer.set_bus_name(AudioServer.bus_count - 1, "SFX")
-	var err := ResourceSaver.save(AudioServer.generate_bus_layout(), "res://default_bus_layout.tres")
-	if err != OK:
-		fail("Could not save bus layout")
+	for key in files:
+		sounds[key] = load("res://assets/kenney_audio/%s.ogg" % files[key])
+	var engine := (load("res://assets/kenney_audio/spaceEngineLow_000.ogg") as AudioStreamOggVorbis).duplicate() as AudioStreamOggVorbis
+	engine.loop = true
+	sounds["engine"] = save_res(engine, ModelImport.DERIVED + "audio/engine_loop.res")
 
 
 # ==========================================================================
 # Models
 # ==========================================================================
 
-func build_models() -> void:
-	print("Models")
-	_model_buggy()
-	_model_weapons()
-	_model_upgrades()
-	_model_enemies()
-	_model_props()
-	_model_projectiles()
+## A flat sprite lying on the ground (or facing the camera), `width` metres across.
+func sprite(parent: Node, node_name: String, texture: String, width: float, color: Color, position: Vector3 = Vector3.ZERO, billboard: bool = false) -> Sprite3D:
+	var s := Sprite3D.new()
+	s.texture = load("res://assets/%s.png" % texture)
+	s.pixel_size = width / s.texture.get_width()
+	s.modulate = color
+	s.shaded = false
+	if billboard:
+		s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	else:
+		s.axis = Vector3.AXIS_Y
+	s.position = position
+	attach(parent, s, node_name)
+	return s
 
 
-func _model_buggy() -> void:
-	var m := lp(101)
-	var o: Color = C.orange
-	var od: Color = C.orange_dark
-	var md: Color = C.metal_dark
-	var ch: Color = C.chrome
-	m.box(T(Vector3(0, 0.55, 0.05)), Vector3(1.7, 0.3, 3.1), md, "metal")
-	m.box(T(Vector3(0, 0.9, 0.3)), Vector3(1.62, 0.42, 2.1), o)
-	m.box(T(Vector3(0, 0.82, -1.05)), Vector3(1.55, 0.32, 1.0), o)
-	m.wedge(T(Vector3(0, 0.98, -0.82), Vector3(0, 180, 0)), Vector3(1.4, 0.22, 0.5), od)
-	m.box(T(Vector3(0, 0.55, -1.68)), Vector3(1.95, 0.25, 0.26), md, "metal")
-	for x in [-0.5, 0.5]:
-		m.box(T(Vector3(x, 0.82, -1.76)), Vector3(0.1, 0.5, 0.1), ch, "metal")
-	m.box(T(Vector3(0, 1.06, -1.76)), Vector3(1.1, 0.1, 0.1), ch, "metal")
-	for x in [-0.55, 0.55]:
-		m.box(T(Vector3(x, 0.84, -1.56)), Vector3(0.32, 0.16, 0.06), Color.WHITE, "glow_yellow")
-		m.box(T(Vector3(x * 1.1, 0.86, 1.36)), Vector3(0.3, 0.12, 0.05), Color.WHITE, "glow_red")
-	for x in [-0.95, 0.95]:
-		for z in [-1.05, 1.05]:
-			m.box(T(Vector3(x, 0.98, z)), Vector3(0.52, 0.1, 1.0), od)
-		m.box(T(Vector3(x * 0.86, 0.92, 0.3)), Vector3(0.03, 0.12, 1.9), C.yellow)
-	# Roll cage
-	for x in [-0.72, 0.72]:
-		for z in [-0.25, 0.95]:
-			m.box(T(Vector3(x, 1.46, z)), Vector3(0.09, 0.75, 0.09), ch, "metal")
-		m.box(T(Vector3(x, 1.83, 0.35)), Vector3(0.09, 0.09, 1.29), ch, "metal")
-	for z in [-0.25, 0.95]:
-		m.box(T(Vector3(0, 1.83, z)), Vector3(1.53, 0.09, 0.09), ch, "metal")
-	# Cockpit, engine, exhausts
-	m.box(T(Vector3(0, 1.25, 0.45)), Vector3(0.75, 0.45, 0.5), C.black)
-	m.box(T(Vector3(0, 1.6, 0.68)), Vector3(0.55, 0.35, 0.12), C.black)
-	m.cylinder(T(Vector3(0, 1.38, -0.08), Vector3(60, 0, 0)), 0.18, 0.18, 0.05, 8, md, "metal")
-	m.box(T(Vector3(0, 1.15, 1.3)), Vector3(1.1, 0.55, 0.75), md, "metal")
-	m.box(T(Vector3(0, 1.5, 1.25)), Vector3(0.5, 0.2, 0.4), ch, "metal")
-	for x in [-0.38, 0.38]:
-		m.cylinder(T(Vector3(x, 1.4, 1.72), Vector3(60, 0, 0)), 0.08, 0.08, 0.7, 6, ch, "metal")
-	save_mesh(m, "buggy_body")
-
-	var w := lp(102)
-	w.jitter = 0.03
-	w.cylinder(T(Vector3.ZERO, Vector3(0, 0, 90)), 0.45, 0.45, 0.38, 8, C.tire)
-	w.cylinder(T(Vector3.ZERO, Vector3(0, 0, 90)), 0.22, 0.22, 0.4, 6, C.chrome, "metal")
-	for i in 8:
-		var angle := TAU * i / 8.0
-		w.box(T(Vector3(0, cos(angle) * 0.44, sin(angle) * 0.44), Vector3(rad_to_deg(angle), 0, 0)), Vector3(0.4, 0.06, 0.16), C.tire)
-	save_mesh(w, "wheel")
+## A KayKit prop turned about X, for pieces that have to lie down.
+func kit_tilted(parent: Node, node_name: String, key: String, position: Vector3, size: Vector3, pitch_degrees: float, only: String = "") -> Node3D:
+	var holder := node3d(node_name, parent, position, Vector3(pitch_degrees, 0, 0))
+	kit_node(holder, "Prop", key, Vector3.ZERO, size, 0.0, only)
+	return holder
 
 
-func _model_weapons() -> void:
-	var md: Color = C.metal_dark
-	var a := lp(111)
-	a.cylinder(T(Vector3(0, 0.1, 0)), 0.38, 0.32, 0.2, 6, md, "metal")
-	a.box(T(Vector3(0, 0.34, 0.05)), Vector3(0.55, 0.32, 0.62), C.orange)
-	a.cylinder(T(Vector3(0, 0.3, -0.7), Vector3(90, 0, 0)), 0.07, 0.07, 0.85, 6, C.metal, "metal")
-	a.cylinder(T(Vector3(0, 0.3, -1.12), Vector3(90, 0, 0)), 0.11, 0.11, 0.16, 6, md, "metal")
-	a.box(T(Vector3(0.38, 0.3, 0.05)), Vector3(0.22, 0.22, 0.3), C.moss)
-	save_mesh(a, "autocannon")
-
-	var t := lp(112)
-	t.cylinder(T(Vector3(0, 0.1, 0)), 0.42, 0.36, 0.2, 6, md, "metal")
-	t.box(T(Vector3(0, 0.36, 0.05)), Vector3(0.78, 0.36, 0.72), C.orange)
-	for x in [-0.16, 0.16]:
-		t.cylinder(T(Vector3(x, 0.32, -0.78), Vector3(90, 0, 0)), 0.075, 0.075, 1.0, 6, C.metal, "metal")
-		t.cylinder(T(Vector3(x, 0.32, -1.25), Vector3(90, 0, 0)), 0.11, 0.11, 0.16, 6, md, "metal")
-	t.cylinder(T(Vector3(0.52, 0.34, 0.05), Vector3(0, 0, 90)), 0.22, 0.22, 0.2, 8, C.moss)
-	t.box(T(Vector3(0, 0.58, 0.1)), Vector3(0.3, 0.1, 0.3), C.yellow)
-	save_mesh(t, "twin_cannon")
-
-	var r := lp(113)
-	r.box(T(Vector3(0, 0.19, 0)), Vector3(0.72, 0.38, 0.72), md, "metal")
-	r.box(T(Vector3(0, 0.39, 0)), Vector3(0.74, 0.04, 0.74), C.orange)
-	for x in [-0.17, 0.17]:
-		for y in [0.1, 0.28]:
-			r.cylinder(T(Vector3(x, y, -0.38), Vector3(90, 0, 0)), 0.11, 0.11, 0.1, 6, C.metal, "metal")
-			r.box(T(Vector3(x, y, -0.43)), Vector3(0.1, 0.1, 0.03), Color.WHITE, "glow_red")
-	save_mesh(r, "rocket_pod")
+func _telegraph_line(parent: Node, scale_x: float = 1.0) -> void:
+	var box := BoxMesh.new()
+	box.size = Vector3(0.16 * scale_x, 0.04, 1.0)
+	box.material = mats["telegraph"]
+	mesh_node("Line", box, parent, Vector3(0, 0, -0.5))
 
 
-func _model_upgrades() -> void:
-	var md: Color = C.metal_dark
-	var a := lp(121)
-	for x in [-1.0, 1.0]:
-		a.box(T(Vector3(x, 0.0, 0.2)), Vector3(0.08, 0.44, 2.2), md, "metal")
-		for z in [-0.6, 0.2, 1.0]:
-			a.box(T(Vector3(x * 1.04, 0.12, z)), Vector3(0.05, 0.07, 0.07), C.chrome, "metal")
-	save_mesh(a, "armor_plates")
+## The four shop parts that show up on the car.
+func _upgrade_visual(key: String, visual: Node3D) -> void:
+	match key:
+		"armor_plates":
+			for x in [-0.9, 0.9]:
+				kit_node(visual, "Plate", "barrier", Vector3(x, 0.05, 0.2), Vector3(2.2, 0.45, 0.14), 90.0)
+		"spoiler":
+			for x in [-0.55, 0.55]:
+				kit_node(visual, "Post", "column", Vector3(x, 0.17, 0), Vector3(0.12, 0.35, 0.12))
+			kit_node(visual, "Wing", "barrier", Vector3(0, 0.4, 0.05), Vector3(1.8, 0.14, 0.45))
+		"ram_plow":
+			for side in [-1.0, 1.0]:
+				kit_node(visual, "Blade", "barrier", Vector3(side * 0.5, 0, -0.15), Vector3(1.15, 0.5, 0.16), side * 25.0)
+			kit_tilted(visual, "Teeth", "floor_tile_big_spikes", Vector3(0, 0, -0.42), Vector3(1.7, 0.4, 0.35), -90.0, "spikes")
+		"nitro_tanks":
+			for x in [-0.75, 0.75]:
+				kit_tilted(visual, "Tank", "keg", Vector3(x, 0, 0), Vector3(0.34, 0.9, 0.34), 90.0)
 
-	var s := lp(122)
-	for x in [-0.55, 0.55]:
-		s.box(T(Vector3(x, 0.17, 0)), Vector3(0.08, 0.35, 0.08), md, "metal")
-		s.box(T(Vector3(x * 1.72, 0.33, 0.05)), Vector3(0.06, 0.26, 0.5), md, "metal")
-	s.box(T(Vector3(0, 0.38, 0.05)), Vector3(1.9, 0.07, 0.45), C.orange)
-	save_mesh(s, "spoiler")
-
-	var p := lp(123)
-	for side in [-1.0, 1.0]:
-		p.box(T(Vector3(side * 0.5, 0.0, -0.15), Vector3(0, side * 25.0, 0)), Vector3(1.15, 0.5, 0.12), md, "metal")
-	for x in [-0.8, -0.3, 0.3, 0.8]:
-		p.cylinder(T(Vector3(x, 0.0, -0.45 + absf(x) * 0.42), Vector3(-90, 0, 0)), 0.08, 0.0, 0.35, 5, C.bone)
-	save_mesh(p, "ram_plow")
-
-	var n := lp(124)
-	for x in [-0.75, 0.75]:
-		n.cylinder(T(Vector3(x, 0, 0), Vector3(90, 0, 0)), 0.15, 0.15, 0.9, 8, C.blue, "metal")
-		n.cylinder(T(Vector3(x, 0, -0.48), Vector3(90, 0, 0)), 0.08, 0.08, 0.08, 6, Color.WHITE, "glow_cyan")
-	save_mesh(n, "nitro_tanks")
-
-
-func _model_enemies() -> void:
-	var r := lp(131)
-	r.box(T(Vector3(0, 0.5, 0)), Vector3(1.6, 0.35, 2.4), C.red_dark, "metal")
-	r.box(T(Vector3(0, 0.86, 0.3)), Vector3(1.4, 0.45, 1.6), C.red)
-	r.box(T(Vector3(0, 0.68, -1.3), Vector3(-20, 0, 0)), Vector3(1.85, 0.6, 0.25), C.bone)
-	for x in [-0.6, 0.0, 0.6]:
-		r.cylinder(T(Vector3(x, 0.72, -1.62), Vector3(-90, 0, 0)), 0.13, 0.0, 0.55, 5, C.bone)
-	for x in [-0.85, 0.85]:
-		for z in [-0.8, 0.85]:
-			r.cylinder(T(Vector3(x, 0.38, z), Vector3(0, 0, 90)), 0.38, 0.38, 0.3, 7, C.tire)
-	for x in [-0.32, 0.32]:
-		r.box(T(Vector3(x, 1.0, -0.51)), Vector3(0.2, 0.08, 0.05), Color.WHITE, "glow_red")
-		r.cylinder(T(Vector3(x, 1.3, 0.95)), 0.08, 0.0, 0.45, 5, C.bone)
-	r.sphere(T(Vector3(0, 1.15, -0.25)), 0.22, C.bone)
-	save_mesh(r, "rammer")
-
-	var c := lp(132)
-	c.cylinder(T(Vector3(0, 0.8, 0)), 0.7, 0.32, 1.6, 7, C.purple)
-	c.cylinder(T(Vector3(0, 1.97, 0.02)), 0.42, 0.0, 0.75, 7, C.purple_dark)
-	c.sphere(T(Vector3(0, 1.75, -0.08)), 0.28, C.black)
-	for x in [-0.09, 0.09]:
-		c.box(T(Vector3(x, 1.78, -0.35)), Vector3(0.07, 0.05, 0.04), Color.WHITE, "glow_orange")
-	c.cylinder(T(Vector3(0, 1.1, 0)), 0.53, 0.53, 0.1, 7, C.gold, "metal")
-	c.box(T(Vector3(0.45, 1.35, -0.15), Vector3(0, 0, -30)), Vector3(0.18, 0.6, 0.18), C.purple_dark)
-	c.cylinder(T(Vector3(0.55, 1.1, -0.25)), 0.05, 0.05, 2.2, 5, C.wood)
-	c.sphere(T(Vector3(0.55, 2.25, -0.25)), 0.2, Color.WHITE, "glow_orange", 1)
-	save_mesh(c, "caster")
-
-	var b := lp(133)
-	b.box(T(Vector3(0, 0.5, 0)), Vector3(1.8, 0.35, 2.6), C.purple_dark, "metal")
-	b.box(T(Vector3(0, 0.92, 0.5)), Vector3(1.5, 0.5, 1.4), C.purple)
-	b.cylinder(T(Vector3(0, 1.22, -0.45)), 0.42, 0.42, 0.3, 8, C.metal_dark, "metal")
-	b.cylinder(T(Vector3(0, 1.7, -0.7), Vector3(-35, 0, 0)), 0.23, 0.2, 1.1, 8, C.metal, "metal")
-	b.cylinder(T(Vector3(0, 2.12, -1.0), Vector3(-35, 0, 0)), 0.28, 0.28, 0.12, 8, C.metal_dark, "metal")
-	for x in [-0.95, 0.95]:
-		for z in [-0.85, 0.9]:
-			b.cylinder(T(Vector3(x, 0.42, z), Vector3(0, 0, 90)), 0.42, 0.42, 0.32, 7, C.tire)
-	for x in [-0.4, 0.4]:
-		b.box(T(Vector3(x, 1.0, -0.21)), Vector3(0.2, 0.08, 0.05), Color.WHITE, "glow_purple")
-	b.sphere(T(Vector3(0.55, 1.35, 0.9)), 0.2, Color.WHITE, "glow_purple")
-	save_mesh(b, "mortar_buggy")
-
-	var d := lp(134)
-	d.box(T(Vector3(0, 0.1, 0)), Vector3(1.1, 0.2, 1.1), C.stone_dark)
-	d.cylinder(T(Vector3(0, 0.85, 0)), 0.12, 0.12, 1.5, 6, C.wood)
-	d.box(T(Vector3(0, 1.1, 0)), Vector3(1.2, 0.12, 0.12), C.wood)
-	var rings := [[0.7, C.white, 0.12], [0.5, C.red, 0.14], [0.3, C.white, 0.16], [0.13, C.red, 0.18]]
-	for ring in rings:
-		d.cylinder(T(Vector3(0, 1.7, 0), Vector3(90, 0, 0)), ring[0], ring[0], ring[2], 10, ring[1])
-	for x in [-0.35, 0.35]:
-		d.sphere(T(Vector3(x, 0.32, 0.2), Vector3.ZERO, Vector3(1, 0.6, 1)), 0.25, C.sand)
-	save_mesh(d, "dummy")
-
-
-func _model_props() -> void:
-	var cr := lp(141)
-	cr.box(T(Vector3.ZERO), Vector3(1.38, 1.38, 1.38), C.wood)
-	var e := 0.63
-	for a in [-e, e]:
-		for b in [-e, e]:
-			cr.box(T(Vector3(0, a, b)), Vector3(1.44, 0.16, 0.16), C.wood_dark)
-			cr.box(T(Vector3(a, 0, b)), Vector3(0.16, 1.44, 0.16), C.wood_dark)
-			cr.box(T(Vector3(a, b, 0)), Vector3(0.16, 0.16, 1.44), C.wood_dark)
-	for side in [-1.0, 1.0]:
-		cr.box(T(Vector3(0, 0, side * 0.7), Vector3(0, 0, 45)), Vector3(1.6, 0.14, 0.04), C.wood_dark)
-	save_mesh(cr, "crate")
-
-	var gc := lp(159)
-	gc.box(T(Vector3.ZERO), Vector3(1.38, 1.38, 1.38), C.gold, "metal")
-	for a in [-e, e]:
-		for b in [-e, e]:
-			gc.box(T(Vector3(0, a, b)), Vector3(1.44, 0.16, 0.16), C.wood_dark)
-			gc.box(T(Vector3(a, 0, b)), Vector3(0.16, 1.44, 0.16), C.wood_dark)
-			gc.box(T(Vector3(a, b, 0)), Vector3(0.16, 0.16, 1.44), C.wood_dark)
-	gc.sphere(T(Vector3(0, 0, -0.72)), 0.22, Color.WHITE, "glow_cyan")
-	gc.sphere(T(Vector3(0, 0.72, 0)), 0.22, Color.WHITE, "glow_cyan")
-	save_mesh(gc, "gold_crate")
-
-	var g := lp(142)
-	g.cylinder(T(Vector3.ZERO), 0.28, 0.28, 0.12, 8, C.gold, "metal")
-	for i in 8:
-		var angle := TAU * i / 8.0
-		g.box(T(Vector3(cos(angle) * 0.33, 0, sin(angle) * 0.33), Vector3(0, -rad_to_deg(angle), 0)), Vector3(0.12, 0.1, 0.13), C.gold, "metal")
-	g.cylinder(T(Vector3.ZERO), 0.1, 0.1, 0.14, 6, C.metal_dark, "metal")
-	save_mesh(g, "scrap")
-
-	var sb := lp(143)
-	sb.box(T(Vector3(0, -0.04, 0)), Vector3(3.0, 0.12, 3.0), C.metal_dark, "metal")
-	for x in [-1.35, 1.35]:
-		for z in [-1.35, 1.35]:
-			sb.box(T(Vector3(x, 0.03, z)), Vector3(0.18, 0.06, 0.18), C.yellow)
-	save_mesh(sb, "spike_base")
-	var sp := lp(144)
-	for x in [-0.9, 0.0, 0.9]:
-		for z in [-0.9, 0.0, 0.9]:
-			sp.cylinder(T(Vector3(x, 0.4, z)), 0.15, 0.0, 0.8, 5, C.chrome, "metal")
-	save_mesh(sp, "spikes")
-
-	var bp := lp(145)
-	bp.box(T(Vector3(0, 0.04, 0)), Vector3(4.0, 0.08, 5.0), C.metal_dark, "metal")
-	for x in [-1.9, 1.9]:
-		bp.box(T(Vector3(x, 0.07, 0)), Vector3(0.2, 0.08, 5.0), C.yellow)
-	for tip_z in [-1.9, -0.5, 0.9]:
-		for side in [-1.0, 1.0]:
-			var center := Vector3(side * 0.45, 0.1, tip_z + 0.54)
-			bp.box(T(center, Vector3(0, side * 40.0, 0)), Vector3(0.34, 0.05, 1.4), Color.WHITE, "glow_cyan")
-	save_mesh(bp, "boost_pad")
-
-	var rp := lp(146)
-	rp.wedge(T(Vector3.ZERO), Vector3(8.0, 1.2, 4.5), C.stone_light)
-	for x in [-3.85, 3.85]:
-		rp.box(T(Vector3(x, 0.65, -0.3)), Vector3(0.3, 1.3, 3.9), C.stone_dark)
-	for i in 5:
-		var z := -1.8 + i * 0.9
-		var height := 1.2 * (0.5 - z / 4.5)
-		rp.box(T(Vector3(0, height + 0.02, z), Vector3(-15, 0, 0)), Vector3(7.4, 0.04, 0.3), C.yellow if i % 2 == 0 else C.black)
-	save_mesh(rp, "ramp")
-
-	var tc := lp(147)
-	tc.box(T(Vector3(0, 0, 0.04)), Vector3(0.3, 0.42, 0.08), C.metal_dark, "metal")
-	tc.box(T(Vector3(0, -0.05, 0.2), Vector3(-35, 0, 0)), Vector3(0.08, 0.08, 0.35), C.metal_dark, "metal")
-	tc.cylinder(T(Vector3(0, 0.12, 0.33)), 0.05, 0.11, 0.35, 6, C.wood)
-	tc.cylinder(T(Vector3(0, 0.45, 0.33)), 0.13, 0.0, 0.36, 5, Color.WHITE, "glow_orange")
-	save_mesh(tc, "torch")
-
-	var br := lp(148)
-	br.cylinder(T(Vector3(0, 0.5, 0)), 0.18, 0.12, 1.0, 6, C.metal_dark, "metal")
-	br.cylinder(T(Vector3(0, 1.15, 0)), 0.32, 0.62, 0.4, 8, C.metal_dark, "metal")
-	br.sphere(T(Vector3(0, 1.32, 0), Vector3.ZERO, Vector3(1, 0.4, 1)), 0.5, Color.WHITE, "glow_orange", 1)
-	save_mesh(br, "brazier")
-
-	var df := lp(149)
-	for x in [-4.55, 4.55]:
-		df.box(T(Vector3(x, 2.6, 0)), Vector3(1.3, 5.2, 1.6), C.stone_dark)
-		df.box(T(Vector3(x, 0.2, 0)), Vector3(1.55, 0.4, 1.9), C.stone)
-	df.box(T(Vector3(0, 5.6, 0)), Vector3(10.4, 1.0, 1.8), C.stone)
-	for z in [-0.95, 0.95]:
-		df.sphere(T(Vector3(0, 5.6, z)), 0.38, C.bone)
-	for x in [-4.6, 4.6]:
-		df.cylinder(T(Vector3(x, 6.45, 0)), 0.3, 0.0, 0.7, 5, C.bone)
-	save_mesh(df, "door_frame")
-
-	var dg := lp(150)
-	for i in 9:
-		dg.cylinder(T(Vector3(-3.6 + i * 0.9, 2.1, 0)), 0.1, 0.1, 4.2, 6, C.metal_dark, "metal")
-		dg.cylinder(T(Vector3(-3.6 + i * 0.9, -0.1, 0), Vector3(180, 0, 0)), 0.12, 0.0, 0.35, 5, C.metal, "metal")
-	for y in [0.9, 3.2]:
-		dg.box(T(Vector3(0, y, 0)), Vector3(8.0, 0.16, 0.16), C.metal, "metal")
-	save_mesh(dg, "door_gate")
-
-	var tb := lp(151)
-	tb.cylinder(T(Vector3(0, 0.15, 0)), 2.3, 2.3, 0.3, 6, C.stone_dark)
-	tb.cylinder(T(Vector3(0, 0.17, 0)), 1.85, 1.85, 0.32, 6, C.stone)
-	for i in 3:
-		var angle := TAU * i / 3.0 + PI * 0.5
-		tb.cylinder(T(Vector3(cos(angle) * 2.0, 1.1, sin(angle) * 2.0)), 0.26, 0.13, 1.6, 4, C.stone_dark)
-	save_mesh(tb, "teleporter_base")
-	var tg := lp(152)
-	tg.cylinder(T(Vector3(0, 0.18, 0)), 1.5, 1.5, 0.34, 6, Color.WHITE, "glow_cyan")
-	for i in 3:
-		var angle := TAU * i / 3.0 + PI * 0.5
-		tg.sphere(T(Vector3(cos(angle) * 2.0, 2.05, sin(angle) * 2.0)), 0.22, Color.WHITE, "glow_cyan")
-	save_mesh(tg, "teleporter_active")
-	var tn := lp(153)
-	tn.cylinder(T(Vector3(0, 0.18, 0)), 1.5, 1.5, 0.34, 6, C.teal)
-	for i in 3:
-		var angle := TAU * i / 3.0 + PI * 0.5
-		tn.sphere(T(Vector3(cos(angle) * 2.0, 2.05, sin(angle) * 2.0)), 0.22, C.teal)
-	save_mesh(tn, "teleporter_inactive")
-	var ring := lp(154)
-	for i in 14:
-		var angle := TAU * i / 14.0
-		ring.box(T(Vector3(cos(angle) * 1.4, 0, sin(angle) * 1.4), Vector3(0, -rad_to_deg(angle), 0)), Vector3(0.12, 0.12, 0.55), Color.WHITE, "glow_cyan")
-	save_mesh(ring, "teleporter_ring")
-
-	var bl := lp(155)
-	var x_pos := -3.6
-	for row in 4:
-		x_pos = -4.0 + (0.5 if row % 2 == 1 else 0.0)
-		while x_pos < 3.99:
-			var length := minf(1.6 + bl.rng.randf() * 0.8, 4.0 - x_pos)
-			var col: Color = C.stone_dark.lerp(C.stone, bl.rng.randf() * 0.6)
-			bl.box(T(Vector3(x_pos + length * 0.5, row + 0.5, 0)), Vector3(length - 0.06, 0.94, 0.9 + bl.rng.randf() * 0.15), col)
-			x_pos += length
-	save_mesh(bl, "blocker")
-
-	var mk := lp(156)
-	mk.cylinder(T(Vector3(0, 0.02, 0)), 1.7, 1.7, 0.03, 16, Color.WHITE, "telegraph")
-	mk.cylinder(T(Vector3(0, 0.04, 0)), 0.5, 0.5, 0.04, 10, Color.WHITE, "telegraph")
-	save_mesh(mk, "landing_marker")
-	var tl := lp(157)
-	tl.box(T(Vector3(0, 0, -0.5)), Vector3(0.16, 0.04, 1.0), Color.WHITE, "telegraph")
-	save_mesh(tl, "telegraph_line")
-
-	var reticle := lp(158)
-	for i in 12:
-		var angle := TAU * i / 12.0
-		reticle.box(T(Vector3(cos(angle) * 0.9, 0.02, sin(angle) * 0.9), Vector3(0, -rad_to_deg(angle), 0)), Vector3(0.08, 0.04, 0.4), Color.WHITE, "glow_cyan")
-	for i in 4:
-		var angle := TAU * i / 4.0
-		reticle.box(T(Vector3(cos(angle) * 1.25, 0.02, sin(angle) * 1.25), Vector3(0, -rad_to_deg(angle), 0)), Vector3(0.45, 0.04, 0.1), Color.WHITE, "glow_cyan")
-	reticle.cylinder(T(Vector3(0, 0.02, 0)), 0.15, 0.15, 0.04, 8, Color.WHITE, "glow_cyan")
-	save_mesh(reticle, "aim_reticle")
-
-
-func _model_projectiles() -> void:
-	var b := lp(161)
-	b.cylinder(T(Vector3.ZERO, Vector3(90, 0, 0)), 0.08, 0.08, 0.6, 5, Color.WHITE, "glow_yellow")
-	save_mesh(b, "bullet")
-	var r := lp(162)
-	r.cylinder(T(Vector3.ZERO, Vector3(90, 0, 0)), 0.11, 0.11, 0.6, 6, C.chrome, "metal")
-	r.cylinder(T(Vector3(0, 0, -0.42), Vector3(-90, 0, 0)), 0.11, 0.0, 0.25, 6, C.red)
-	r.cylinder(T(Vector3(0, 0, 0.33), Vector3(90, 0, 0)), 0.09, 0.09, 0.08, 6, Color.WHITE, "glow_orange")
-	for angle in [0.0, 90.0]:
-		r.box(T(Vector3(0, 0, 0.22), Vector3(0, 0, angle)), Vector3(0.42, 0.03, 0.18), C.red)
-	save_mesh(r, "rocket")
-	var f := lp(163)
-	f.sphere(T(Vector3.ZERO), 0.34, Color.WHITE, "glow_orange", 1, 0.15)
-	save_mesh(f, "fireball")
-	var s := lp(164)
-	s.sphere(T(Vector3.ZERO), 0.3, C.metal_dark, "metal", 1)
-	s.cylinder(T(Vector3.ZERO), 0.31, 0.31, 0.08, 10, Color.WHITE, "glow_purple")
-	save_mesh(s, "mortar_shell")
-
-
-# ==========================================================================
-# Effects
-# ==========================================================================
 
 func build_effects() -> void:
 	print("Effects")
@@ -481,7 +178,8 @@ func build_effects() -> void:
 	save_scene(sparkle, "res://scenes/effects/Sparkle.tscn", "Sparkle")
 
 	var landing := node3d("LandingMarker")
-	mesh_node("Mesh", meshes["landing_marker"], landing)
+	sprite(landing, "Ring", "kenney_particles/circle_02", 3.8, Color(1.0, 0.15, 0.05, 0.9), Vector3(0, 0.04, 0))
+	sprite(landing, "Centre", "kenney_icons/target", 1.2, Color(1.0, 0.25, 0.1, 0.8), Vector3(0, 0.06, 0))
 	save_scene(landing, "res://scenes/effects/LandingMarker.tscn", "LandingMarker")
 
 
@@ -515,14 +213,14 @@ func build_projectiles() -> void:
 		{"impact_effect": scenes["SmallImpact"]})
 	bullet.set("monitorable", false)
 	collision(bullet, sphere_shape(0.15))
-	mesh_node("Mesh", meshes["bullet"], bullet)
+	sprite(bullet, "Mesh", "kenney_particles/circle_05", 0.7, Color(1.0, 0.82, 0.3)).scale = Vector3(0.7, 1.0, 2.2)
 	save_scene(bullet, "res://scenes/projectiles/Bullet.tscn", "Bullet")
 
 	var rocket := with_script(make_area("Rocket", null, L_PLAYER_PROJ, L_WORLD | L_ENEMY | L_BREAKABLE), "projectiles/Rocket.gd",
-		{"impact_effect": scenes["Explosion"], "default_splash_radius": 3.5})
+		{"impact_effect": scenes["Explosion"], "default_splash_radius": 4.0, "edge_damage_ratio": 0.5})
 	rocket.set("monitorable", false)
 	collision(rocket, sphere_shape(0.25))
-	mesh_node("Mesh", meshes["rocket"], rocket)
+	kit_tilted(rocket, "Mesh", "bottle_A_brown", Vector3.ZERO, Vector3(0.32, 0.9, 0.32), -90.0)
 	particles("Trail", rocket, {"amount": 24, "lifetime": 0.4, "spread": 10.0, "direction": Vector3(0, 0, 1), "vel_min": 1.0, "vel_max": 2.0,
 		"gravity": Vector3(0, 1, 0), "size": 0.22, "color": Color(1, 0.8, 0.4), "color_end": Color(0.4, 0.4, 0.4, 0), "mat": "particle_glow"}, Vector3(0, 0, 0.35))
 	var splash := make_area("SplashArea", rocket, 0, L_ENEMY | L_BREAKABLE)
@@ -534,7 +232,7 @@ func build_projectiles() -> void:
 		{"impact_effect": scenes["FireImpact"], "hit_groups": groups})
 	fireball.set("monitorable", false)
 	collision(fireball, sphere_shape(0.3))
-	mesh_node("Mesh", meshes["fireball"], fireball)
+	sprite(fireball, "Mesh", "kenney_particles/fire_01", 1.3, Color(2.6, 1.2, 0.35), Vector3.ZERO, true)
 	particles("Trail", fireball, {"amount": 20, "lifetime": 0.35, "spread": 25.0, "vel_min": 0.3, "vel_max": 0.8,
 		"gravity": Vector3(0, 2, 0), "size": 0.25, "color": Color(1, 0.6, 0.15), "color_end": Color(0.6, 0.1, 0.02, 0), "mat": "particle_glow"})
 	omni(fireball, Vector3.ZERO, Color(1, 0.5, 0.15), 1.5, 4.0)
@@ -544,7 +242,7 @@ func build_projectiles() -> void:
 		{"impact_effect": scenes["Explosion"], "hit_groups": groups, "default_splash_radius": 3.2, "knockback_force": 8.0, "align_to_velocity": false})
 	shell.set("monitorable", false)
 	collision(shell, sphere_shape(0.3))
-	mesh_node("Mesh", meshes["mortar_shell"], shell)
+	kit_node(shell, "Mesh", "keg", Vector3.ZERO, Vector3(0.55, 0.65, 0.55))
 	particles("Trail", shell, {"amount": 20, "lifetime": 0.5, "spread": 15.0, "vel_min": 0.2, "vel_max": 0.6,
 		"gravity": Vector3(0, 1, 0), "size": 0.25, "color": Color(0.7, 0.35, 1.0), "color_end": Color(0.2, 0.1, 0.3, 0), "mat": "particle_glow"})
 	var shell_splash := make_area("SplashArea", shell, 0, L_PLAYER)
@@ -560,7 +258,7 @@ func build_hazards() -> void:
 	print("Pickups & hazards")
 	var scrap := with_script(node3d("ScrapPickup"), "hazards/ScrapPickup.gd", {"pickup_sound": sounds["pickup"]})
 	var scrap_visual := node3d("Visual", scrap)
-	mesh_node("Mesh", meshes["scrap"], scrap_visual, Vector3.ZERO, Vector3(65, 0, 0))
+	kit_node(scrap_visual, "Mesh", "coin", Vector3.ZERO, Vector3(0.75, 0.27, 0.75)).rotation_degrees = Vector3(65, 0, 0)
 	save_scene(scrap, "res://scenes/hazards/ScrapPickup.tscn", "ScrapPickup")
 
 	var crate := RigidBody3D.new()
@@ -573,7 +271,7 @@ func build_hazards() -> void:
 	collision(crate, box_shape(Vector3(1.4, 1.4, 1.4)))
 	var touch := make_area("TouchArea", crate, 0, L_PLAYER)
 	collision(touch, box_shape(Vector3(1.7, 1.7, 1.7)))
-	mesh_node("Mesh", meshes["crate"], crate)
+	kit_node(crate, "Mesh", "box_large", Vector3.ZERO, Vector3(1.4, 1.4, 1.4))
 	save_scene(crate, "res://scenes/hazards/LootCrate.tscn", "LootCrate")
 
 	# Treasure-vault only: a gold crate worth roughly half an upgrade.
@@ -587,15 +285,15 @@ func build_hazards() -> void:
 	collision(gold, box_shape(Vector3(1.4, 1.4, 1.4)))
 	var gold_touch := make_area("TouchArea", gold, 0, L_PLAYER)
 	collision(gold_touch, box_shape(Vector3(1.7, 1.7, 1.7)))
-	mesh_node("Mesh", meshes["gold_crate"], gold)
+	kit_node(gold, "Mesh", "chest_gold", Vector3(0, -0.15, 0), Vector3(1.4, 1.1, 1.2))
 	omni(gold, Vector3(0, 1.2, 0), Color(1.0, 0.8, 0.3), 1.2, 4.0)
 	save_scene(gold, "res://scenes/hazards/GoldCrate.tscn", "GoldCrate")
 
 	var spikes := with_script(node3d("SpikeTrap"), "hazards/SpikeTrap.gd", {"extend_sound": sounds["spike"], "damage": 15.0,
 		"retracted_offset": Vector3(0, -0.85, 0), "warning_offset": Vector3(0, -0.62, 0)})
-	mesh_node("Base", meshes["spike_base"], spikes)
+	kit_node(spikes, "Base", "floor_tile_big_spikes", Vector3(0, -0.02, 0), Vector3(3.0, 0.1, 3.0), 0.0, "floor_tile_big_spikes")
 	var spike_node := node3d("Spikes", spikes)
-	mesh_node("Mesh", meshes["spikes"], spike_node)
+	kit_node(spike_node, "Mesh", "floor_tile_big_spikes", Vector3(0, 0.4, 0), Vector3(2.2, 0.8, 2.2), 0.0, "spikes")
 	var hurt := make_area("HurtArea", spikes, L_TRIGGER, L_PLAYER | L_ENEMY)
 	collision(hurt, box_shape(Vector3(2.8, 1.0, 2.8)), Vector3(0, 0.5, 0))
 	var trigger := make_area("TriggerArea", spikes, L_TRIGGER, L_PLAYER)
@@ -606,7 +304,16 @@ func build_hazards() -> void:
 
 	var pad := with_script(make_area("BoostPad", null, L_TRIGGER, L_PLAYER), "hazards/BoostPad.gd", {"boost_speed": 30.0, "nitro_sound": sounds["boost"]})
 	collision(pad, box_shape(Vector3(4.0, 0.8, 5.0)), Vector3(0, 0.4, 0))
-	mesh_node("Mesh", meshes["boost_pad"], pad)
+	kit_node(pad, "Mesh", "floor_tile_big_grate", Vector3(0, 0.02, 0), Vector3(4.0, 0.12, 5.0))
+	for i in 3:
+		var chevron := Sprite3D.new()
+		chevron.texture = load("res://assets/kenney_icons/up.png")
+		chevron.axis = Vector3.AXIS_Y
+		chevron.pixel_size = 0.022
+		chevron.modulate = Color(0.45, 1.4, 1.8)
+		chevron.shaded = false
+		chevron.position = Vector3(0, 0.1, -1.5 + i * 1.4)
+		attach(pad, chevron, "Chevron%d" % i)
 	var pad_fx := particles("Effect", pad, {"amount": 24, "lifetime": 0.6, "one_shot": true, "explosiveness": 0.8, "emitting": false,
 		"direction": Vector3(0, 0.5, -1), "spread": 20.0, "vel_min": 4.0, "vel_max": 8.0, "gravity": Vector3.ZERO, "radius": 1.2,
 		"size": 0.15, "color": Color(0.4, 0.95, 1.0), "color_end": Color(0.2, 0.5, 1.0, 0), "mat": "particle_glow", "local_coords": true}, Vector3(0, 0.3, 0))
@@ -616,7 +323,17 @@ func build_hazards() -> void:
 	save_scene(pad, "res://scenes/hazards/BoostPad.tscn", "BoostPad")
 
 	var ramp := static_body("Ramp", null)
-	mesh_node("Mesh", meshes["ramp"], ramp)
+	# A wooden deck laid exactly along the collision slope, with a wall closing the high end and
+	# painted stripes showing which way it climbs.
+	var slope := rad_to_deg(atan(1.2 / 4.5))
+	var deck_length := Vector2(4.5, 1.2).length()
+	var deck_normal := Vector3.UP.rotated(Vector3.RIGHT, deg_to_rad(slope))
+	kit_tilted(ramp, "Deck", "floor_wood_large", Vector3(0, 0.6, 0) - deck_normal * 0.08, Vector3(8.0, 0.16, deck_length), slope)
+	kit_node(ramp, "Back", "wall", Vector3(0, 0.52, -2.18), Vector3(8.0, 1.04, 0.14))
+	for i in 5:
+		var z := -1.8 + i * 0.9
+		var stripe := flat_box(ramp, Vector3(0, 1.2 * (0.5 - z / 4.5) + 0.03, z), Vector3(7.4, 0.03, 0.3), C.yellow if i % 2 == 0 else C.black)
+		stripe.rotation_degrees.x = slope
 	var ramp_shape := ConvexPolygonShape3D.new()
 	ramp_shape.points = PackedVector3Array([
 		Vector3(-4, 0, -2.25), Vector3(4, 0, -2.25), Vector3(4, 0, 2.25), Vector3(-4, 0, 2.25),
@@ -625,13 +342,16 @@ func build_hazards() -> void:
 	save_scene(ramp, "res://scenes/hazards/Ramp.tscn", "Ramp")
 
 	var torch := node3d("Torch")
-	mesh_node("Mesh", meshes["torch"], torch)
+	kit_node(torch, "Mesh", "torch_mounted", Vector3(0, 0.1, 0.3), Vector3(0.45, 0.95, 0.55))
+	particles("Flame", torch, {"amount": 10, "lifetime": 0.5, "spread": 12.0, "vel_min": 0.4, "vel_max": 0.9, "gravity": Vector3(0, 1, 0),
+		"size": 0.14, "radius": 0.05, "color": Color(1, 0.75, 0.25), "color_end": Color(1, 0.2, 0.0, 0), "mat": "particle_glow"}, Vector3(0, 0.62, 0.45))
 	var torch_light := omni(torch, Vector3(0, 0.6, 0.45), Color(1.0, 0.62, 0.3), 2.2, 11.0)
 	with_script(torch_light, "effects/Flicker.gd")
 	save_scene(torch, "res://scenes/world/props/Torch.tscn", "Torch")
 
 	var brazier := node3d("Brazier")
-	mesh_node("Mesh", meshes["brazier"], brazier)
+	kit_node(brazier, "Stand", "column", Vector3(0, 0.6, 0), Vector3(1.0, 1.2, 1.0))
+	kit_node(brazier, "Candles", "candle_triple", Vector3(0, 1.45, 0), Vector3(0.75, 0.5, 0.6))
 	var brazier_light := omni(brazier, Vector3(0, 1.9, 0), Color(1.0, 0.55, 0.25), 2.8, 13.0)
 	with_script(brazier_light, "effects/Flicker.gd")
 	particles("Embers", brazier, {"amount": 10, "lifetime": 1.2, "spread": 20.0, "vel_min": 0.5, "vel_max": 1.5,
@@ -645,18 +365,24 @@ func build_hazards() -> void:
 func _build_door() -> void:
 	var door := with_script(node3d("Door"), "world/Door.gd", {"lock_sound": sounds["door"], "unlock_sound": sounds["door"],
 		"open_offset": Vector3(0, -4.4, 0), "move_duration": 0.45})
-	mesh_node("Frame", meshes["door_frame"], door)
+	var frame := node3d("Frame", door)
+	for x in [-4.55, 4.55]:
+		kit_node(frame, "Post", "pillar", Vector3(x, 2.6, 0), Vector3(1.3, 5.2, 1.6))
+	kit_node(frame, "Beam", "barrier", Vector3(0, 5.6, 0), Vector3(10.4, 1.0, 1.8))
 	var gate := AnimatableBody3D.new()
 	gate.collision_layer = L_WORLD
 	gate.collision_mask = 0
 	attach(door, gate, "Gate")
 	# Tall so a locked gate can't be jumped; Door.gd disables it while the gate is open.
 	collision(gate, box_shape(Vector3(8.0, 16.0, 0.5)), Vector3(0, 8.0, 0))
-	mesh_node("Mesh", meshes["door_gate"], gate)
+	for x in [-2.0, 2.0]:
+		kit_node(gate, "Mesh", "wall_gated", Vector3(x, 2.0, 0), Vector3(4.0, 4.4, 0.4))
 	var indicator := node3d("LockedLight", door, Vector3(0, 4.7, 0))
-	var orb := lp(171)
-	orb.sphere(T(Vector3.ZERO), 0.25, Color.WHITE, "glow_red", 1)
-	mesh_node("Orb", orb.commit(), indicator)
+	var orb := SphereMesh.new()
+	orb.radius = 0.25
+	orb.height = 0.5
+	orb.material = mats["glow_red"]
+	mesh_node("Orb", orb, indicator)
 	omni(indicator, Vector3.ZERO, Color(1, 0.15, 0.1), 2.5, 7.0)
 	var audio := audio3d(door, "Audio", null, -2.0)
 	set_props(door, {"gate": gate, "locked_indicator": indicator, "audio_player": audio})
@@ -670,17 +396,25 @@ func _build_teleporter() -> void:
 	shape.radius = 1.7
 	shape.height = 2.0
 	collision(tp, shape, Vector3(0, 1, 0))
-	mesh_node("Base", meshes["teleporter_base"], tp)
+	var base := node3d("Base", tp)
+	kit_node(base, "Plate", "floor_tile_big_grate", Vector3(0, 0.1, 0), Vector3(3.6, 0.2, 3.6))
+	var posts: Array[Vector3] = []
+	for i in 3:
+		var angle := TAU * i / 3.0 + PI * 0.5
+		posts.append(Vector3(cos(angle) * 2.0, 0.0, sin(angle) * 2.0))
+		kit_node(base, "Post", "column", posts[i] + Vector3(0, 0.85, 0), Vector3(0.45, 1.7, 0.45))
 	var active := node3d("ActiveVisual", tp)
-	mesh_node("Glow", meshes["teleporter_active"], active)
+	sprite(active, "Glow", "kenney_particles/magic_05", 3.8, Color(0.5, 1.8, 2.2), Vector3(0, 0.24, 0))
+	for post in posts:
+		sprite(active, "Tip", "kenney_particles/circle_05", 1.0, Color(0.5, 1.8, 2.2), post + Vector3(0, 1.95, 0), true)
 	var ring := node3d("Ring", active, Vector3(0, 1.3, 0))
 	with_script(ring, "effects/Spin.gd", {"speed": Vector3(0, 1.6, 0), "bob_height": 0.2})
-	mesh_node("Mesh", meshes["teleporter_ring"], ring)
+	sprite(ring, "Mesh", "kenney_particles/circle_02", 3.2, Color(0.5, 1.8, 2.2))
 	omni(active, Vector3(0, 1.5, 0), Color(0.3, 0.85, 1.0), 3.0, 10.0)
 	particles("Motes", active, {"amount": 24, "lifetime": 1.4, "spread": 5.0, "vel_min": 1.0, "vel_max": 2.5, "gravity": Vector3.ZERO,
 		"radius": 1.3, "size": 0.12, "color": Color(0.4, 0.95, 1.0), "color_end": Color(0.3, 0.7, 1.0, 0), "mat": "particle_glow"}, Vector3(0, 0.3, 0))
 	var inactive := node3d("InactiveVisual", tp)
-	mesh_node("Dim", meshes["teleporter_inactive"], inactive)
+	sprite(inactive, "Dim", "kenney_particles/magic_05", 3.8, Color(0.15, 0.4, 0.45, 0.7), Vector3(0, 0.24, 0))
 	save_scene(tp, "res://scenes/world/Teleporter.tscn", "Teleporter")
 
 
@@ -690,32 +424,40 @@ func _build_teleporter() -> void:
 
 func build_weapons() -> void:
 	print("Weapons")
-	for key in ["autocannon", "twin_cannon", "rocket_pod"]:
-		var model := node3d(key.to_pascal_case() + "Model")
-		mesh_node("Mesh", meshes[key], model)
-		save_scene(model, "res://scenes/weapons/%sModel.tscn" % key.to_pascal_case(), key + "_model")
+	for entry in [["autocannon", "GatelngGunTurret", 0.28], ["twin_cannon", "GunCannonTurret", 0.24],
+			["rocket_pod", "MissileTurret", 0.23], ["auto_turret", "PlasmaTurret", 0.28]]:
+		var node_name: String = entry[0].to_pascal_case() + "Model"
+		var model := node3d(node_name)
+		_turret_head(model, TURRETS + entry[1] + ".glb", entry[0], entry[2])
+		save_scene(model, "res://scenes/weapons/%s.tscn" % node_name, entry[0] + "_model")
 
 	var autocannon := WeaponResource.new()
-	set_props(autocannon, {"weapon_name": "Autocannon", "projectile_scene": scenes["Bullet"], "damage": 8.0, "fire_rate": 6.0,
-		"projectile_speed": 45.0, "projectile_lifetime": 0.6, "spread_degrees": 2.0, "detection_range": 16.0,
-		"turn_speed": 10.0, "fire_sound": sounds["shoot"], "model_scene": scenes["autocannon_model"]})
+	set_props(autocannon, {"weapon_name": "Autocannon", "projectile_scene": scenes["Bullet"], "damage": 10.0, "fire_rate": 4.0,
+		"projectile_speed": 40.0, "projectile_lifetime": 0.625, "spread_degrees": 1.0,
+		"fire_sound": sounds["shoot"], "model_scene": scenes["autocannon_model"]})
 	scenes["weapon_autocannon"] = save_res(autocannon, "res://data/weapons/autocannon.tres")
 
 	var twin := WeaponResource.new()
-	set_props(twin, {"weapon_name": "Twin Cannon", "projectile_scene": scenes["Bullet"], "damage": 7.0, "fire_rate": 9.0,
-		"projectile_speed": 50.0, "projectile_lifetime": 0.6, "projectiles_per_shot": 2, "spread_degrees": 4.0,
-		"detection_range": 18.0, "turn_speed": 12.0, "fire_sound": sounds["shoot"], "model_scene": scenes["twin_cannon_model"]})
+	set_props(twin, {"weapon_name": "Twin Cannon", "projectile_scene": scenes["Bullet"], "damage": 7.0, "fire_rate": 5.0,
+		"projectile_speed": 45.0, "projectile_lifetime": 0.6, "projectiles_per_shot": 2, "spread_degrees": 3.0,
+		"fire_sound": sounds["shoot"], "model_scene": scenes["twin_cannon_model"]})
 	scenes["weapon_twin"] = save_res(twin, "res://data/weapons/twin_cannon.tres")
 
+	var auto_turret := WeaponResource.new()
+	set_props(auto_turret, {"weapon_name": "Auto Turret", "projectile_scene": scenes["Bullet"], "damage": 6.0, "fire_rate": 3.0,
+		"projectile_speed": 45.0, "projectile_lifetime": 0.5, "spread_degrees": 1.5, "detection_range": 15.0,
+		"turn_speed": 4.0, "fire_sound": sounds["shoot"], "model_scene": scenes["auto_turret_model"]})
+	scenes["weapon_auto_turret"] = save_res(auto_turret, "res://data/weapons/auto_turret.tres")
+
 	var rockets := WeaponResource.new()
-	set_props(rockets, {"weapon_name": "Rocket Pod", "projectile_scene": scenes["Rocket"], "damage": 40.0, "fire_rate": 0.9,
-		"projectile_speed": 30.0, "projectile_lifetime": 1.4, "spread_degrees": 0.0, "splash_radius": 3.5,
+	set_props(rockets, {"weapon_name": "Rocket Pod", "projectile_scene": scenes["Rocket"], "damage": 35.0, "fire_rate": 1.0 / 1.2,
+		"projectile_speed": 30.0, "projectile_lifetime": 1.4, "spread_degrees": 0.0, "splash_radius": 4.0,
 		"fire_sound": sounds["rocket"], "model_scene": scenes["rocket_pod_model"]})
 	scenes["weapon_rockets"] = save_res(rockets, "res://data/weapons/rocket_pod.tres")
 
 	for key in ["armor_plates", "spoiler", "ram_plow", "nitro_tanks"]:
 		var visual := node3d(key.to_pascal_case())
-		mesh_node("Mesh", meshes[key], visual)
+		_upgrade_visual(key, visual)
 		save_scene(visual, "res://scenes/upgrades/%s.tscn" % key.to_pascal_case(), key + "_visual")
 
 
@@ -729,24 +471,20 @@ func build_player() -> void:
 	collision(root, box_shape(Vector3(1.9, 1.0, 3.3)), Vector3(0, 0.5, 0))
 
 	var visual := node3d("VisualRoot", root)
-	mesh_node("Body", meshes["buggy_body"], visual)
 	var front: Array[Node3D] = []
 	var rear: Array[Node3D] = []
-	for z in [-1.05, 1.05]:
-		for x in [-0.95, 0.95]:
-			var wheel_name := ("WheelF" if z < 0 else "WheelR") + ("L" if x < 0 else "R")
-			var pivot := node3d(wheel_name, visual, Vector3(x, 0.45, z))
-			mesh_node("Mesh", meshes["wheel"], pivot)
-			if z < 0:
-				front.append(pivot)
-			else:
-				rear.append(pivot)
+	_player_model(visual, front, rear)
 
 	var drift: Array[GPUParticles3D] = []
-	for x in [-0.95, 0.95]:
+	for x in [-0.7, 0.7]:
 		drift.append(particles("DriftSmoke" + ("L" if x < 0 else "R"), visual, {"amount": 40, "lifetime": 0.9, "emitting": false,
 			"spread": 40.0, "vel_min": 0.5, "vel_max": 1.5, "gravity": Vector3(0, 1.2, 0), "size": 0.45, "radius": 0.2,
 			"color": Color(0.8, 0.75, 0.7, 0.7), "color_end": Color(0.5, 0.48, 0.45, 0), "mat": "particle"}, Vector3(x, 0.15, 1.1)))
+	var sparks: Array[GPUParticles3D] = []
+	for x in [-0.7, 0.7]:
+		sparks.append(particles("DriftSparks" + ("L" if x < 0 else "R"), visual, {"amount": 24, "lifetime": 0.25, "emitting": false,
+			"direction": Vector3(0, 0.6, 1), "spread": 35.0, "vel_min": 2.0, "vel_max": 5.0, "gravity": Vector3(0, -9, 0), "size": 0.1,
+			"radius": 0.1, "color": Color.WHITE, "color_end": Color(1, 1, 1, 0), "mat": "particle_glow"}, Vector3(x, 0.12, 1.45)))
 	var boost := particles("BoostFlame", visual, {"amount": 36, "lifetime": 0.3, "emitting": false, "direction": Vector3(0, 0.4, 1),
 		"spread": 12.0, "vel_min": 4.0, "vel_max": 7.0, "gravity": Vector3.ZERO, "size": 0.22, "radius": 0.08,
 		"color": Color(0.5, 0.9, 1.0), "color_end": Color(1.0, 0.4, 0.1, 0), "mat": "particle_glow"}, Vector3(0, 1.45, 1.95))
@@ -754,38 +492,159 @@ func build_player() -> void:
 	var mounts := node3d("Mounts", visual)
 	node3d("FrontMount", mounts, Vector3(0, 0.62, -1.75))
 	node3d("SideMounts", mounts, Vector3(0, 0.82, 0))
-	node3d("RearMount", mounts, Vector3(0, 1.5, 1.6))
-	node3d("TankMount", mounts, Vector3(0, 1.1, 1.3))
+	node3d("RearMount", mounts, Vector3(0, 0.95, 1.6))
+	node3d("TankMount", mounts, Vector3(0, 0.85, 1.35))
 
-	var turret := TurretController.new()
-	turret.name = "RoofTurret"
-	turret.position = Vector3(0, 1.88, 0.35)
-	visual.add_child(turret)
-	var muzzle := marker("Muzzle", turret, Vector3(0, 0.3, -1.3))
-	var flash := particles("MuzzleFlash", muzzle, {"amount": 6, "lifetime": 0.08, "one_shot": true, "explosiveness": 1.0, "emitting": false,
-		"direction": Vector3(0, 0, -1), "spread": 25.0, "vel_min": 2.0, "vel_max": 4.0, "gravity": Vector3.ZERO, "size": 0.18,
-		"color": Color(1, 0.85, 0.4), "color_end": Color(1, 0.4, 0.1, 0), "mat": "particle_glow", "local_coords": true})
-	var detection := make_area("DetectionArea", turret, 0, L_ENEMY)
-	collision(detection, sphere_shape(16.0))
-	var gun_audio := audio3d(turret, "FireSound", sounds["shoot"], -8.0)
-	set_props(turret, {"weapon": scenes["weapon_autocannon"], "slot_name": "turret", "muzzle": muzzle, "muzzle_flash": flash,
-		"audio_player": gun_audio, "detection_area": detection})
+	var gun := MainGun.new()
+	gun.name = "MainGun"
+	gun.position = Vector3(0, 1.05, -0.95)
+	visual.add_child(gun)
+	var gun_muzzle := marker("Muzzle", gun, Vector3(0, 0.3, -0.7))
+	var gun_flash := _muzzle_flash(gun_muzzle)
+	var reticle := node3d("AimReticle", gun)
+	reticle.visible = false
+	sprite(reticle, "Mesh", "kenney_icons/target", 2.4, Color(0.4, 1.6, 2.0))
+	set_props(gun, {"weapon": scenes["weapon_autocannon"], "slot_name": "main", "muzzle": gun_muzzle, "muzzle_flash": gun_flash,
+		"audio_player": audio3d(gun, "FireSound", sounds["shoot"], -8.0)})
 
 	var launcher := RocketLauncher.new()
 	launcher.name = "RocketLauncher"
-	launcher.position = Vector3(0, 0.97, -1.0)
+	launcher.position = Vector3(0, 1.5, 0.0)
 	visual.add_child(launcher)
-	var rocket_muzzle := marker("Muzzle", launcher, Vector3(0, 0.2, -0.6))
-	var reticle := node3d("AimReticle", launcher)
-	reticle.visible = false
-	mesh_node("Mesh", meshes["aim_reticle"], reticle)
+	var rocket_muzzle := marker("Muzzle", launcher, Vector3(0, 0.3, -0.4))
 	set_props(launcher, {"weapon": scenes["weapon_rockets"], "slot_name": "rocket", "muzzle": rocket_muzzle,
 		"audio_player": audio3d(launcher, "FireSound", sounds["rocket"], -3.0)})
 
+	var turret := TurretController.new()
+	turret.name = "RoofTurret"
+	turret.position = Vector3(0, 1.1, 1.15)
+	visual.add_child(turret)
+	var muzzle := marker("Muzzle", turret, Vector3(0, 0.5, -0.7))
+	var flash := _muzzle_flash(muzzle)
+	var detection := make_area("DetectionArea", turret, 0, L_ENEMY | L_BREAKABLE)
+	# A non-monitorable area counts as static in Godot Physics and never sees static bodies (dummies).
+	detection.monitorable = true
+	collision(detection, sphere_shape(15.0))
+	set_props(turret, {"weapon": scenes["weapon_auto_turret"], "muzzle": muzzle, "muzzle_flash": flash,
+		"audio_player": audio3d(turret, "FireSound", sounds["shoot"], -11.0), "detection_area": detection})
+
 	var engine := audio3d(root, "EngineAudio", sounds["engine"], -16.0)
-	set_props(root, {"visual_root": visual, "mounts_root": mounts, "drift_particles": drift, "boost_particles": boost,
-		"engine_audio": engine, "front_wheels": front, "rear_wheels": rear, "death_effect": scenes["BigExplosion"]})
+	set_props(root, {"visual_root": visual, "mounts_root": mounts, "drift_particles": drift, "spark_particles": sparks, "boost_particles": boost,
+		"engine_audio": engine, "front_wheels": front, "rear_wheels": rear, "wheel_radius": 0.36, "death_effect": scenes["BigExplosion"]})
 	save_scene(root, "res://scenes/player/PlayerVehicle.tscn", "PlayerVehicle")
+
+
+## The player's truck: body meshes under "Body", each wheel under its own pivot so it can spin.
+func _player_model(visual: Node3D, front: Array[Node3D], rear: Array[Node3D]) -> void:
+	var parts := ModelImport.parts(VehicleCast.PLAYER)
+	var box := ModelImport.bounds(parts)
+	var fitted := ModelImport.fit(box, ModelImport.scale_for(box, 3.5, 1.95))
+	var paint := StandardMaterial3D.new()
+	paint.albedo_texture = load("res://assets/sami_truck/Truck.png")
+	paint.ao_enabled = true
+	paint.ao_texture = load("res://assets/sami_truck/Truck_AO.png")
+	paint.roughness = 0.8
+	paint = save_res(paint, "res://assets/derived/player/paint.tres")
+	var body := node3d("Body", visual)
+	for part in parts:
+		var mesh := ModelImport.save_part(part["mesh"], "player", part["name"], paint)
+		var xform: Transform3D = fitted * (part["xform"] as Transform3D)
+		var lower := String(part["name"]).to_lower()
+		if not (lower.contains("tire") or lower.contains("wheel")) or lower.contains("spare"):
+			var piece := mesh_node(part["name"], mesh, body)
+			piece.transform = xform
+			continue
+		# A part may hold both wheels of an axle or one; either way the pivot sits on the axle.
+		var centre: Vector3 = (xform * mesh.get_aabb()).get_center()
+		var is_front := centre.z < 0.0
+		var pivot := node3d("Wheel%s%d" % ["F" if is_front else "R", front.size() + rear.size()], visual, centre)
+		var wheel := mesh_node("Mesh", mesh, pivot)
+		wheel.transform = Transform3D(Basis.IDENTITY, -centre) * xform
+		(front if is_front else rear).append(pivot)
+	if front.is_empty() or rear.is_empty():
+		fail("player model: no front/rear wheels found")
+
+
+## A turret from the pack without its ground base, standing on the weapon mount.
+func _turret_head(parent: Node3D, path: String, folder: String, scale: float) -> void:
+	var parts: Array[Dictionary] = []
+	for part in ModelImport.parts(path):
+		if not String(part["name"]).begins_with("Base"):
+			parts.append(part)
+	var box := ModelImport.bounds(parts)
+	# Centre on the model's own turning axis, not on the box, which a long barrel pulls forward.
+	var basis := ModelImport.TURN.scaled(Vector3.ONE * scale)
+	var fitted := Transform3D(basis, -(basis * Vector3(0.0, box.position.y, 0.0)))
+	for part in parts:
+		var piece := mesh_node(part["name"], ModelImport.save_part(part["mesh"], folder, part["name"]), parent)
+		piece.transform = fitted * (part["xform"] as Transform3D)
+
+
+# --------------------------------------------------------------------------
+# KayKit pieces, stretched to fill a given box so gameplay sizes stay as they are
+# --------------------------------------------------------------------------
+
+## [{"mesh", "xform"}] placing the KayKit model `key` so it fills the box `center` / `size`
+## (size is measured before the yaw). `only` keeps just the part with that name.
+func kit_fit(key: String, center: Vector3, size: Vector3, yaw_degrees: float = 0.0, only: String = "") -> Array[Dictionary]:
+	if not _kit_cache.has(key):
+		var loaded := ModelImport.parts(KIT + key + ".gltf")
+		for part in loaded:
+			if _kit_material == null:
+				_kit_material = save_res((part["mesh"] as Mesh).surface_get_material(0).duplicate(), ModelImport.DERIVED + "kaykit/dungeon.tres") as Material
+			part["mesh"] = ModelImport.save_part(part["mesh"], "kaykit", key + "_" + String(part["name"]), _kit_material)
+		_kit_cache[key] = loaded
+	var parts: Array[Dictionary] = []
+	for part in _kit_cache[key]:
+		if only == "" or part["name"] == only:
+			parts.append(part)
+	var box := ModelImport.bounds(parts)
+	var basis := Basis(Vector3.UP, deg_to_rad(yaw_degrees)) * Basis.from_scale(size / box.size)
+	var fitted := Transform3D(basis, center - basis * box.get_center())
+	var result: Array[Dictionary] = []
+	for part in parts:
+		result.append({"mesh": part["mesh"], "xform": fitted * (part["xform"] as Transform3D)})
+	return result
+
+
+func kit_node(parent: Node, node_name: String, key: String, center: Vector3, size: Vector3, yaw_degrees: float = 0.0, only: String = "") -> Node3D:
+	var holder := node3d(node_name, parent)
+	for part in kit_fit(key, center, size, yaw_degrees, only):
+		var piece := mesh_node("Piece", part["mesh"], holder)
+		piece.transform = part["xform"]
+	return holder
+
+
+## Collects a piece of level scenery; kit_commit() merges them into a single mesh.
+func kit_add(ctx: Dictionary, key: String, center: Vector3, size: Vector3, yaw_degrees: float = 0.0) -> void:
+	var pieces: Array = ctx.get_or_add("kit", [])
+	pieces.append_array(kit_fit(key, center, size, yaw_degrees))
+
+
+## Merges the collected scenery into one mesh (one draw call) saved as `file_name`. A real mesh
+## rather than a MultiMesh, because the headless build keeps no MultiMesh data.
+func kit_commit(ctx: Dictionary, parent: Node, file_name: String) -> void:
+	var pieces: Array = ctx.get("kit", [])
+	if pieces.is_empty():
+		return
+	var tool := SurfaceTool.new()
+	for piece in pieces:
+		for surface in (piece["mesh"] as Mesh).get_surface_count():
+			tool.append_from(piece["mesh"], surface, piece["xform"])
+	var merged := tool.commit()
+	merged.surface_set_material(0, _kit_material)
+	var path := ModelImport.DERIVED + "levels/%s.res" % file_name.to_snake_case()
+	ensure_dir(path.get_base_dir())
+	# Compressed: a whole level of tiles is several megabytes otherwise.
+	ResourceSaver.save(merged, path, ResourceSaver.FLAG_COMPRESS)
+	var saved := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_REPLACE) as Mesh
+	mesh_node("KitMesh", saved, parent)
+
+
+func _muzzle_flash(muzzle: Node) -> GPUParticles3D:
+	return particles("MuzzleFlash", muzzle, {"amount": 6, "lifetime": 0.08, "one_shot": true, "explosiveness": 1.0, "emitting": false,
+		"direction": Vector3(0, 0, -1), "spread": 25.0, "vel_min": 2.0, "vel_max": 4.0, "gravity": Vector3.ZERO, "size": 0.18,
+		"color": Color(1, 0.85, 0.4), "color_end": Color(1, 0.4, 0.1, 0), "mat": "particle_glow", "local_coords": true})
 
 
 func build_enemies() -> void:
@@ -800,41 +659,35 @@ func build_enemies() -> void:
 	omni(boss, Vector3(0, 2.5, 0), Color(1, 0.2, 0.1), 2.0, 8.0)
 	save_scene(boss, "res://scenes/enemies/Juggernaut.tscn", "Juggernaut")
 
-	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.6
-	capsule.height = 2.2
-	var caster := _enemy("FireCaster", "enemies/RangedEnemy.gd", "caster", capsule, Vector3(0, 1.1, 0),
+	var caster := _enemy("FireCaster", "enemies/RangedEnemy.gd", "caster", box_shape(Vector3(1.8, 1.4, 2.8)), Vector3(0, 0.75, 0),
 		{"max_health": 28.0, "move_speed": 5.0, "scrap_reward": 3, "projectile_scene": scenes["EnemyFireball"], "projectile_damage": 12.0,
 		"projectile_speed": 16.0, "preferred_range": 12.0, "min_range": 6.0, "attack_range": 17.0, "fire_cooldown": 2.4, "telegraph_time": 0.8})
 	var caster_visual := caster.get_node("Visual")
-	caster.set("muzzle", marker("Muzzle", caster_visual, Vector3(0.55, 2.25, -0.45)))
+	caster.set("muzzle", marker("Muzzle", caster_visual, Vector3(0, 1.75, -0.5)))
 	var caster_tele := node3d("Telegraph", caster, Vector3(0, 1.2, 0))
-	mesh_node("Line", meshes["telegraph_line"], caster_tele)
+	_telegraph_line(caster_tele)
 	caster.set("telegraph_pivot", caster_tele)
-	omni(caster_visual, Vector3(0.55, 2.3, -0.25), Color(1, 0.5, 0.15), 1.2, 4.0)
+	omni(caster_visual, Vector3(0, 1.85, -0.3), Color(1, 0.5, 0.15), 1.2, 4.0)
 	save_scene(caster, "res://scenes/enemies/FireCaster.tscn", "FireCaster")
 
 	var mortar := _enemy("MortarBuggy", "enemies/RangedEnemy.gd", "mortar_buggy", box_shape(Vector3(1.9, 1.2, 2.8)), Vector3(0, 0.65, 0),
 		{"max_health": 40.0, "move_speed": 6.0, "scrap_reward": 4, "projectile_scene": scenes["MortarShell"], "projectile_damage": 18.0,
 		"preferred_range": 16.0, "min_range": 9.0, "attack_range": 24.0, "fire_cooldown": 3.2, "telegraph_time": 1.0,
 		"use_mortar_arc": true, "mortar_flight_time": 1.3, "landing_marker_scene": scenes["LandingMarker"]})
-	mortar.set("muzzle", marker("Muzzle", mortar.get_node("Visual"), Vector3(0, 2.2, -1.1)))
+	mortar.set("muzzle", marker("Muzzle", mortar.get_node("Visual"), Vector3(0, 1.9, -0.4)))
 	save_scene(mortar, "res://scenes/enemies/MortarBuggy.tscn", "MortarBuggy")
 
 	# Boss: a giant fire caster that sprays 5-fireball fans.
-	var archon_shape := CapsuleShape3D.new()
-	archon_shape.radius = 1.2
-	archon_shape.height = 4.4
-	var archon := _enemy("PyreArchon", "enemies/RangedEnemy.gd", "caster", archon_shape, Vector3(0, 2.2, 0),
+	var archon := _enemy("PyreArchon", "enemies/RangedEnemy.gd", "caster", box_shape(Vector3(3.8, 2.8, 5.8)), Vector3(0, 1.45, 0),
 		{"max_health": 230.0, "armor": 3.0, "move_speed": 4.5, "scrap_reward": 20, "projectile_scene": scenes["EnemyFireball"],
 		"projectile_damage": 14.0, "projectile_speed": 18.0, "preferred_range": 13.0, "min_range": 7.0, "attack_range": 24.0,
 		"fire_cooldown": 1.7, "telegraph_time": 0.7, "projectiles_per_volley": 5, "volley_spread_degrees": 55.0}, 2.1)
 	var archon_visual := archon.get_node("Visual")
-	archon.set("muzzle", marker("Muzzle", archon_visual, Vector3(0.55, 2.25, -0.45)))
+	archon.set("muzzle", marker("Muzzle", archon_visual, Vector3(0, 1.75, -0.5)))
 	var archon_tele := node3d("Telegraph", archon, Vector3(0, 2.4, 0))
-	mesh_node("Line", meshes["telegraph_line"], archon_tele, Vector3.ZERO, Vector3.ZERO, Vector3(3, 1, 1))
+	_telegraph_line(archon_tele, 3.0)
 	archon.set("telegraph_pivot", archon_tele)
-	omni(archon, Vector3(1.2, 4.8, -0.5), Color(1, 0.45, 0.1), 3.5, 12.0)
+	omni(archon, Vector3(0, 4.0, -0.5), Color(1, 0.45, 0.1), 3.5, 12.0)
 	particles("Flames", archon_visual, {"amount": 30, "lifetime": 0.9, "spread": 25.0, "vel_min": 0.5, "vel_max": 1.5, "gravity": Vector3(0, 2, 0),
 		"radius": 0.6, "size": 0.25, "color": Color(1, 0.6, 0.15), "color_end": Color(0.7, 0.1, 0.02, 0), "mat": "particle_glow"}, Vector3(0, 0.3, 0))
 	save_scene(archon, "res://scenes/enemies/PyreArchon.tscn", "PyreArchon")
@@ -845,7 +698,7 @@ func build_enemies() -> void:
 		"projectile_damage": 16.0, "preferred_range": 17.0, "min_range": 9.0, "attack_range": 30.0, "fire_cooldown": 2.6,
 		"telegraph_time": 1.1, "use_mortar_arc": true, "mortar_flight_time": 1.4, "landing_marker_scene": scenes["LandingMarker"],
 		"shells_per_volley": 5, "mortar_scatter_radius": 5.0}, 1.9)
-	siege.set("muzzle", marker("Muzzle", siege.get_node("Visual"), Vector3(0, 2.2, -1.1)))
+	siege.set("muzzle", marker("Muzzle", siege.get_node("Visual"), Vector3(0, 1.9, -0.4)))
 	omni(siege, Vector3(0, 3.5, 0), Color(0.7, 0.3, 1.0), 3.0, 10.0)
 	save_scene(siege, "res://scenes/enemies/SiegeCrawler.tscn", "SiegeCrawler")
 
@@ -856,7 +709,8 @@ func build_enemies() -> void:
 	with_script(dummy, "enemies/TrainingDummy.gd", {"max_health": 40.0, "scrap_reward": 2, "scrap_pickup_scene": scenes["ScrapPickup"],
 		"destroy_effect": scenes["CrateBreak"], "hit_sound": sounds["hit"]})
 	collision(dummy, box_shape(Vector3(1.4, 2.4, 0.8)), Vector3(0, 1.2, 0))
-	mesh_node("Mesh", meshes["dummy"], dummy)
+	for y in [0.6, 1.8]:
+		kit_node(dummy, "Mesh", "barrel_large", Vector3(0, y, 0), Vector3(1.4, 1.2, 0.9))
 	save_scene(dummy, "res://scenes/enemies/TrainingDummy.tscn", "TrainingDummy")
 
 
@@ -871,7 +725,9 @@ func _enemy(node_name: String, script_file: String, mesh_key: String, shape: Sha
 	collision(root, shape, shape_position)
 	var visual := node3d("Visual", root)
 	visual.scale = Vector3.ONE * visual_scale
-	mesh_node("Mesh", meshes[mesh_key], visual)
+	# The model is fitted to the collision box, so the Visual node's scale is taken out first.
+	var size := (shape as BoxShape3D).size / visual_scale
+	attach(visual, ModelImport.instance_fitted(VehicleCast.ENEMIES[node_name], size.z * 1.08, size.x * 1.15), "Model")
 	var agent := NavigationAgent3D.new()
 	agent.path_desired_distance = 1.0
 	agent.target_desired_distance = 1.5
@@ -900,69 +756,17 @@ func build_upgrades() -> void:
 		["drift_tires", "Drift Compound", "Longer, looser drifts.", cat.TIRES, "drift_factor", 0.03, flat, 55, 3, "drift", C.yellow, {}],
 		["hot_rounds", "Hot Rounds", "Every weapon hits harder.", cat.WEAPONS, "weapon_damage_multiplier", 0.15, flat, 85, 5, "flame", C.orange, {}],
 		["rapid_loader", "Rapid Loader", "Weapons fire faster.", cat.WEAPONS, "fire_rate_multiplier", 0.1, percent, 85, 5, "bars_v", C.yellow, {}],
-		["twin_cannon_unlock", "Twin Cannon", "Swap the roof gun for a twin-barrel cannon.", cat.WEAPONS, "none", 0.0, flat, 180, 1, "twin", C.chrome, {"weapon_unlock": scenes["weapon_twin"], "weapon_slot": "turret"}],
-		["targeting_computer", "Targeting Computer", "The rocket pod swivels to fire wherever you aim: the mouse, or the right stick on a gamepad.", cat.WEAPONS, "none", 0.0, flat, 150, 1, "crosshair", C.teal, {"unlock_flag": "rocket_mouse_aim", "unlock_label": "Mouse-aimed rockets"}],
+		["twin_cannon_unlock", "Twin Cannon", "Swap the main gun for a twin-barrel cannon.", cat.WEAPONS, "none", 0.0, flat, 160, 1, "twin", C.chrome, {"weapon_unlock": scenes["weapon_twin"], "weapon_slot": "main"}],
+		["auto_turret", "Auto Turret", "A roof turret that picks and shoots nearby enemies on its own.", cat.WEAPONS, "none", 0.0, flat, 220, 1, "ring", C.red, {"unlock_flag": "auto_turret", "unlock_label": "Auto-targeting turret"}],
+		["gunner_rig", "Gunner Rig", "Aim the main gun and rockets freely with the mouse, or the right stick on a gamepad.", cat.WEAPONS, "none", 0.0, flat, 160, 1, "crosshair", C.teal, {"unlock_flag": "gunner_rig", "unlock_label": "Manual aim"}],
 		["scrap_magnet", "Scrap Magnet", "Scrap flies to you from farther away.", cat.UTILITY, "magnet_range", 12.0, flat, 50, 2, "magnet", C.red, {}],
 		["scrap_vacuum", "Scrap Vacuum", "Every piece of scrap in the room you're in flies straight to you.", cat.UTILITY, "none", 0.0, flat, 130, 1, "magnet", C.purple, {"unlock_flag": "scrap_vacuum", "unlock_label": "Auto-collect scrap in your room"}],
 	]
 	for entry in list:
 		var item := UpgradeResource.new()
-		var icon := save_res(_icon(entry[10], entry[9]), "res://data/upgrade_icons/%s.tres" % entry[0])
+		var icon := load("res://assets/kenney_icons/%s.png" % UPGRADE_ICONS[entry[0]]) as Texture2D
 		set_props(item, {"id": entry[0], "display_name": entry[1], "description": entry[2], "category": entry[3],
 			"target_stat": entry[4], "modifier_value": entry[5], "modifier_mode": entry[6], "base_cost": entry[7],
 			"max_tier": entry[8], "icon": icon})
 		set_props(item, entry[11])
 		save_res(item, "res://data/upgrades/%s.tres" % entry[0])
-
-
-## 64x64 flat icon: colored rounded tile with a simple white symbol.
-func _icon(color: Color, symbol: String) -> ImageTexture:
-	var size := 64
-	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	var bg := color.darkened(0.35)
-	for x in size:
-		for y in size:
-			var dx := maxf(absf(x - 31.5) - 24.0, 0.0)
-			var dy := maxf(absf(y - 31.5) - 24.0, 0.0)
-			if dx * dx + dy * dy <= 49.0:
-				img.set_pixel(x, y, bg.lerp(color, float(size - y) / size * 0.6))
-	var w := Color(1, 1, 1, 0.95)
-	match symbol:
-		"plus":
-			img.fill_rect(Rect2i(27, 14, 10, 36), w)
-			img.fill_rect(Rect2i(14, 27, 36, 10), w)
-		"bars_v":
-			for i in 3:
-				img.fill_rect(Rect2i(16 + i * 12, 40 - i * 10, 8, 10 + i * 10), w)
-		"bars_h":
-			for i in 3:
-				img.fill_rect(Rect2i(14, 16 + i * 12, 16 + i * 8, 7), w)
-		"tank":
-			img.fill_rect(Rect2i(22, 14, 20, 38), w)
-			img.fill_rect(Rect2i(27, 9, 10, 6), w)
-		"shield", "ring", "drift", "flame", "bolt", "twin", "crosshair", "magnet":
-			for x in size:
-				for y in size:
-					var p := Vector2(x - 31.5, y - 31.5)
-					var on := false
-					match symbol:
-						"shield":
-							on = absf(p.x) < 15.0 - maxf(p.y, 0.0) * 0.5 and p.y > -16.0 and p.y < 20.0
-						"ring":
-							on = p.length() < 18.0 and p.length() > 10.0
-						"drift":
-							on = absf(p.x + p.y) < 5.0 and p.length() < 20.0 or absf(p.x + p.y - 14.0) < 4.0 and p.length() < 16.0
-						"flame":
-							on = p.y > -18.0 and p.y < 16.0 and absf(p.x) < (p.y + 18.0) * 0.42
-						"bolt":
-							on = (absf(p.x - p.y * 0.4 + 4.0) < 5.0 and p.y < 2.0 and p.y > -18.0) or (absf(p.x - p.y * 0.4 - 4.0) < 5.0 and p.y >= -2.0 and p.y < 18.0)
-						"twin":
-							on = (absf(p.y + 6.0) < 3.5 or absf(p.y - 6.0) < 3.5) and p.x > -18.0 and p.x < 18.0 or (p.x < -6.0 and p.x > -18.0 and absf(p.y) < 12.0)
-						"magnet":
-							on = (p.y > -6.0 and p.y < 12.0 and absf(p.x) > 6.0 and absf(p.x) < 15.0) or (p.y >= 12.0 and p.y < 19.0 and absf(p.x) > 6.0 and absf(p.x) < 15.0) or (p.y <= -6.0 and p.length() < 15.0 and p.length() > 6.0)
-						"crosshair":
-							on = (p.length() < 17.0 and p.length() > 12.5) or (absf(p.x) < 2.5 and absf(p.y) < 21.0 and absf(p.y) > 6.0) or (absf(p.y) < 2.5 and absf(p.x) < 21.0 and absf(p.x) > 6.0) or p.length() < 2.5
-					if on:
-						img.set_pixel(x, y, w)
-	return ImageTexture.create_from_image(img)

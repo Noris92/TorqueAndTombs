@@ -2,8 +2,6 @@ extends Node
 ## Shared helpers for the Torque & Tombs project generator.
 ## Run it with tools/build.gd (see README.md). It (re)creates every model, scene and data file.
 
-const LowPolyMesh := preload("res://tools/low_poly_mesh.gd")
-const AudioGen := preload("res://tools/audio_gen.gd")
 const SCRIPTS := "res://scripts/"
 
 # Physics layer bits (see Project Settings > Layer Names).
@@ -29,7 +27,6 @@ const C := {
 }
 
 var mats: Dictionary = {}
-var meshes: Dictionary = {}
 var sounds: Dictionary = {}
 var scenes: Dictionary = {}
 var error_count: int = 0
@@ -93,22 +90,15 @@ func _assign_owners(node: Node, owner_node: Node) -> void:
 			_assign_owners(child, owner_node)
 
 
-func save_mesh(builder: LowPolyMesh, key: String) -> ArrayMesh:
-	var mesh := save_res(builder.commit(), "res://models/%s.tres" % key) as ArrayMesh
-	meshes[key] = mesh
-	return mesh
-
-
-# --------------------------------------------------------------------------
-# Node helpers
-# --------------------------------------------------------------------------
-
-func lp(seed_value: int = 7) -> LowPolyMesh:
-	return LowPolyMesh.new(mats, seed_value)
-
-
-func T(position: Vector3, rotation_degrees: Vector3 = Vector3.ZERO, scale: Vector3 = Vector3.ONE) -> Transform3D:
-	return LowPolyMesh.xf(position, rotation_degrees, scale)
+## A box with a plain coloured material, for painted floor markings.
+func flat_box(parent: Node, center: Vector3, size: Vector3, color: Color, yaw_degrees: float = 0.0) -> MeshInstance3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.9
+	var box := BoxMesh.new()
+	box.size = size
+	box.material = material
+	return mesh_node("Marking", box, parent, center, Vector3(0, yaw_degrees, 0))
 
 
 func attach(parent: Node, child: Node, node_name: String = "") -> Node:
@@ -253,7 +243,7 @@ func label3d(parent: Node, text: String, position: Vector3, rotation_degrees: Ve
 	return label
 
 
-## GPU particles with a small box draw mesh. Keys: amount, lifetime, one_shot, explosiveness,
+## GPU particles drawn as camera-facing sprites. Keys: amount, lifetime, one_shot, explosiveness,
 ## emitting, local_coords, direction, spread, vel_min, vel_max, gravity, scale_min, scale_max,
 ## color, color_end, radius, size, mat, damping.
 func particles(node_name: String, parent: Node, cfg: Dictionary, position: Vector3 = Vector3.ZERO) -> GPUParticles3D:
@@ -295,9 +285,10 @@ func particles(node_name: String, parent: Node, cfg: Dictionary, position: Vecto
 		curve_texture.curve = curve
 		pm.scale_curve = curve_texture
 	p.process_material = pm
-	var draw := BoxMesh.new()
+	var draw := QuadMesh.new()
 	var s: float = cfg.get("size", 0.25)
-	draw.size = Vector3(s, s, s)
+	# Sprites have soft transparent edges, so they are drawn larger than the particle they stand for.
+	draw.size = Vector2.ONE * s * 2.4
 	draw.material = mats[cfg.get("mat", "particle")]
 	p.draw_pass_1 = draw
 	attach(parent, p, node_name)

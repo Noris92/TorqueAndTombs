@@ -2,13 +2,13 @@ class_name WeaponMount
 extends Node3D
 ## Base for anything that fires a WeaponResource: cooldown, PlayerData damage/fire-rate
 ## multipliers, spread, muzzle flash, sound, weapon swaps bought in the shop and the weapon model.
-## Use TurretController or RocketLauncher on actual nodes.
+## Use TurretController, MainGun or RocketLauncher on actual nodes.
 
 signal fired(weapon: WeaponResource)
 signal weapon_changed(weapon: WeaponResource)
 
 @export var weapon: WeaponResource
-## Key in PlayerData.equipped_weapons ("turret", "rocket"...). Shop weapon unlocks for this
+## Key in PlayerData.equipped_weapons ("main", "rocket"...). Shop weapon unlocks for this
 ## slot replace `weapon`. Leave empty for mounts that should never change.
 @export var slot_name: String = ""
 ## Projectiles spawn here travelling along its -Z. Defaults to the child named "Muzzle".
@@ -59,6 +59,21 @@ func get_fire_interval() -> float:
 	return 1.0 / maxf(weapon.fire_rate * multiplier, 0.01)
 
 
+## Seconds until the weapon can fire again.
+func get_reload_left() -> float:
+	return _cooldown
+
+
+## Where projectiles appear.
+func get_shot_origin() -> Vector3:
+	return muzzle.global_position if muzzle != null else global_position
+
+
+## Where the first sweep of a projectile begins.
+func get_sweep_start() -> Vector3:
+	return get_shot_origin()
+
+
 ## Fires along `direction` (or the muzzle's -Z when zero). Returns false while on cooldown.
 func fire(direction: Vector3 = Vector3.ZERO) -> bool:
 	if not can_fire():
@@ -74,9 +89,10 @@ func fire(direction: Vector3 = Vector3.ZERO) -> bool:
 			push_warning("WeaponMount: projectile_scene root must use Bullet.gd or Rocket.gd.")
 			return false
 		parent.add_child(projectile)
-		projectile.global_position = origin.origin
+		projectile.global_position = get_shot_origin()
 		var spread := deg_to_rad(randf_range(-weapon.spread_degrees, weapon.spread_degrees))
 		projectile.setup(base_direction.rotated(Vector3.UP, spread), weapon.projectile_speed, get_damage(), weapon.projectile_lifetime, weapon.splash_radius, _owner_body)
+		projectile.sweep_start = get_sweep_start()
 
 	if audio_player != null:
 		if weapon.fire_sound != null:

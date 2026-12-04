@@ -8,39 +8,67 @@ extends CharacterBody3D
 signal boost_changed(current: float, maximum: float)
 signal drift_started
 signal drift_ended(duration: float, boosted: bool)
+## 0 = building, 1 = small burst ready, 2 = large burst ready.
+signal drift_charge_changed(level: int)
 signal landed(clean: bool)
 signal respawned
 
 @export_group("Handling")
-## Yaw speed (radians/second) at full steering input.
-@export var steer_speed: float = 2.4
+## Yaw speed (radians/second) at full steering input, up to half of top speed.
+@export var steer_speed: float = 2.443
 ## Steering fades in from 0 up to this speed so the buggy can't spin on the spot.
-@export var full_steer_speed: float = 5.0
-## Fraction of steering lost at top speed.
-@export_range(0.0, 1.0) var high_speed_steer_reduction: float = 0.35
-@export var brake_force: float = 45.0
-@export_range(0.1, 1.0) var reverse_speed_ratio: float = 0.45
+@export var full_steer_speed: float = 4.0
+## Fraction of steering lost at top speed (turn rate eases down from half of top speed).
+@export_range(0.0, 1.0) var high_speed_steer_reduction: float = 0.357
+## How fast the steering input winds on and off, per second. Gives turn-in some weight.
+@export var steer_response: float = 8.0
+@export var steer_return_response: float = 12.0
+## Most the yaw speed can change per second (radians/second²): rotational inertia.
+@export var yaw_acceleration: float = 20.0
+@export var brake_force: float = 40.0
+@export_range(0.1, 1.0) var reverse_speed_ratio: float = 0.4
+## Acceleration multiplier at standstill and at top speed (used when there is no curve).
+@export var low_speed_acceleration: float = 1.25
+@export var high_speed_acceleration: float = 0.55
 ## Optional. X = current speed / top speed (0..1), Y = acceleration multiplier.
 @export var acceleration_curve: Curve
 
+@export_group("Cornering")
+## The tyres can cancel at most grip * this of sideways speed per second; ask more and you run wide.
+@export var cornering_limit_per_grip: float = 2.4
+## Share of the speed scrubbed off by gripping that carries on forward (0 = lose it all).
+@export_range(0.0, 1.0) var corner_speed_retention: float = 0.7
+## Beyond this slip angle sideways speed is simply lost (so shoves don't turn into forward speed).
+@export var retention_max_slip_degrees: float = 35.0
+
 @export_group("Drift")
-@export var min_drift_speed: float = 7.0
+@export var min_drift_speed: float = 8.0
+@export_range(0.0, 1.0) var drift_steer_threshold: float = 0.35
 @export var drift_steer_multiplier: float = 1.15
+## Turn strength while drifting with the stick centred, and how much steering adds or removes.
+@export var drift_neutral_turn: float = 0.9
+@export var drift_turn_range: float = 0.45
+## The nose can't get further than this from the direction of travel, so a drift can't spin out.
+@export var max_drift_angle_degrees: float = 45.0
 ## Speed scrubbed per second while drifting.
 @export var drift_speed_loss: float = 2.0
-## Drifts shorter than this give no boost.
-@export var drift_boost_min_time: float = 0.5
-## Drifts this long (or longer) give the maximum boost.
-@export var drift_boost_max_time: float = 2.0
-@export var drift_boost_min_speed: float = 4.0
-@export var drift_boost_max_speed: float = 10.0
+## Seconds for full grip to come back after a drift.
+@export var grip_recovery_time: float = 0.25
+@export var drift_small_charge_time: float = 0.6
+@export var drift_large_charge_time: float = 1.4
+@export var drift_small_burst: float = 4.0
+@export var drift_large_burst: float = 8.0
+## Hitting a wall faster than this loses the drift.
+@export var drift_wall_cancel_speed: float = 4.0
 
 @export_group("Boost")
-@export var boost_speed_multiplier: float = 1.45
+@export var boost_speed_multiplier: float = 1.4
 @export var boost_acceleration_bonus: float = 30.0
-@export var boost_drain_per_second: float = 40.0
-@export var boost_regen_per_second: float = 12.0
-@export var boost_regen_delay: float = 1.0
+@export var boost_drain_per_second: float = 35.0
+@export var boost_regen_per_second: float = 8.0
+@export var boost_regen_delay: float = 1.5
+## An empty tank can't be re-engaged until it holds this much.
+@export var boost_restart_level: float = 10.0
 
 @export_group("Air")
 @export var gravity_multiplier: float = 1.8
@@ -52,9 +80,9 @@ signal respawned
 @export var upright_speed: float = 1.6
 @export var ground_align_speed: float = 10.0
 ## Landing within this angle of the ground counts as clean and refills some boost.
-@export var clean_landing_angle_degrees: float = 12.0
-@export var clean_landing_boost_reward: float = 20.0
-@export var min_air_time_for_landing: float = 0.35
+@export var clean_landing_angle_degrees: float = 15.0
+@export var clean_landing_boost_reward: float = 15.0
+@export var min_air_time_for_landing: float = 0.4
 
 @export_group("Ramming")
 @export var ram_min_speed: float = 10.0
@@ -65,7 +93,11 @@ signal respawned
 
 @export_group("Damage & Respawn")
 @export var invulnerability_time: float = 0.4
-@export var respawn_invulnerability_time: float = 1.5
+@export var respawn_invulnerability_time: float = 2.0
+## Throttle held (or wheels off the ground) without getting anywhere for this long resets the car.
+@export var stuck_reset_time: float = 3.0
+@export var stuck_distance: float = 1.5
+@export var stuck_invulnerability_time: float = 2.5
 @export var death_effect: PackedScene
 @export var hit_camera_shake: float = 0.35
 
@@ -83,26 +115,45 @@ signal respawned
 ## Parent of named attach points for shop visuals. Defaults to "VisualRoot/Mounts".
 @export var mounts_root: Node3D
 @export var drift_particles: Array[GPUParticles3D] = []
+## Tyre sparks, coloured by the drift charge level.
+@export var spark_particles: Array[GPUParticles3D] = []
+@export var spark_colors: Array[Color] = [Color(1.0, 0.95, 0.8), Color(0.3, 0.75, 1.0), Color(1.0, 0.45, 0.1)]
 @export var boost_particles: GPUParticles3D
 @export var engine_audio: AudioStreamPlayer3D
 
-var boost_meter: float = 0.0
-var is_drifting: bool = false
+var boost_meter: float:
+	get:
+		return _tank.level
+	set(value):
+		_tank.level = value
+var is_drifting: bool:
+	get:
+		return _drift.active
 var is_boosting: bool = false
 var controls_locked: bool = false
 var is_wrecked: bool = false
 
+var _tank := BoostTank.new()
+var _drift := DriftModule.new()
+var _spark_materials: Array[ParticleProcessMaterial] = []
+var _spark_level: int = 0
+var _steer_input: float = 0.0
+var _yaw_rate: float = 0.0
+var _grip_blend: float = 1.0
+var _surface: SurfaceProfile = SurfaceProfile.new()
+var _surface_cache: Dictionary = {}
+var _stuck_timer: float = 0.0
+var _stuck_anchor: Vector3 = Vector3.ZERO
+var _respawn_invulnerability: float = 0.0
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 var _throttle: float = 0.0
 var _steer: float = 0.0
 var _drift_held: bool = false
 var _boost_held: bool = false
-var _drift_time: float = 0.0
 var _air_time: float = 0.0
 var _was_on_floor: bool = true
 var _air_pitch: float = 0.0
 var _air_roll: float = 0.0
-var _boost_regen_timer: float = 0.0
 var _overspeed_grace: float = 0.0
 var _invulnerable_timer: float = 0.0
 var _slow_factor: float = 1.0
@@ -124,7 +175,9 @@ func _ready() -> void:
 		visual_root = get_node_or_null("VisualRoot") as Node3D
 	if mounts_root == null and visual_root != null:
 		mounts_root = visual_root.get_node_or_null("Mounts") as Node3D
+	_configure_modules()
 	boost_meter = PlayerData.boost_capacity
+	_setup_sparks()
 	PlayerData.player_died.connect(_on_player_died)
 	PlayerData.stats_changed.connect(_on_stats_changed)
 	refresh_attachments()
@@ -136,7 +189,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_tick_timers(delta)
-	_read_input()
+	_read_input(delta)
 	_update_boost(delta)
 
 	if is_on_floor():
@@ -145,6 +198,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		if is_drifting:
 			_end_drift(false)
+		_yaw_rate = 0.0
 		_apply_air_movement(delta)
 
 	_pre_slide_velocity = velocity
@@ -153,6 +207,7 @@ func _physics_process(delta: float) -> void:
 	_handle_landing(delta)
 	_update_visual_orientation(delta)
 	_update_safe_position(delta)
+	_update_stuck(delta)
 	_update_effects()
 	_update_wheels(delta)
 
@@ -161,15 +216,19 @@ func _physics_process(delta: float) -> void:
 # Input & timers
 # --------------------------------------------------------------------------
 
-func _read_input() -> void:
+func _read_input(delta: float) -> void:
 	if controls_locked or is_wrecked:
 		_throttle = 0.0
 		_steer = 0.0
 		_drift_held = false
 		_boost_held = false
+		_steer_input = 0.0
 		return
 	_throttle = Input.get_axis("brake", "accelerate")
-	_steer = Input.get_axis("steer_right", "steer_left")
+	var wanted := Input.get_axis("steer_right", "steer_left")
+	var winding_on := absf(wanted) > absf(_steer_input) and wanted * _steer_input >= 0.0
+	_steer_input = move_toward(_steer_input, wanted, (steer_response if winding_on else steer_return_response) * delta)
+	_steer = _steer_input
 	_drift_held = Input.is_action_pressed("drift")
 	_boost_held = Input.is_action_pressed("boost")
 
@@ -190,28 +249,26 @@ func _tick_timers(delta: float) -> void:
 func _apply_ground_movement(delta: float) -> void:
 	var planar := Vector3(velocity.x, 0.0, velocity.z)
 	var forward_speed := planar.dot(_flat_forward())
+	_surface = _read_surface()
+	_grip_blend = minf(_grip_blend + delta / maxf(grip_recovery_time, 0.01), 1.0)
 
 	_update_drift(delta, forward_speed, planar.length())
+	# Releasing a drift adds its burst to the velocity, so read it again.
+	planar = Vector3(velocity.x, 0.0, velocity.z)
+	forward_speed = planar.dot(_flat_forward())
 
 	# Rotate the body first so the velocity lags behind the heading: that lag is the slip.
 	var top_speed: float = maxf(PlayerData.top_speed, 0.01)
 	var speed_ratio := clampf(absf(forward_speed) / top_speed, 0.0, 1.0)
-	var steer_amount := steer_speed * clampf(absf(forward_speed) / full_steer_speed, 0.0, 1.0)
-	steer_amount *= 1.0 - high_speed_steer_reduction * speed_ratio
-	if is_drifting:
-		steer_amount *= drift_steer_multiplier
-	var reverse_sign := -1.0 if forward_speed < -0.5 else 1.0
-	rotate_y(_steer * steer_amount * reverse_sign * delta)
+	_update_yaw(delta, forward_speed, planar.length(), speed_ratio)
 
 	var forward := _flat_forward()
-	var right := _flat_right()
-	forward_speed = planar.dot(forward)
-	var lateral_speed := planar.dot(right)
-
-	var max_speed: float = PlayerData.top_speed * _slow_factor
+	var max_speed: float = PlayerData.top_speed * _slow_factor * _surface.top_speed_multiplier
 	var accel: float = PlayerData.acceleration
 	if acceleration_curve != null:
 		accel *= acceleration_curve.sample(speed_ratio)
+	else:
+		accel *= lerpf(low_speed_acceleration, high_speed_acceleration, speed_ratio)
 	if is_boosting:
 		max_speed *= boost_speed_multiplier
 		accel += boost_acceleration_bonus
@@ -219,6 +276,13 @@ func _apply_ground_movement(delta: float) -> void:
 	if is_drifting:
 		_apply_drift_motion(delta, planar, forward, max_speed, accel)
 		return
+
+	var right := _flat_right()
+	forward_speed = planar.dot(forward)
+	var lateral_speed := planar.dot(right)
+	var gripped := _apply_grip(delta, forward_speed, lateral_speed, maxf(max_speed, absf(forward_speed)))
+	forward_speed = gripped.x
+	lateral_speed = gripped.y
 
 	var target_speed := 0.0
 	var rate: float = PlayerData.friction
@@ -234,20 +298,81 @@ func _apply_ground_movement(delta: float) -> void:
 		else:
 			target_speed = -max_speed * reverse_speed_ratio
 			rate = accel * absf(_throttle)
+	elif is_boosting:
+		target_speed = max_speed
+		rate = boost_acceleration_bonus
 
 	if forward_speed > max_speed and _throttle >= 0.0:
-		# Above top speed (boost pad, drift boost): bleed off gently once the grace time ends.
+		# Above top speed (boost, pad, drift burst): bleed off gently once the grace time ends.
 		if _overspeed_grace <= 0.0:
 			forward_speed = move_toward(forward_speed, max_speed, PlayerData.friction * delta)
 	else:
 		forward_speed = move_toward(forward_speed, target_speed, rate * delta)
 
-	var grip: float = PlayerData.grip
-	lateral_speed = lerpf(lateral_speed, 0.0, clampf(grip * delta, 0.0, 1.0))
-
 	var new_planar := forward * forward_speed + right * lateral_speed
 	velocity.x = new_planar.x
 	velocity.z = new_planar.z
+
+
+func _update_yaw(delta: float, forward_speed: float, planar_speed: float, speed_ratio: float) -> void:
+	# A drifting car is moving fast even though little of that speed is along its nose.
+	var rolling_speed := planar_speed if is_drifting else absf(forward_speed)
+	var turn_rate := steer_speed * clampf(rolling_speed / full_steer_speed, 0.0, 1.0)
+	turn_rate *= 1.0 - high_speed_steer_reduction * clampf(speed_ratio * 2.0 - 1.0, 0.0, 1.0)
+	var wanted: float
+	if is_drifting:
+		wanted = _drift.turn_factor(_steer, drift_neutral_turn, drift_turn_range) * turn_rate * drift_steer_multiplier
+	else:
+		var reverse_sign := -1.0 if forward_speed < -0.5 else 1.0
+		wanted = _steer * turn_rate * reverse_sign
+	_yaw_rate = move_toward(_yaw_rate, wanted, yaw_acceleration * delta)
+	rotate_y(_yaw_rate * delta)
+
+
+## Cancels sideways speed at a rate set by grip, but never faster than the tyres can manage.
+## Returns Vector2(forward speed, sideways speed).
+func _apply_grip(delta: float, forward_speed: float, lateral_speed: float, speed_cap: float) -> Vector2:
+	var grip: float = PlayerData.grip * _surface.grip_multiplier * _current_grip_share()
+	var wanted := lateral_speed * (1.0 - exp(-grip * delta))
+	var limit := grip * cornering_limit_per_grip * delta
+	var removed := clampf(wanted, -limit, limit)
+	var new_lateral := lateral_speed - removed
+	var slip := atan2(absf(lateral_speed), absf(forward_speed))
+	# While grip is coming back after a drift the slide angle is large on purpose, so it counts too.
+	var cornering := _grip_blend < 1.0 or slip <= deg_to_rad(retention_max_slip_degrees)
+	if absf(forward_speed) > 1.0 and cornering:
+		var before := sqrt(forward_speed * forward_speed + lateral_speed * lateral_speed)
+		var scrubbed := sqrt(forward_speed * forward_speed + new_lateral * new_lateral)
+		var kept := minf(lerpf(scrubbed, before, corner_speed_retention), maxf(speed_cap, scrubbed))
+		var along := sqrt(maxf(kept * kept - new_lateral * new_lateral, 0.0))
+		forward_speed = signf(forward_speed) * minf(along, speed_cap)
+	return Vector2(forward_speed, new_lateral)
+
+
+## 1 = full grip. Right after a drift it climbs back from the drifting grip, so there is no snap.
+func _current_grip_share() -> float:
+	return lerpf(1.0 - PlayerData.drift_factor, 1.0, _grip_blend)
+
+
+func _read_surface() -> SurfaceProfile:
+	for i in get_slide_collision_count():
+		var collision := get_slide_collision(i)
+		if collision.get_normal().y < 0.5:
+			continue
+		var collider := collision.get_collider() as Object
+		if collider == null or not collider.has_meta("surface"):
+			return _surface_for("stone")
+		var value: Variant = collider.get_meta("surface")
+		if value is SurfaceProfile:
+			return value
+		return _surface_for(String(value))
+	return _surface
+
+
+func _surface_for(preset: String) -> SurfaceProfile:
+	if not _surface_cache.has(preset):
+		_surface_cache[preset] = SurfaceProfile.from_preset(preset)
+	return _surface_cache[preset]
 
 
 ## Keeps the velocity parallel to the ground so ramps actually launch the buggy off their lip
@@ -263,8 +388,12 @@ func _match_floor_slope() -> void:
 func _apply_drift_motion(delta: float, planar: Vector3, forward: Vector3, max_speed: float, accel: float) -> void:
 	var speed := planar.length()
 	var direction := planar / speed if speed > 0.01 else forward
-	var align_rate: float = PlayerData.grip * (1.0 - PlayerData.drift_factor)
-	direction = direction.slerp(forward, clampf(align_rate * delta, 0.0, 1.0)).normalized()
+	var align_rate: float = PlayerData.grip * _surface.grip_multiplier * (1.0 - PlayerData.drift_factor)
+	direction = direction.slerp(forward, 1.0 - exp(-align_rate * delta)).normalized()
+	var slip := forward.signed_angle_to(direction, Vector3.UP)
+	var max_slip := deg_to_rad(max_drift_angle_degrees)
+	if absf(slip) > max_slip:
+		direction = forward.rotated(Vector3.UP, signf(slip) * max_slip)
 	if _throttle > 0.0 and speed < max_speed:
 		speed = minf(speed + accel * _throttle * delta, max_speed)
 	elif _throttle < 0.0:
@@ -277,30 +406,45 @@ func _apply_drift_motion(delta: float, planar: Vector3, forward: Vector3, max_sp
 
 
 func _update_drift(delta: float, forward_speed: float, planar_speed: float) -> void:
-	if not is_drifting:
-		if _drift_held and forward_speed >= min_drift_speed and absf(_steer) > 0.2:
-			is_drifting = true
-			_drift_time = 0.0
+	match _drift.update(delta, _drift_held, _steer, forward_speed, planar_speed):
+		DriftModule.Result.STARTED:
 			drift_started.emit()
-	elif not _drift_held or planar_speed < min_drift_speed * 0.7 or forward_speed <= 0.0:
-		# Releasing the button pays out the boost; spinning out or bleeding off speed does not.
-		_end_drift(not _drift_held)
-	else:
-		_drift_time += delta
+			drift_charge_changed.emit(0)
+			_spark_level = 0
+		DriftModule.Result.RELEASED:
+			_end_drift(true)
+		DriftModule.Result.CANCELLED:
+			_end_drift(false)
+		DriftModule.Result.NONE:
+			if is_drifting and _drift.get_level() != _spark_level:
+				_spark_level = _drift.get_level()
+				drift_charge_changed.emit(_spark_level)
+
+
+## 0 = not drifting or still building, 1 = small burst ready, 2 = large burst ready.
+func get_drift_level() -> int:
+	return _drift.get_level()
 
 
 func _end_drift(award_boost: bool) -> void:
-	is_drifting = false
-	var boosted := false
-	if award_boost and _drift_time >= drift_boost_min_time:
-		var t := inverse_lerp(drift_boost_min_time, drift_boost_max_time, minf(_drift_time, drift_boost_max_time))
-		velocity += _flat_forward() * lerpf(drift_boost_min_speed, drift_boost_max_speed, t)
-		_overspeed_grace = 0.6
-		boosted = true
-	drift_ended.emit(_drift_time, boosted)
+	if not is_drifting:
+		return
+	var duration := _drift.duration
+	var burst := _drift.finish(award_boost)
+	_grip_blend = 0.0
+	_spark_level = 0
+	if burst > 0.0:
+		# The burst is pure extra speed, kicked partway from the slide toward the nose.
+		var planar := Vector3(velocity.x, 0.0, velocity.z)
+		var exit_direction := planar.normalized().slerp(_flat_forward(), 0.5).normalized()
+		var exit_velocity := exit_direction * (planar.length() + burst)
+		velocity.x = exit_velocity.x
+		velocity.z = exit_velocity.z
+		_overspeed_grace = maxf(_overspeed_grace, 0.6)
+	drift_charge_changed.emit(0)
+	drift_ended.emit(duration, burst > 0.0)
 	if not is_wrecked:
-		ComboTracker.register_drift(_drift_time)
-	_drift_time = 0.0
+		ComboTracker.register_drift(duration)
 
 
 # --------------------------------------------------------------------------
@@ -374,20 +518,15 @@ func _update_visual_orientation(delta: float) -> void:
 func _update_boost(delta: float) -> void:
 	var capacity: float = PlayerData.boost_capacity
 	var previous := boost_meter
-	is_boosting = _boost_held and boost_meter > 0.0
+	is_boosting = _tank.update(delta, _boost_held, capacity)
 	if is_boosting:
-		boost_meter = maxf(boost_meter - boost_drain_per_second * delta, 0.0)
-		_boost_regen_timer = boost_regen_delay
-	elif _boost_regen_timer > 0.0:
-		_boost_regen_timer -= delta
-	else:
-		boost_meter = minf(boost_meter + boost_regen_per_second * delta, capacity)
+		_overspeed_grace = maxf(_overspeed_grace, 0.25)
 	if not is_equal_approx(previous, boost_meter):
 		boost_changed.emit(boost_meter, capacity)
 
 
 func add_boost(amount: float) -> void:
-	boost_meter = clampf(boost_meter + amount, 0.0, PlayerData.boost_capacity)
+	_tank.add(amount, PlayerData.boost_capacity)
 	boost_changed.emit(boost_meter, PlayerData.boost_capacity)
 
 
@@ -404,6 +543,9 @@ func _handle_collisions() -> void:
 			continue
 		var normal := collision.get_normal()
 		var impact_speed := maxf(-_pre_slide_velocity.dot(normal), 0.0)
+		if is_drifting and absf(normal.y) < 0.5 and impact_speed > drift_wall_cancel_speed \
+				and (collider is StaticBody3D or collider is AnimatableBody3D) and not collider.is_in_group("enemies"):
+			_end_drift(false)
 		if collider is RigidBody3D:
 			(collider as RigidBody3D).apply_central_impulse(-normal * impact_speed * rigid_body_push)
 		if impact_speed < ram_min_speed or not collider.has_method("take_damage"):
@@ -468,6 +610,10 @@ func get_speed() -> float:
 func teleport_to(target: Transform3D) -> void:
 	global_transform = Transform3D(Basis(Vector3.UP, target.basis.get_euler().y), target.origin)
 	velocity = Vector3.ZERO
+	_yaw_rate = 0.0
+	_stuck_timer = 0.0
+	_stuck_anchor = target.origin
+	_end_drift(false)
 	_safe_transforms.clear()
 	_safe_transforms.append(global_transform)
 	var camera := get_viewport().get_camera_3d()
@@ -475,9 +621,11 @@ func teleport_to(target: Transform3D) -> void:
 		camera.snap_to_target()
 
 
-func respawn_at_safe_position(delay: float = 0.6) -> void:
+func respawn_at_safe_position(delay: float = 0.6, invulnerability: float = -1.0) -> void:
 	if _respawning or is_wrecked:
 		return
+	_respawn_invulnerability = respawn_invulnerability_time if invulnerability < 0.0 else invulnerability
+	_end_drift(false)
 	_respawning = true
 	controls_locked = true
 	velocity = Vector3.ZERO
@@ -494,7 +642,7 @@ func _finish_respawn() -> void:
 	var target: Transform3D = _safe_transforms[0] if not _safe_transforms.is_empty() else global_transform
 	teleport_to(target)
 	controls_locked = false
-	_invulnerable_timer = respawn_invulnerability_time
+	_invulnerable_timer = _respawn_invulnerability
 	if visual_root != null:
 		visual_root.visible = true
 	set_physics_process(true)
@@ -540,6 +688,9 @@ func _update_safe_position(delta: float) -> void:
 	_safe_sample_timer = 0.25
 	if not is_on_floor() or _is_on_unsafe_ground():
 		return
+	# A car wedged somewhere must not overwrite the good positions with the bad one.
+	if not _safe_transforms.is_empty() and get_speed() < 2.0:
+		return
 	_safe_transforms.append(global_transform)
 	# Respawn uses the oldest sample (~1.5 s ago) so we don't land right at the pit's edge.
 	if _safe_transforms.size() > 6:
@@ -554,6 +705,43 @@ func _is_on_unsafe_ground() -> bool:
 	return false
 
 
+## Trying to move (or hanging off the ground) without getting anywhere resets the car.
+func _update_stuck(delta: float) -> void:
+	var trying := not controls_locked and (absf(_throttle) > 0.5 or not is_on_floor())
+	if not trying or global_position.distance_to(_stuck_anchor) > stuck_distance:
+		_stuck_timer = 0.0
+		_stuck_anchor = global_position
+		return
+	_stuck_timer += delta
+	if _stuck_timer >= stuck_reset_time:
+		_stuck_timer = 0.0
+		respawn_at_safe_position(0.3, stuck_invulnerability_time)
+
+
+func _configure_modules() -> void:
+	_drift.min_speed = min_drift_speed
+	_drift.steer_threshold = drift_steer_threshold
+	_drift.small_charge_time = drift_small_charge_time
+	_drift.large_charge_time = drift_large_charge_time
+	_drift.small_burst = drift_small_burst
+	_drift.large_burst = drift_large_burst
+	_tank.drain_per_second = boost_drain_per_second
+	_tank.regen_per_second = boost_regen_per_second
+	_tank.regen_delay = boost_regen_delay
+	_tank.restart_level = boost_restart_level
+
+
+func _setup_sparks() -> void:
+	for particles in spark_particles:
+		if particles == null or not particles.process_material is ParticleProcessMaterial:
+			continue
+		# Scene sub-resources are shared between instances, so each car recolours its own copy.
+		var material := particles.process_material.duplicate() as ParticleProcessMaterial
+		material.color_ramp = null
+		particles.process_material = material
+		_spark_materials.append(material)
+
+
 # --------------------------------------------------------------------------
 # Effects / helpers
 # --------------------------------------------------------------------------
@@ -563,6 +751,12 @@ func _update_effects() -> void:
 	for particles in drift_particles:
 		if particles != null:
 			particles.emitting = is_drifting and on_floor
+	for particles in spark_particles:
+		if particles != null:
+			particles.emitting = is_drifting and on_floor
+	var level := mini(get_drift_level(), spark_colors.size() - 1)
+	for material in _spark_materials:
+		material.color = spark_colors[level]
 	if boost_particles != null:
 		boost_particles.emitting = is_boosting
 	if engine_audio != null:
@@ -611,7 +805,7 @@ func _on_stats_changed() -> void:
 func _on_player_died() -> void:
 	is_wrecked = true
 	controls_locked = true
-	is_drifting = false
+	_drift.finish(false)
 	is_boosting = false
 	GameManager.spawn_effect(death_effect, global_position)
 	_shake_camera(0.8)

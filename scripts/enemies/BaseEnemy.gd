@@ -102,6 +102,11 @@ func _get_desired_velocity(_delta: float) -> Vector3:
 	return get_path_velocity()
 
 
+## True while an attack is about to land; the auto turret treats such enemies as a bigger threat.
+func is_winding_up() -> bool:
+	return false
+
+
 ## Called right after move_and_slide() (check slide collisions here).
 func _after_move(_delta: float) -> void:
 	pass

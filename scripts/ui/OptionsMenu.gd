@@ -8,12 +8,18 @@ signal closed
 
 const SETTINGS_PATH: String = "user://settings.cfg"
 
+## Gameplay options, read by the weapons.
+static var aim_assist_enabled: bool = true
+static var target_breakables_enabled: bool = false
+
 @export var master_slider: Range
 @export var music_slider: Range
 @export var sfx_slider: Range
 @export var fullscreen_toggle: BaseButton
 @export var vsync_toggle: BaseButton
 @export var back_button: BaseButton
+@export var aim_assist_toggle: BaseButton
+@export var target_breakables_toggle: BaseButton
 
 
 func _ready() -> void:
@@ -30,6 +36,14 @@ func _ready() -> void:
 		vsync_toggle.toggle_mode = true
 		vsync_toggle.button_pressed = config.get_value("display", "vsync", true)
 		vsync_toggle.toggled.connect(_apply_vsync)
+	if aim_assist_toggle != null:
+		aim_assist_toggle.toggle_mode = true
+		aim_assist_toggle.button_pressed = config.get_value("gameplay", "aim_assist", true)
+		aim_assist_toggle.toggled.connect(func(on: bool) -> void: aim_assist_enabled = on)
+	if target_breakables_toggle != null:
+		target_breakables_toggle.toggle_mode = true
+		target_breakables_toggle.button_pressed = config.get_value("gameplay", "target_breakables", false)
+		target_breakables_toggle.toggled.connect(func(on: bool) -> void: target_breakables_enabled = on)
 	if back_button != null:
 		back_button.pressed.connect(close)
 
@@ -74,11 +88,17 @@ func _save() -> void:
 		config.set_value("display", "fullscreen", fullscreen_toggle.button_pressed)
 	if vsync_toggle != null:
 		config.set_value("display", "vsync", vsync_toggle.button_pressed)
+	if aim_assist_toggle != null:
+		config.set_value("gameplay", "aim_assist", aim_assist_toggle.button_pressed)
+	if target_breakables_toggle != null:
+		config.set_value("gameplay", "target_breakables", target_breakables_toggle.button_pressed)
 	config.save(SETTINGS_PATH)
 
 
 static func apply_saved_settings() -> void:
 	var config := _load_config()
+	aim_assist_enabled = config.get_value("gameplay", "aim_assist", true)
+	target_breakables_enabled = config.get_value("gameplay", "target_breakables", false)
 	_set_bus_volume("Master", config.get_value("audio", "master", 1.0))
 	_set_bus_volume("Music", config.get_value("audio", "music", 0.8))
 	_set_bus_volume("SFX", config.get_value("audio", "sfx", 1.0))

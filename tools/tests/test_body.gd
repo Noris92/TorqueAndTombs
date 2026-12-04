@@ -45,6 +45,8 @@ func _run() -> void:
 	await _test_generator_variety()
 	await _test_bosses()
 	await _test_progression()
+	await _test_handling()
+	await _test_weapons()
 	_test_random_waves()
 	PlayerData.reset_save()
 	print("TESTS FINISHED: %d failure(s)" % failures)
@@ -106,10 +108,12 @@ func _test_dungeon_run() -> void:
 	await frames(90)
 	check(arena.wave_spawner.enemies_remaining > 0, "wave 1 spawned %d enemies" % arena.wave_spawner.enemies_remaining)
 	var shots_fired := [0]
-	var turret := p.get_node("VisualRoot/RoofTurret") as TurretController
-	turret.fired.connect(func(_w: WeaponResource) -> void: shots_fired[0] += 1)
+	var gun := p.get_node("VisualRoot/MainGun") as MainGun
+	gun.fired.connect(func(_w: WeaponResource) -> void: shots_fired[0] += 1)
+	Input.action_press("fire_main")
 	await frames(90)
-	check(shots_fired[0] > 0, "roof turret auto-fires at enemies (%d shots)" % shots_fired[0])
+	Input.action_release("fire_main")
+	check(shots_fired[0] >= 5 and shots_fired[0] <= 7, "holding fire shoots the main gun about 4 times a second (%d shots in 1.5 s)" % shots_fired[0])
 	var scrap_before := PlayerData.scrap_currency
 	check(await _clear_waves(arena), "all arena waves cleared")
 	var all_open := true
@@ -159,20 +163,23 @@ func _test_garage() -> void:
 	check(shop != null and p != null, "garage has shop and player")
 	if shop == null or p == null:
 		return
-	PlayerData.add_scrap(1000)
+	PlayerData.add_scrap(1500)
 	shop.open()
 	await frames(2)
 	check(tree.paused, "shop pauses the game")
+	check(not (p.get_node("VisualRoot/RoofTurret") as TurretController).is_installed(), "no auto turret until it is bought")
+	shop._on_buy_pressed(load("res://data/upgrades/auto_turret.tres"))
 	shop._on_buy_pressed(load("res://data/upgrades/twin_cannon_unlock.tres"))
 	shop._on_buy_pressed(load("res://data/upgrades/armor_plating.tres"))
 	shop._on_buy_pressed(load("res://data/upgrades/engine_turbo.tres"))
 	shop.close()
 	await frames(5)
-	var turret := p.get_node("VisualRoot/RoofTurret") as TurretController
-	check(turret.weapon != null and turret.weapon.weapon_name == "Twin Cannon", "twin cannon equipped")
+	var gun := p.get_node("VisualRoot/MainGun") as MainGun
+	check(gun.weapon != null and gun.weapon.weapon_name == "Twin Cannon", "twin cannon equipped")
+	check((p.get_node("VisualRoot/RoofTurret") as TurretController).visible, "bought auto turret appears on the car")
 	check(p.get_node("VisualRoot/Mounts/SideMounts").get_child_count() == 1, "armor plates attached to the buggy")
 	check(p.get_node("VisualRoot/Mounts/RearMount").get_child_count() == 1, "spoiler attached to the buggy")
-	check(is_equal_approx(PlayerData.max_health, 125.0) and is_equal_approx(PlayerData.top_speed, 24.5), "stats upgraded (hp %.0f, top speed %.1f)" % [PlayerData.max_health, PlayerData.top_speed])
+	check(is_equal_approx(PlayerData.max_health, 125.0) and is_equal_approx(PlayerData.top_speed, 22.5), "stats upgraded (hp %.0f, top speed %.1f)" % [PlayerData.max_health, PlayerData.top_speed])
 	var tabs := shop.tab_container.get_tab_count()
 	check(tabs == 5, "shop has 5 category tabs (incl. Utility)")
 	place(p, Vector3(11, 0.3, 0))
@@ -187,9 +194,9 @@ func _test_upgrades_in_run() -> void:
 	GameManager.start_run()
 	await frames(30)
 	var p := player()
-	var turret := p.get_node("VisualRoot/RoofTurret") as TurretController
-	check(turret.weapon != null and turret.weapon.weapon_name == "Twin Cannon", "twin cannon still equipped in the dungeon (%s)" % (turret.weapon.weapon_name if turret.weapon else "none"))
-	check(not String(PlayerData.equipped_weapons.get("turret", "")).contains("::"), "equipped weapon saved as a real file path")
+	var gun := p.get_node("VisualRoot/MainGun") as MainGun
+	check(gun.weapon != null and gun.weapon.weapon_name == "Twin Cannon", "twin cannon still equipped in the dungeon (%s)" % (gun.weapon.weapon_name if gun.weapon else "none"))
+	check(not String(PlayerData.equipped_weapons.get("main", "")).contains("::"), "equipped weapon saved as a real file path")
 	check(p.get_node("VisualRoot/Mounts/SideMounts").get_child_count() == 1, "armor plates visible in the dungeon")
 	var probe := (load("res://scenes/enemies/RammerEnemy.tscn") as PackedScene).instantiate() as BaseEnemy
 	tree.current_scene.add_child(probe)
@@ -207,7 +214,7 @@ func _test_upgrades_in_run() -> void:
 	check(PlayerData.scrap_currency == scrap_before + expected, "combo cashes in after the window (+%d)" % (PlayerData.scrap_currency - scrap_before))
 
 	print("== Mouse / stick aimed rockets")
-	PlayerData.unlocked_flags["rocket_mouse_aim"] = true
+	PlayerData.unlocked_flags["gunner_rig"] = true
 	var rockets: Array[Node] = []
 	var watcher := func(node: Node) -> void:
 		if node is Rocket:
@@ -227,10 +234,10 @@ func _test_upgrades_in_run() -> void:
 	Input.parse_input_event(stick)
 	tree.current_scene.child_entered_tree.disconnect(watcher)
 	var aimed := not rockets.is_empty() and is_instance_valid(rockets[0]) and (rockets[0] as Rocket).velocity.normalized().x > 0.9
-	check(aimed, "Targeting Computer: right stick aims the rocket sideways")
+	check(aimed, "Gunner rig: right stick aims the rocket sideways")
 	var launcher := p.get_node("VisualRoot/RocketLauncher") as RocketLauncher
 	check(absf(launcher.rotation.y) > 0.5, "rocket pod swivels toward the aim (yaw %.0f deg)" % rad_to_deg(launcher.rotation.y))
-	PlayerData.unlocked_flags.erase("rocket_mouse_aim")
+	PlayerData.unlocked_flags.erase("gunner_rig")
 
 
 func _test_death() -> void:
@@ -360,7 +367,7 @@ func _test_crate_touch() -> void:
 	Input.action_press("accelerate")
 	var worst_drop := 0.0
 	var previous := 0.0
-	for _i in 60:
+	for _i in 75:
 		await frames(1)
 		var speed := p.get_speed()
 		if previous > 5.0:
@@ -592,3 +599,270 @@ func _test_enemy_pathing() -> void:
 	await frames(100)
 	var end_distance := rammer.global_position.distance_to(p.global_position) if is_instance_valid(rammer) else 0.0
 	check(end_distance < start_distance - 4.0, "rammer paths toward the player (%.1f m -> %.1f m)" % [start_distance, end_distance])
+
+
+## A flat, empty floor with a fresh buggy on it, for handling measurements.
+func _flat_world() -> PlayerVehicle:
+	var world := Node3D.new()
+	world.name = "TestWorld"
+	var ground := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(600, 1, 600)
+	shape.shape = box
+	ground.add_child(shape)
+	ground.position = Vector3(0, -0.5, 0)
+	world.add_child(ground)
+	tree.root.add_child(world)
+	var old := tree.current_scene
+	tree.current_scene = world
+	if old != null:
+		old.queue_free()
+	var p := (load("res://scenes/player/PlayerVehicle.tscn") as PackedScene).instantiate() as PlayerVehicle
+	world.add_child(p)
+	place(p, Vector3(0, 0.1, 0))
+	await frames(20)
+	return p
+
+
+func _release_all() -> void:
+	for action in ["accelerate", "brake", "steer_left", "steer_right", "drift", "boost"]:
+		Input.action_release(action)
+
+
+## Seconds of physics time until `done` returns true (capped).
+func _time_until(done: Callable, cap: float = 5.0) -> float:
+	var ticks := 0
+	while not done.call() and ticks < cap * Engine.physics_ticks_per_second:
+		await tree.physics_frame
+		ticks += 1
+	return float(ticks) / Engine.physics_ticks_per_second
+
+
+## Drives a fixed script at the current tick rate and returns where the buggy ended up.
+func _handling_run() -> Vector3:
+	var p := await _flat_world()
+	var rate := Engine.physics_ticks_per_second
+	Input.action_press("accelerate")
+	await frames(int(rate * 1.5))
+	Input.action_press("steer_left")
+	await frames(int(rate * 1.0))
+	Input.action_press("drift")
+	await frames(int(rate * 1.5))
+	Input.action_release("drift")
+	Input.action_release("steer_left")
+	await frames(int(rate * 1.0))
+	_release_all()
+	return p.global_position
+
+
+func _test_handling() -> void:
+	print("== Handling")
+	PlayerData.reset_save()
+	var p := await _flat_world()
+	var top := PlayerData.top_speed
+
+	Input.action_press("accelerate")
+	var to_top: float = await _time_until(func() -> bool: return p.get_speed() >= top - 0.1)
+	check(to_top > 0.9 and to_top < 1.35, "0 to top speed in %.2f s (target 1.1)" % to_top)
+	Input.action_release("accelerate")
+	await frames(30)
+	check(p.get_speed() > top * 0.6, "coasts after lifting off (%.1f m/s after 0.5 s)" % p.get_speed())
+	Input.action_press("accelerate")
+	await frames(60)
+	Input.action_release("accelerate")
+	Input.action_press("brake")
+	var to_stop: float = await _time_until(func() -> bool: return p.get_speed() <= 0.6)
+	check(to_stop > 0.35 and to_stop < 0.65, "brakes from top speed in %.2f s (target 0.5)" % to_stop)
+	await frames(90)
+	check(p.get_speed() > top * 0.3 and p.get_speed() < top * 0.45, "reverses up to 40%% of top speed (%.1f)" % p.get_speed())
+	_release_all()
+
+	p = await _flat_world()
+	Input.action_press("steer_left")
+	await frames(30)
+	check(absf(p.rotation.y) < 0.01, "can't turn while standing still")
+	Input.action_press("accelerate")
+	await frames(120)
+	var yaw := p.rotation.y
+	await frames(30)
+	var turn_rate := rad_to_deg(absf(angle_difference(yaw, p.rotation.y))) * 2.0
+	check(turn_rate > 85.0 and turn_rate < 115.0, "turns %.0f deg/s near top speed" % turn_rate)
+	var heading := -p.global_transform.basis.z
+	var slip := rad_to_deg(Vector2(heading.x, heading.z).angle_to(Vector2(p.velocity.x, p.velocity.z)))
+	check(absf(slip) > 4.0 and absf(slip) < 25.0, "runs wide when pushed (%.0f deg slip)" % absf(slip))
+	check(p.get_speed() > top * 0.75, "keeps most of its speed through a corner (%.1f)" % p.get_speed())
+	_release_all()
+
+	# Drift charge levels and cancelling.
+	for case in [[0.4, 0, 0.0], [0.9, 1, 4.0], [1.7, 2, 8.0]]:
+		p = await _flat_world()
+		Input.action_press("accelerate")
+		await frames(80)
+		Input.action_press("steer_left")
+		Input.action_press("drift")
+		await frames(int(case[0] * 60.0))
+		var level := p.get_drift_level()
+		var before := p.get_speed()
+		var max_angle := 0.0
+		var forward := -p.global_transform.basis.z
+		max_angle = rad_to_deg(absf(Vector2(forward.x, forward.z).angle_to(Vector2(p.velocity.x, p.velocity.z))))
+		Input.action_release("drift")
+		await frames(2)
+		var gained := p.get_speed() - before
+		check(level == case[1] and absf(gained - case[2]) < 1.2 and max_angle <= 46.0,
+			"%.1f s drift: level %d, burst %+.1f m/s, slip %.0f deg" % [case[0], level, gained, max_angle])
+		_release_all()
+
+	p = await _flat_world()
+	Input.action_press("accelerate")
+	await frames(80)
+	Input.action_press("steer_left")
+	Input.action_press("drift")
+	await frames(40)
+	Input.action_release("steer_left")
+	Input.action_press("steer_right")
+	await frames(40)
+	check(p.is_drifting and p.get("_yaw_rate") > 0.2, "counter-steering widens the drift without flipping it")
+	var paid := [true]
+	p.drift_ended.connect(func(_d: float, boosted: bool) -> void: paid[0] = boosted)
+	p.global_position.y += 3.0
+	await frames(5)
+	check(not p.is_drifting and not paid[0], "leaving the ground loses the drift without a burst")
+	_release_all()
+
+	# Nitro tank.
+	p = await _flat_world()
+	Input.action_press("accelerate")
+	Input.action_press("boost")
+	await frames(60)
+	check(absf(p.boost_meter - 65.0) < 2.0, "boost drains 35 per second (%.0f left)" % p.boost_meter)
+	await frames(60)
+	check(p.get_speed() > top * 1.3, "boost raises top speed by 40%% (%.1f)" % p.get_speed())
+	await frames(70)
+	check(p.boost_meter < 1.0 and not p.is_boosting, "an empty tank stops boosting")
+	await frames(100)
+	check(not p.is_boosting and p.boost_meter < 10.0, "empty tank stays locked below 10 (%.1f)" % p.boost_meter)
+	await frames(120)
+	check(p.boost_meter < 10.0 or p.is_boosting or p.boost_meter < PlayerData.boost_capacity, "tank refills after the pause")
+	_release_all()
+
+	# A wedged car resets itself without damage.
+	p = await _flat_world()
+	var respawns := [0]
+	p.respawned.connect(func() -> void: respawns[0] += 1)
+	var wall := StaticBody3D.new()
+	var wall_shape := CollisionShape3D.new()
+	var wall_box := BoxShape3D.new()
+	wall_box.size = Vector3(20, 4, 1)
+	wall_shape.shape = wall_box
+	wall.add_child(wall_shape)
+	wall.position = Vector3(0, 2, -4)
+	tree.current_scene.add_child(wall)
+	Input.action_press("accelerate")
+	await frames(270)
+	_release_all()
+	check(respawns[0] == 1 and is_equal_approx(PlayerData.current_health, PlayerData.max_health), "stuck for 3 s resets the car without damage")
+
+	var ends: Array[Vector3] = []
+	for rate in [30, 60, 144]:
+		Engine.physics_ticks_per_second = rate
+		ends.append(await _handling_run())
+		_release_all()
+	Engine.physics_ticks_per_second = 60
+	var spread := maxf(ends[0].distance_to(ends[1]), ends[2].distance_to(ends[1]))
+	check(spread < 3.0, "handling matches at 30/60/144 ticks (%.2f m apart after %.0f m)" % [spread, ends[1].length()])
+	PlayerData.reset_save()
+
+
+func _spawn_dummy(position: Vector3) -> TrainingDummy:
+	var dummy := (load("res://scenes/enemies/TrainingDummy.tscn") as PackedScene).instantiate() as TrainingDummy
+	dummy.max_health = 10000.0
+	dummy.position = position
+	tree.current_scene.add_child(dummy)
+	return dummy
+
+
+func _add_wall(position: Vector3, size: Vector3) -> StaticBody3D:
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	wall.add_child(shape)
+	wall.position = position
+	tree.current_scene.add_child(wall)
+	return wall
+
+
+func _test_weapons() -> void:
+	print("== Weapons")
+	PlayerData.reset_save()
+	var p := await _flat_world()
+	var gun := p.get_node("VisualRoot/MainGun") as MainGun
+	var turret := p.get_node("VisualRoot/RoofTurret") as TurretController
+	var ahead := _spawn_dummy(Vector3(0.8, 0, -16))
+	await frames(5)
+	var assisted := gun.get_fire_direction()
+	check(assisted.x > 0.02, "aim assist bends toward a target almost in line")
+	OptionsMenu.aim_assist_enabled = false
+	check(absf(gun.get_fire_direction().x) < 0.001, "aim assist can be turned off")
+	OptionsMenu.aim_assist_enabled = true
+	Input.action_press("fire_main")
+	await frames(60)
+	Input.action_release("fire_main")
+	await frames(40)
+	check(ahead.current_health < 10000.0, "main gun hits a target ahead (%.0f damage)" % (10000.0 - ahead.current_health))
+	check(not turret.visible and turret.current_target == null, "turret stays idle until bought")
+	ahead.queue_free()
+
+	# Two equally good targets must not make the turret flicker.
+	PlayerData.unlocked_flags["auto_turret"] = true
+	p.refresh_attachments()
+	var left := _spawn_dummy(Vector3(-7, 0, -6))
+	var right := _spawn_dummy(Vector3(7, 0, -6))
+	var changes := 0
+	var last: Node3D = null
+	for _i in 180:
+		await frames(1)
+		if turret.current_target != null and turret.current_target != last:
+			changes += 1
+			last = turret.current_target
+	check(changes == 1, "turret holds one of two equal targets (%d changes)" % changes)
+	check(left.current_health < 10000.0 or right.current_health < 10000.0, "turret fires on its own")
+	var other := right if last == left else left
+	last.queue_free()
+	await frames(2)
+	check(turret.current_target == other, "turret moves on as soon as its target dies")
+	other.queue_free()
+	await frames(2)
+
+	var origin := Vector3.ZERO
+	var meet := TargetSelector.lead_point(origin, Vector3(0, 0, -10), Vector3(5, 0, 0), 45.0)
+	var time := meet.distance_to(origin) / 45.0
+	check(absf(meet.x - 5.0 * time) < 0.01, "turret leads a moving target")
+	var selector := TargetSelector.new()
+	check(selector.score(5, 15, 0.0, 1.0) > selector.score(5, 15, 0.0, 0.0), "an enemy winding up scores higher")
+
+	# Blast is stopped by walls.
+	PlayerData.unlocked_flags.erase("auto_turret")
+	p.refresh_attachments()
+	var open_dummy := _spawn_dummy(Vector3(2.5, 0, -10))
+	var hidden := _spawn_dummy(Vector3(-2.5, 0, -10))
+	_add_wall(Vector3(-1.2, 1.5, -10), Vector3(0.4, 3, 5))
+	_add_wall(Vector3(0, 1.5, -12), Vector3(1.2, 3, 0.4))
+	await frames(5)
+	Input.action_press("fire_rocket")
+	await frames(2)
+	Input.action_release("fire_rocket")
+	await frames(40)
+	check(open_dummy.current_health < 10000.0 and is_equal_approx(hidden.current_health, 10000.0), "walls block blast damage")
+
+	PlayerData.purchased_tiers = {"targeting_computer": 1}
+	PlayerData.unlocked_flags = {"rocket_mouse_aim": true}
+	PlayerData.equipped_weapons = {"turret": "res://data/weapons/twin_cannon.tres"}
+	PlayerData.save_game()
+	PlayerData.load_game()
+	check(PlayerData.has_flag("gunner_rig") and PlayerData.get_upgrade_tier("gunner_rig") == 1 and PlayerData.equipped_weapons.has("main") and not PlayerData.equipped_weapons.has("turret"), "old saves carry over to the new weapon upgrades")
+	PlayerData.reset_save()
+

@@ -4,7 +4,7 @@ extends Node3D
 ##      the gate is also the only way on, so the S-curves are the place to practise)
 ##   B: Hit the boost pad to clear the lava ramp (reaching zone C's trigger completes it)
 ##   C: Break every crate under crates_root (opens crate_gate)
-##   D: Destroy every dummy under dummies_root with the auto-turret (opens target_gate, wakes teleporter)
+##   D: Destroy every dummy under dummies_root with the main gun (opens target_gate, wakes teleporter)
 ##   E: Drive into the teleporter (destination TUTORIAL_COMPLETE) to reach the Garage
 
 enum Step { DRIFT, BOOST_JUMP, CRATES, TARGETS, TELEPORT }
@@ -33,9 +33,9 @@ enum Step { DRIFT, BOOST_JUMP, CRATES, TARGETS, TELEPORT }
 @export_multiline var message_zone_a: String = "ZONE A: W/S to drive, A/D to steer. Hold SPACE while turning to DRIFT. Let go after a long drift for a speed boost!"
 @export_multiline var message_drift_done: String = "Nice drift! The gate is open."
 @export_multiline var message_zone_b: String = "ZONE B: Hit the BOOST PAD to clear the lava. Hold SHIFT for nitro. In the air, W/S tilt the nose: land level for a clean landing."
-@export_multiline var message_zone_c: String = "ZONE C: Smash crates by ramming them or firing rockets (E / Right Mouse). Scrap is your currency!"
+@export_multiline var message_zone_c: String = "ZONE C: Smash crates by ramming them or firing rockets (E / Right Mouse) or your main gun. Scrap is your currency!"
 @export_multiline var message_crates_done: String = "All crates smashed!"
-@export_multiline var message_zone_d: String = "ZONE D: Your roof turret aims and fires on its own. Get close to the training dummies!"
+@export_multiline var message_zone_d: String = "ZONE D: Hold LEFT MOUSE or J (RB on a gamepad) to fire your main gun. Point the car at the training dummies!"
 @export_multiline var message_targets_done: String = "Targets destroyed! The teleporter is online."
 @export_multiline var message_zone_e: String = "ZONE E: Drive into the teleporter to reach your Garage."
 

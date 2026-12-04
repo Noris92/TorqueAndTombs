@@ -48,6 +48,10 @@ func _get_desired_velocity(delta: float) -> Vector3:
 	return Vector3.ZERO
 
 
+func is_winding_up() -> bool:
+	return ram_state == RamState.WINDUP or ram_state == RamState.CHARGE
+
+
 func _after_move(_delta: float) -> void:
 	if _hit_timer > 0.0:
 		return

@@ -8,6 +8,10 @@ extends CanvasLayer
 @export var scrap_label: Label
 @export var speed_label: Label
 @export var message_label: Label
+## Shown while drifting: how much burst releasing the button pays.
+@export var drift_label: Label
+## Rocket reload and auto turret status.
+@export var weapon_label: Label
 
 @export_group("Combo")
 ## Shown while a combo is running.
@@ -54,6 +58,7 @@ func _process(delta: float) -> void:
 		return
 	if speed_label != null:
 		speed_label.text = "%d km/h" % roundi(_player.get_speed() * 3.6)
+	_update_weapon_label()
 
 
 func show_message(text: String, duration: float = 2.5) -> void:
@@ -73,7 +78,36 @@ func _connect_player() -> void:
 	if _player == null:
 		return
 	_player.boost_changed.connect(_on_boost_changed)
+	_player.drift_started.connect(_on_drift_charge_changed.bind(0))
+	_player.drift_charge_changed.connect(_on_drift_charge_changed)
+	_player.drift_ended.connect(_on_drift_finished)
 	_on_boost_changed(_player.boost_meter, PlayerData.boost_capacity)
+
+
+func _update_weapon_label() -> void:
+	if weapon_label == null:
+		return
+	var parts: PackedStringArray = []
+	var rocket := _player.get_node_or_null("VisualRoot/RocketLauncher") as RocketLauncher
+	if rocket != null:
+		parts.append("ROCKET ready" if rocket.get_reload_left() <= 0.0 else "ROCKET %.1f s" % rocket.get_reload_left())
+	var turret := _player.get_node_or_null("VisualRoot/RoofTurret") as TurretController
+	if turret != null and turret.is_installed():
+		parts.append("TURRET tracking" if turret.current_target != null else "TURRET scanning")
+	weapon_label.text = "  |  ".join(parts)
+
+
+func _on_drift_charge_changed(level: int) -> void:
+	if drift_label == null:
+		return
+	drift_label.visible = _player.is_drifting
+	drift_label.text = ["DRIFT  ·  charging", "DRIFT  ▮  small burst", "DRIFT  ▮▮  big burst"][clampi(level, 0, 2)]
+	drift_label.modulate = _player.spark_colors[clampi(level, 0, _player.spark_colors.size() - 1)]
+
+
+func _on_drift_finished(_duration: float, _boosted: bool) -> void:
+	if drift_label != null:
+		drift_label.visible = false
 
 
 func _on_health_changed(current: float, maximum: float) -> void:

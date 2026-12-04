@@ -4,8 +4,8 @@ extends Bullet
 ## `hit_groups` overlapping its SplashArea, with distance falloff and knockback.
 ## Also used for enemy mortar shells (set hit_groups to ["player"]).
 
-## Area3D with a SphereShape3D; resized to the splash radius. Defaults to child "SplashArea".
-## Without one, an instant sphere query using this projectile's collision_mask is used.
+## Its collision mask says what the blast can reach (otherwise this projectile's mask does).
+## Defaults to child "SplashArea".
 @export var splash_area: Area3D
 ## Used when the weapon/enemy passes a splash radius of 0.
 @export var default_splash_radius: float = 3.5
@@ -13,6 +13,8 @@ extends Bullet
 @export_range(0.0, 1.0) var edge_damage_ratio: float = 0.4
 @export var knockback_force: float = 10.0
 @export var camera_shake: float = 0.35
+## Layers that shield from the blast (usually just World).
+@export_flags_3d_physics var blast_block_mask: int = 1
 
 
 func _ready() -> void:
@@ -36,7 +38,7 @@ func _apply_impact(direct_hit: Node) -> void:
 	var source := _get_valid_shooter()
 
 	for victim in victims:
-		if not _is_valid_target(victim):
+		if not _is_valid_target(victim) or (victim != direct_hit and _is_shielded(victim as Node3D)):
 			continue
 		var falloff := 1.0
 		var push_direction := Vector3.UP
@@ -63,18 +65,27 @@ func _apply_impact(direct_hit: Node) -> void:
 		camera.add_trauma(camera_shake)
 
 
+## True when a wall stands between the blast and `victim`.
+func _is_shielded(victim: Node3D) -> bool:
+	if victim == null or blast_block_mask == 0:
+		return false
+	# Step back off the surface that was hit so the ray doesn't start inside it.
+	var from := global_position - velocity.normalized() * 0.15 + Vector3.UP * 0.2
+	var query := PhysicsRayQueryParameters3D.create(from, victim.global_position + Vector3.UP * 0.5, blast_block_mask)
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return not hit.is_empty() and hit.get("collider") != victim
+
+
+## An instant sphere query, so the blast is measured exactly where it goes off and also reaches
+## static bodies (training dummies).
 func _get_bodies_in_radius() -> Array[Node]:
 	var result: Array[Node] = []
-	if splash_area != null:
-		for body in splash_area.get_overlapping_bodies():
-			result.append(body)
-		return result
 	var shape := SphereShape3D.new()
 	shape.radius = maxf(splash_radius, 0.1)
 	var params := PhysicsShapeQueryParameters3D.new()
 	params.shape = shape
 	params.transform = Transform3D(Basis.IDENTITY, global_position)
-	params.collision_mask = collision_mask
+	params.collision_mask = splash_area.collision_mask if splash_area != null else collision_mask
 	for hit in get_world_3d().direct_space_state.intersect_shape(params, 32):
 		var collider := hit.get("collider") as Node
 		if collider != null and not result.has(collider):

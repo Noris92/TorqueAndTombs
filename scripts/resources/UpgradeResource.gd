@@ -27,15 +27,15 @@ enum ModifierMode { FLAT, PERCENT }
 @export_group("Unlocks")
 ## Optional weapon that replaces the weapon in `weapon_slot` when bought.
 @export var weapon_unlock: WeaponResource
-## Matches the slot_name on a TurretController / RocketLauncher ("turret", "rocket").
-@export var weapon_slot: String = "turret"
+## Matches the slot_name on a MainGun / RocketLauncher ("main", "rocket").
+@export var weapon_slot: String = "main"
 ## Optional mesh scene attached to the buggy (in the garage and during runs).
 @export var visual_scene: PackedScene
 ## Name of a Node3D under PlayerVehicle's Mounts node (e.g. "RoofMount", "FrontMount", "SideMounts").
 @export var visual_attach_point: String = "RoofMount"
-## Optional feature switch stored in PlayerData.unlocked_flags (e.g. "rocket_mouse_aim").
+## Optional feature switch stored in PlayerData.unlocked_flags (e.g. "gunner_rig").
 @export var unlock_flag: String = ""
-## Shown in the shop for flag unlocks, e.g. "Mouse-aimed rockets".
+## Shown in the shop for flag unlocks, e.g. "Manual aim".
 @export var unlock_label: String = ""
 
 

@@ -16,8 +16,8 @@ const SAVE_VERSION: int = 1
 const BASE_STATS: Dictionary = {
 	"max_health": 100.0,
 	"armor": 0.0,
-	"acceleration": 28.0,
-	"top_speed": 22.0,
+	"acceleration": 21.5,
+	"top_speed": 20.0,
 	"friction": 10.0,
 	"grip": 12.0,
 	"drift_factor": 0.7,
@@ -32,8 +32,8 @@ var max_health: float = 100.0
 var current_health: float = 100.0
 ## Damage taken is multiplied by 100 / (100 + armor).
 var armor: float = 0.0
-var acceleration: float = 28.0
-var top_speed: float = 22.0
+var acceleration: float = 21.5
+var top_speed: float = 20.0
 ## Rolling deceleration when not on the throttle.
 var friction: float = 10.0
 ## How fast sideways sliding is cancelled while driving normally.
@@ -58,7 +58,7 @@ var purchased_tiers: Dictionary = {}
 var equipped_weapons: Dictionary = {}
 ## mount point name -> PackedScene path
 var attached_visuals: Dictionary = {}
-## Feature unlocks bought in the shop (e.g. "rocket_mouse_aim") -> true
+## Feature unlocks bought in the shop (e.g. "gunner_rig") -> true
 var unlocked_flags: Dictionary = {}
 
 var _flat_modifiers: Dictionary = {}
@@ -257,6 +257,7 @@ func load_game() -> bool:
 	runs_completed = int(data.get("runs_completed", 0))
 	best_score = int(data.get("best_score", 0))
 	_repair_weapon_paths()
+	_migrate_weapon_upgrades()
 	recalculate_stats()
 	scrap_changed.emit(scrap_currency)
 	return true
@@ -299,6 +300,20 @@ func _repair_weapon_paths() -> void:
 			equipped_weapons[slot] = upgrade.weapon_unlock.resource_path
 		else:
 			equipped_weapons.erase(slot)
+
+
+## Saves from before the weapon rework: the Targeting Computer became the Gunner rig, and the
+## Twin Cannon moved from the roof turret to the main gun.
+func _migrate_weapon_upgrades() -> void:
+	if purchased_tiers.has("targeting_computer"):
+		purchased_tiers["gunner_rig"] = purchased_tiers["targeting_computer"]
+		purchased_tiers.erase("targeting_computer")
+	if unlocked_flags.has("rocket_mouse_aim"):
+		unlocked_flags["gunner_rig"] = unlocked_flags["rocket_mouse_aim"]
+		unlocked_flags.erase("rocket_mouse_aim")
+	if equipped_weapons.has("turret"):
+		equipped_weapons["main"] = equipped_weapons["turret"]
+		equipped_weapons.erase("turret")
 
 
 func _as_dictionary(value: Variant) -> Dictionary:
