@@ -43,6 +43,8 @@ then spend it in the Garage on weapons, engines, armor and tires.
   enemies with a "threat budget" (rammer 2, fire caster 3, mortar buggy 5) that grows with the wave number and the
   depth. From depth 4, elite Juggernauts can join normal arenas; from depth 6, Pyre Archons and Siege Crawlers can
   too. Boss rooms roll random warm-up waves, and their final wave is always the boss with random escorts.
+- **Minimap** (bottom right): rooms you've visited, the doors out of them and the unexplored rooms behind those
+  doors. The exit room shows in red once you find it.
 - **Score screen:** back in the garage after each run you get time, scrap, kills, rooms cleared, best combo, boss
   defeated and damage taken, plus a score and your best score. Faster and deeper runs score more.
 - **Economy:** a normal run earns roughly 150–200 scrap, enough for one or two upgrades (tier 1 costs 50–180, and each

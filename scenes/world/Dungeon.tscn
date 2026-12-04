@@ -26,6 +26,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/PauseMenu.tscn" id="24_oodck"]
 [ext_resource type="Script" path="res://scripts/ui/PauseMenu.gd" id="25_t3ptn"]
 [ext_resource type="PackedScene" path="res://scenes/world/rooms/AmbushRoom.tscn" id="26_ambsh"]
+[ext_resource type="Script" path="res://scripts/ui/Minimap.gd" id="27_minim"]
 
 [sub_resource type="Environment" id="Environment_5dg1k"]
 background_mode = 1
@@ -92,6 +93,22 @@ combo_panel = NodePath("Root/ComboPanel")
 combo_label = NodePath("Root/ComboPanel/VBox/ComboLabel")
 combo_detail_label = NodePath("Root/ComboPanel/VBox/ComboDetail")
 combo_bar = NodePath("Root/ComboPanel/VBox/ComboBar")
+
+[node name="Minimap" type="Control" parent="HUD/Root" node_paths=PackedStringArray("generator")]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -236.0
+offset_top = -290.0
+offset_right = -16.0
+offset_bottom = -76.0
+grow_horizontal = 0
+grow_vertical = 0
+script = ExtResource("27_minim")
+generator = NodePath("../../../DungeonGenerator")
 
 [node name="PauseMenu" type="CanvasLayer" parent="." unique_id=901041888 node_paths=PackedStringArray("panel", "resume_button", "options_button", "abandon_button", "main_menu_button", "options_menu") instance=ExtResource("24_oodck")]
 script = ExtResource("25_t3ptn")

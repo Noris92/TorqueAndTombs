@@ -71,6 +71,15 @@ func _test_dungeon_run() -> void:
 		return
 	await frames(30)
 	check(p.is_on_floor(), "player resting on the start room floor")
+	var minimap := tree.current_scene.get_node_or_null("HUD/Root/Minimap") as Minimap
+	var start_room := generator.get_room_at(Vector2i.ZERO)
+	var hidden_rooms := 0
+	for room in generator.rooms:
+		if minimap != null and not minimap.is_revealed(room):
+			hidden_rooms += 1
+	check(minimap != null and minimap.current_cell == Vector2i.ZERO and minimap.is_visited(start_room) \
+		and minimap.is_revealed(start_room.neighbors[0]) and not minimap.is_visited(start_room.neighbors[0]) and hidden_rooms > 0,
+		"minimap shows the start room and its exits, the rest stays hidden (%d hidden)" % hidden_rooms)
 	var start_z := p.global_position.z
 	Input.action_press("accelerate")
 	await frames(40)
