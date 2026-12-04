@@ -34,6 +34,9 @@ const SOCKET_NAMES: Dictionary = {
 ## Non-combat rooms count as cleared as soon as the player arrives.
 @export var clear_on_enter: bool = true
 @export var enter_message: String = ""
+## Rolls this room's roaming enemies once, right after the room is built. Defaults to the child
+## named "RoamerSpawner".
+@export var roamer_spawner: WaveSpawner
 
 var state: RoomState = RoomState.UNVISITED
 var grid_position: Vector2i = Vector2i.ZERO
@@ -52,6 +55,11 @@ func _ready() -> void:
 		navigation_region = get_node_or_null("NavigationRegion3D") as NavigationRegion3D
 	if entrance_trigger != null:
 		entrance_trigger.body_entered.connect(_on_entrance_body_entered)
+	if roamer_spawner == null:
+		roamer_spawner = get_node_or_null("RoamerSpawner") as WaveSpawner
+	if roamer_spawner != null:
+		# Deferred so the generator can set budget_bonus first.
+		roamer_spawner.start.call_deferred()
 
 
 func _on_entrance_body_entered(body: Node3D) -> void:

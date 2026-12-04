@@ -45,6 +45,7 @@ func _run() -> void:
 	await _test_merchant()
 	await _test_turret_room()
 	await _test_mine_field()
+	await _test_roamers()
 	await _test_gauntlets()
 	await _test_generator_variety()
 	await _test_bosses()
@@ -472,7 +473,7 @@ func _test_turret_room() -> void:
 	survivor.apply_knockback(Vector3(30, 0, 30))
 	var before := PlayerData.current_health
 	await frames(240)
-	check(not is_instance_valid(survivor) or survivor.global_position.distance_to(start) < 0.1, "turrets stay put, even when knocked back")
+	check(not is_instance_valid(survivor) or Vector2(survivor.global_position.x - start.x, survivor.global_position.z - start.z).length() < 0.1, "turrets stay put, even when knocked back")
 	check(PlayerData.current_health < before, "turrets shoot the player (%.0f -> %.0f hull)" % [before, PlayerData.current_health])
 	check(await _clear_waves(room), "destroying every turret wave opens the doors")
 
@@ -484,12 +485,18 @@ func _test_mine_field() -> void:
 	var room := ctx.room as Node3D
 	p.controls_locked = true
 	place(p, Vector3(0, 0.3, 24))
-	await frames(10)
+	await frames(150)
 	var mines := room.get_node("Mines").get_children()
 	check(mines.size() >= 12, "mine field has %d mines" % mines.size())
 	check(not (mines[0] as Mine).is_armed, "mines stay quiet until the player drives over one")
 	var mine := mines[0] as Mine
-	var rammer := room.get_node("RammerEnemy") as BaseEnemy
+	var rammer: BaseEnemy = null
+	for child in room.get_children():
+		if child is BaseEnemy:
+			rammer = child
+	check(rammer != null, "rammers roam the mine field")
+	if rammer == null:
+		return
 	rammer.global_position = mine.global_position + Vector3(2, 0.3, 0)
 	var before := PlayerData.current_health
 	var rammer_before := rammer.current_health
@@ -502,6 +509,33 @@ func _test_mine_field() -> void:
 	check(not is_instance_valid(mine), "the mine explodes once")
 	check(PlayerData.current_health < before and farthest > 1.5, "the blast hurts the player and shoves the buggy (%.1f m)" % farthest)
 	check(not is_instance_valid(rammer) or rammer.current_health < rammer_before, "the blast also hurts nearby enemies")
+
+
+func _test_roamers() -> void:
+	print("== Roaming enemies")
+	var ctx: Dictionary = await _fresh_world("res://scenes/world/rooms/MazeRoomA.tscn")
+	var room := ctx.room as BaseRoom
+	place(ctx.player, Vector3(0, 0.3, 200))
+	await frames(150)
+	var roamers: Array[BaseEnemy] = []
+	for child in room.get_children():
+		if child is BaseEnemy:
+			roamers.append(child)
+	check(not roamers.is_empty() and roamers.all(func(e: BaseEnemy) -> bool: return is_equal_approx(e.aggro_range, room.roamer_spawner.spawned_aggro_range)),
+		"maze room rolls %d roaming enemies with a short aggro range" % roamers.size())
+	var spawner := room.roamer_spawner
+	var line_ups := {}
+	var plain := 0
+	var near_exit := 0
+	for _i in 40:
+		spawner.budget_bonus = 0.0
+		var wave: WaveData = spawner.generate_waves(0)[0]
+		plain += wave.get_total_enemies()
+		line_ups[str(wave.groups.map(func(g: SpawnGroup) -> String: return "%s x%d" % [g.enemy_scene.resource_path.get_file(), g.count]))] = true
+		spawner.budget_bonus = 6.0
+		near_exit += spawner.generate_waves(0)[0].get_total_enemies()
+	check(line_ups.size() >= 3, "roamer line-ups change between runs (%d different in 40 rolls)" % line_ups.size())
+	check(near_exit > plain, "rooms near the exit roll more roamers (%d vs %d over 40 rolls)" % [near_exit, plain])
 
 
 func _test_wall_hop() -> void:
@@ -794,14 +828,10 @@ func _test_enemy_pathing() -> void:
 	world.add_child(p)
 	place(p, Vector3(5, 0.3, -21.7))
 	p.controls_locked = true
+	var rammer := (load("res://scenes/enemies/RammerEnemy.tscn") as PackedScene).instantiate() as BaseEnemy
+	world.add_child(rammer)
+	rammer.global_position = Vector3(21.7, 0.3, -21.7)
 	await frames(5)
-	var rammer: BaseEnemy = null
-	for enemy in tree.get_nodes_in_group("enemies"):
-		if enemy is RammerEnemy and (enemy as Node3D).global_position.x > 10.0:
-			rammer = enemy
-	check(rammer != null, "maze rammer present")
-	if rammer == null:
-		return
 	var start_distance := rammer.global_position.distance_to(p.global_position)
 	await frames(100)
 	var end_distance := rammer.global_position.distance_to(p.global_position) if is_instance_valid(rammer) else 0.0

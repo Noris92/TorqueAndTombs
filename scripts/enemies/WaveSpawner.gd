@@ -21,6 +21,8 @@ enum SpawnerState { IDLE, WAITING, SPAWNING, FIGHTING, FINISHED }
 @export var spawn_effect: PackedScene
 ## Spawn points closer than this to the player are skipped when possible.
 @export var min_distance_from_player: float = 6.0
+## Overrides each spawned enemy's aggro_range when above 0, so roamers don't wake up from the next room.
+@export var spawned_aggro_range: float = 0.0
 
 @export_group("Random Waves")
 @export var randomize_waves: bool = false
@@ -190,6 +192,8 @@ func _spawn_enemy(scene: PackedScene) -> void:
 		return
 	var parent: Node = enemy_container if enemy_container != null else get_parent()
 	var point := _pick_spawn_point()
+	if spawned_aggro_range > 0.0 and enemy is BaseEnemy:
+		(enemy as BaseEnemy).aggro_range = spawned_aggro_range
 	parent.add_child(enemy)
 	enemy.global_position = point
 	if enemy.has_signal("died"):

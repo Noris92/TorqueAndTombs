@@ -55,7 +55,7 @@ const NO_CELL: Vector2i = Vector2i(1 << 30, 1 << 30)
 @export_range(0.0, 1.0) var straight_bias: float = 0.45
 ## Detours per run that leave the main path and rejoin it elsewhere, making a loop.
 @export_range(0, 5) var loop_count: int = 1
-## Extra wave threat points in combat rooms, growing from 0 at the start to this at the exit.
+## Extra threat points for combat waves and roaming enemies, growing from 0 at the start to this at the exit.
 @export var path_end_budget_bonus: float = 6.0
 @export_range(0.0, 1.0) var merchant_chance: float = 0.6
 ## 0 = random every run.
@@ -348,9 +348,12 @@ func _instantiate_rooms() -> void:
 		if room.room_footprint.x > cell_size or room.room_footprint.y > cell_size:
 			push_warning("DungeonGenerator: %s footprint %s is bigger than cell_size %.1f." % [room.name, room.room_footprint, cell_size])
 		rooms.append(room)
+		var budget_bonus: float = path_end_budget_bonus * _path_progress.get(cell, 0.0)
 		var combat_room := room as ArenaRoom
 		if combat_room != null and combat_room.wave_spawner != null:
-			combat_room.wave_spawner.budget_bonus = path_end_budget_bonus * _path_progress.get(cell, 0.0)
+			combat_room.wave_spawner.budget_bonus = budget_bonus
+		if room.roamer_spawner != null:
+			room.roamer_spawner.budget_bonus = budget_bonus
 		if _dead_ends.has(cell) and dead_end_crate_scene != null:
 			_upgrade_crates(room)
 		_room_by_cell[cell] = room

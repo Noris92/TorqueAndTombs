@@ -27,9 +27,9 @@ then spend it in the Garage on weapons, engines, armor and tires.
   START RUN teleporter to begin a run.
 - **Dungeon** (`scenes/world/Dungeon.tscn`): a new random layout every run. You'll meet:
   - Start rooms
-  - two kinds of maze rooms, with spike traps and roaming rammers
+  - two kinds of maze rooms, with spike traps and roaming enemies
   - ambush rooms, which look like a maze room until you reach the centre, then lock you in with 1–2 waves
-  - mine fields, an open hall with 20 half-buried bombs and 2 rammers. A bomb you drive over blinks for 0.25 s,
+  - mine fields, an open hall with 20 half-buried bombs and roaming rammers. A bomb you drive over blinks for 0.25 s,
     then blows up: 25 damage and a hard shove for everything nearby, rammers included
   - lava platform rooms, with boost-pad jumps
   - arenas, where the doors lock and three waves attack
@@ -54,6 +54,8 @@ then spend it in the Garage on weapons, engines, armor and tires.
   depth. From depth 4, elite Juggernauts can join normal arenas; from depth 6, Pyre Archons and Siege Crawlers can
   too. Boss rooms roll random warm-up waves, and their final wave is always the boss with random escorts.
   Combat rooms also get harder the further they are along the path: up to +6 threat per wave at the exit.
+- **Roaming enemies:** maze rooms and mine fields roll their own enemies every run from a smaller budget (5.5 threat,
+  +1 per depth level, plus the same bonus near the exit). They spawn on random markers and only chase you within 25 m.
 - **Minimap** (bottom right): rooms you've visited, the doors out of them and the unexplored rooms behind those
   doors. The exit room shows in red once you find it.
 - **Score screen:** back in the garage after each run you get time, scrap, kills, rooms cleared, best combo, boss
