@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hazards/Mine.gd" id="1_mine"]
+[ext_resource type="PackedScene" path="res://scenes/effects/Explosion.tscn" id="2_expl"]
+[ext_resource type="AudioStream" path="res://audio/explosion.tres" id="3_bang"]
+[ext_resource type="AudioStream" path="res://audio/error.tres" id="4_beep"]
+[ext_resource type="PackedScene" path="res://models/itch/low_poly_bomb/low_poly_bomb.fbx" id="5_bomb"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_mine"]
+height = 2.0
+radius = 1.4
+
+[node name="Mine" type="Node3D"]
+script = ExtResource("1_mine")
+explosion_effect = ExtResource("2_expl")
+explosion_sound = ExtResource("3_bang")
+arm_sound = ExtResource("4_beep")
+
+[node name="Model" parent="." instance=ExtResource("5_bomb")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0, -0.3, 0)
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+light_color = Color(1, 0.15, 0.1, 1)
+light_energy = 0.0
+omni_range = 3.0
+
+[node name="TriggerArea" type="Area3D" parent="."]
+collision_layer = 32
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TriggerArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CylinderShape3D_mine")

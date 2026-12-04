@@ -44,6 +44,7 @@ func _run() -> void:
 	await _test_ambush()
 	await _test_merchant()
 	await _test_turret_room()
+	await _test_mine_field()
 	await _test_gauntlets()
 	await _test_generator_variety()
 	await _test_bosses()
@@ -474,6 +475,33 @@ func _test_turret_room() -> void:
 	check(not is_instance_valid(survivor) or survivor.global_position.distance_to(start) < 0.1, "turrets stay put, even when knocked back")
 	check(PlayerData.current_health < before, "turrets shoot the player (%.0f -> %.0f hull)" % [before, PlayerData.current_health])
 	check(await _clear_waves(room), "destroying every turret wave opens the doors")
+
+
+func _test_mine_field() -> void:
+	print("== Mine field")
+	var ctx: Dictionary = await _fresh_world("res://scenes/world/rooms/MineFieldRoom.tscn")
+	var p: PlayerVehicle = ctx.player
+	var room := ctx.room as Node3D
+	p.controls_locked = true
+	place(p, Vector3(0, 0.3, 24))
+	await frames(10)
+	var mines := room.get_node("Mines").get_children()
+	check(mines.size() >= 12, "mine field has %d mines" % mines.size())
+	check(not (mines[0] as Mine).is_armed, "mines stay quiet until the player drives over one")
+	var mine := mines[0] as Mine
+	var rammer := room.get_node("RammerEnemy") as BaseEnemy
+	rammer.global_position = mine.global_position + Vector3(2, 0.3, 0)
+	var before := PlayerData.current_health
+	var rammer_before := rammer.current_health
+	var start := mine.global_position + Vector3(0, 0.3, 1)
+	place(p, start)
+	var farthest := 0.0
+	for _i in 60:
+		await frames(1)
+		farthest = maxf(farthest, (p.global_position - start).length())
+	check(not is_instance_valid(mine), "the mine explodes once")
+	check(PlayerData.current_health < before and farthest > 1.5, "the blast hurts the player and shoves the buggy (%.1f m)" % farthest)
+	check(not is_instance_valid(rammer) or rammer.current_health < rammer_before, "the blast also hurts nearby enemies")
 
 
 func _test_wall_hop() -> void:

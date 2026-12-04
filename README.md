@@ -29,6 +29,8 @@ then spend it in the Garage on weapons, engines, armor and tires.
   - Start rooms
   - two kinds of maze rooms, with spike traps and roaming rammers
   - ambush rooms, which look like a maze room until you reach the centre, then lock you in with 1–2 waves
+  - mine fields, an open hall with 20 half-buried bombs and 2 rammers. A bomb you drive over blinks for 0.25 s,
+    then blows up: 25 damage and a hard shove for everything nearby, rammers included
   - lava platform rooms, with boost-pad jumps
   - arenas, where the doors lock and three waves attack
   - turret rooms (half of the arenas), where 4 wall turrets open fire, then 3 more turrets arrive with 2 rammers.
