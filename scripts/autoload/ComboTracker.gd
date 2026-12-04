@@ -1,5 +1,6 @@
 extends Node
-## Autoload singleton "ComboTracker" (register below GameManager).
+## Autoload singleton "ComboTracker", registered as scenes/autoload/ComboTracker.tscn below GameManager.
+## Tune it in that scene.
 ## Style combo: drifts, air time and kills each add points and +1 to the multiplier. Every trick
 ## refreshes the combo timer; when it runs out the combo cashes in for
 ## points x multiplier x scrap_per_point scrap. Getting wrecked loses the combo.
@@ -10,17 +11,17 @@ signal combo_banked(scrap: int, multiplier: int)
 signal combo_dropped
 
 ## Seconds you have to land the next trick before the combo cashes in.
-var combo_window: float = 3.5
-var max_multiplier: int = 8
-var scrap_per_point: float = 0.08
+@export var combo_window: float = 3.5
+@export var max_multiplier: int = 8
+@export var scrap_per_point: float = 0.08
 
-var drift_points_per_second: float = 8.0
-var min_drift_time: float = 0.5
-var max_drift_points: float = 40.0
-var air_points_per_second: float = 12.0
-var min_air_time: float = 0.6
-var clean_landing_bonus: float = 5.0
-var kill_points: float = 10.0
+@export var drift_points_per_second: float = 8.0
+@export var min_drift_time: float = 0.5
+@export var max_drift_points: float = 40.0
+@export var air_points_per_second: float = 12.0
+@export var min_air_time: float = 0.6
+@export var clean_landing_bonus: float = 5.0
+@export var kill_points: float = 10.0
 
 var points: float = 0.0
 var multiplier: int = 0
