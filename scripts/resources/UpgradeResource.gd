@@ -39,6 +39,23 @@ enum ModifierMode { FLAT, PERCENT }
 @export var unlock_label: String = ""
 
 
+## Every upgrade saved directly in `path`, in file name order.
+static func load_folder(path: String) -> Array[UpgradeResource]:
+	var items: Array[UpgradeResource] = []
+	var dir := DirAccess.open(path)
+	if dir == null:
+		return items
+	for file_name in dir.get_files():
+		# Exported builds list "name.tres.remap".
+		var clean_name := file_name.trim_suffix(".remap")
+		if not (clean_name.ends_with(".tres") or clean_name.ends_with(".res")):
+			continue
+		var item := load(path.path_join(clean_name)) as UpgradeResource
+		if item != null:
+			items.append(item)
+	return items
+
+
 func get_id() -> String:
 	if id != "":
 		return id

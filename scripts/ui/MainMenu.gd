@@ -10,17 +10,17 @@ extends Control
 @export var main_panel: Control
 @export var options_menu: OptionsMenu
 @export var scrap_label: Label
-
-## The showcase car's weapon models, by the PlayerVehicle mount each one copies its placement from.
-const CAR_SCENE := "res://scenes/player/PlayerVehicle.tscn"
-const SHOWCASE_MOUNTS := {"AutocannonModel": "MainGun", "RocketPodModel": "RocketLauncher"}
+@export var showcase_view: ShowcaseView
+@export var showcase_car: ShowcaseCar
+@export var loadout_panel: LoadoutPanel
 
 var _reset_armed: bool = false
 
 
 func _ready() -> void:
 	get_tree().paused = false
-	_place_showcase_weapons()
+	if loadout_panel != null and showcase_car != null:
+		loadout_panel.setup(showcase_car, showcase_view)
 	_connect(play_button, _on_play_pressed)
 	_connect(tutorial_button, GameManager.start_tutorial)
 	_connect(options_button, _on_options_pressed)
@@ -36,25 +36,6 @@ func _ready() -> void:
 		play_button.grab_focus()
 
 
-## Keeps the 3D backdrop in step with mount edits made in the car scene.
-func _place_showcase_weapons() -> void:
-	var buggy := get_node_or_null("Backdrop/SubViewport/Showcase/Buggy")
-	if buggy == null:
-		return
-	# Never added to the tree, so none of the car's scripts run.
-	var car: Node = (load(CAR_SCENE) as PackedScene).instantiate()
-	for model_name in SHOWCASE_MOUNTS:
-		var model := buggy.get_node_or_null(NodePath(model_name)) as Node3D
-		var mount := car.get_node_or_null("VisualRoot/" + SHOWCASE_MOUNTS[model_name]) as Node3D
-		if model == null or mount == null:
-			continue
-		# The model scene's own root offset applies on top of the mount, as it does in game.
-		var fresh := (load(model.scene_file_path) as PackedScene).instantiate() as Node3D
-		model.transform = mount.transform * fresh.transform
-		fresh.free()
-	car.free()
-
-
 func _refresh() -> void:
 	var has_progress: bool = PlayerData.scrap_currency > 0 or not PlayerData.purchased_tiers.is_empty()
 	if play_button != null:
@@ -65,6 +46,8 @@ func _refresh() -> void:
 		scrap_label.text = "Scrap: %d" % PlayerData.scrap_currency
 	if reset_button != null:
 		reset_button.text = "Reset Save"
+	if showcase_car != null:
+		showcase_car.show_saved_loadout()
 
 
 func _on_play_pressed() -> void:
@@ -76,12 +59,16 @@ func _on_options_pressed() -> void:
 		return
 	if main_panel != null:
 		main_panel.hide()
+	if loadout_panel != null:
+		loadout_panel.hide()
 	options_menu.open()
 
 
 func _on_options_closed() -> void:
 	if main_panel != null:
 		main_panel.show()
+	if loadout_panel != null:
+		loadout_panel.show()
 	if options_button != null:
 		options_button.grab_focus()
 

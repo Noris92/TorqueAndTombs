@@ -3,25 +3,10 @@
 [ext_resource type="Theme" path="res://ui/ui_theme.tres" id="1_utjo4"]
 [ext_resource type="Script" path="res://scripts/ui/MainMenu.gd" id="2_dq25m"]
 [ext_resource type="ArrayMesh" path="res://assets/derived/levels/menu_plinth.res" id="3_jfpbv"]
-[ext_resource type="Script" path="res://scripts/effects/Spin.gd" id="4_whkpc"]
-[ext_resource type="ArrayMesh" path="res://assets/derived/player/truck_body.res" id="5_wyc10"]
-[ext_resource type="ArrayMesh" path="res://assets/derived/player/snorkel.res" id="6_8pcrd"]
-[ext_resource type="ArrayMesh" path="res://assets/derived/player/bumper.res" id="7_gm6b6"]
-[ext_resource type="ArrayMesh" path="res://assets/derived/player/spot_lights.res" id="8_5dmpn"]
-[ext_resource type="ArrayMesh" path="res://assets/derived/player/spot_light.res" id="9_2yjul"]
-[ext_resource type="ArrayMesh" path="res://assets/derived/player/spot_lights_001.res" id="10_x4jdb"]
-[ext_resource type="ArrayMesh" path="res://assets/derived/player/rear_bar.res" id="11_cm267"]
-[ext_resource type="ArrayMesh" path="res://assets/derived/player/spot_light_002.res" id="12_bf5ya"]
-[ext_resource type="ArrayMesh" path="res://assets/derived/player/spot_light_003.res" id="13_q54l7"]
-[ext_resource type="ArrayMesh" path="res://assets/derived/player/spot_light_004.res" id="14_jkaie"]
-[ext_resource type="ArrayMesh" path="res://assets/derived/player/spot_light_005.res" id="15_ia30e"]
-[ext_resource type="ArrayMesh" path="res://assets/derived/player/side_mirror_002.res" id="16_wc1et"]
-[ext_resource type="ArrayMesh" path="res://assets/derived/player/front_tire.res" id="17_3y4vc"]
-[ext_resource type="ArrayMesh" path="res://assets/derived/player/rear_tire.res" id="18_6lbpp"]
-[ext_resource type="ArrayMesh" path="res://assets/derived/player/front_tire_001.res" id="19_uq238"]
-[ext_resource type="ArrayMesh" path="res://assets/derived/player/rear_tire_001.res" id="20_sd5vx"]
-[ext_resource type="PackedScene" path="res://scenes/weapons/AutocannonModel.tscn" id="21_y07tk"]
-[ext_resource type="PackedScene" path="res://scenes/weapons/RocketPodModel.tscn" id="22_60vo7"]
+[ext_resource type="Script" path="res://scripts/ui/ShowcaseCar.gd" id="4_shcar"]
+[ext_resource type="Script" path="res://scripts/ui/ShowcaseView.gd" id="28_shview"]
+[ext_resource type="Script" path="res://scripts/ui/LoadoutPanel.gd" id="29_ldout"]
+[ext_resource type="PackedScene" path="res://scenes/player/PlayerVehicle.tscn" id="30_pveh"]
 [ext_resource type="PackedScene" path="res://scenes/world/props/Torch.tscn" id="23_caliw"]
 [ext_resource type="PackedScene" path="res://scenes/ui/OptionsMenu.tscn" id="24_nmcec"]
 [ext_resource type="Script" path="res://scripts/ui/OptionsMenu.gd" id="25_q0471"]
@@ -39,7 +24,7 @@ glow_enabled = true
 glow_intensity = 0.9
 glow_bloom = 0.05
 
-[node name="MainMenu" type="Control" unique_id=860416222 node_paths=PackedStringArray("play_button", "tutorial_button", "options_button", "reset_button", "quit_button", "main_panel", "options_menu", "scrap_label")]
+[node name="MainMenu" type="Control" unique_id=860416222 node_paths=PackedStringArray("play_button", "tutorial_button", "options_button", "reset_button", "quit_button", "main_panel", "options_menu", "scrap_label", "showcase_view", "showcase_car", "loadout_panel")]
 layout_mode = 3
 anchors_preset = 0
 anchor_right = 1.0
@@ -54,12 +39,18 @@ quit_button = NodePath("Menu/QuitButton")
 main_panel = NodePath("Menu")
 options_menu = NodePath("OptionsMenu")
 scrap_label = NodePath("Menu/ScrapLabel")
+showcase_view = NodePath("Backdrop")
+showcase_car = NodePath("Backdrop/SubViewport/Showcase/Buggy")
+loadout_panel = NodePath("LoadoutPanel")
 
-[node name="Backdrop" type="SubViewportContainer" parent="." unique_id=2012831276]
+[node name="Backdrop" type="SubViewportContainer" parent="." unique_id=2012831276 node_paths=PackedStringArray("car", "camera")]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 stretch = true
+script = ExtResource("28_shview")
+car = NodePath("SubViewport/Showcase/Buggy")
+camera = NodePath("SubViewport/Showcase/Camera")
 
 [node name="SubViewport" type="SubViewport" parent="Backdrop" unique_id=1676890311]
 own_world_3d = true
@@ -83,92 +74,8 @@ mesh = ExtResource("3_jfpbv")
 
 [node name="Buggy" type="Node3D" parent="Backdrop/SubViewport/Showcase" unique_id=866897661]
 transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, 2.4, 0.02, 0)
-script = ExtResource("4_whkpc")
-speed = Vector3(0, 0.35, 0)
-
-[node name="Body" type="Node3D" parent="Backdrop/SubViewport/Showcase/Buggy" unique_id=651214383]
-
-[node name="Truck Body" type="MeshInstance3D" parent="Backdrop/SubViewport/Showcase/Buggy/Body" unique_id=1250367312]
-transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, 0, 0.8761759, 0.08841483)
-mesh = ExtResource("5_wyc10")
-
-[node name="Snorkel" type="MeshInstance3D" parent="Backdrop/SubViewport/Showcase/Buggy/Body" unique_id=1929876193]
-transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, 0.57614195, 0.8693717, -0.7599087)
-mesh = ExtResource("6_8pcrd")
-
-[node name="Bumper" type="MeshInstance3D" parent="Backdrop/SubViewport/Showcase/Buggy/Body" unique_id=1882465610]
-transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, 1.1689956e-16, 0.33499736, -1.4303682)
-mesh = ExtResource("7_gm6b6")
-
-[node name="Spot Lights" type="MeshInstance3D" parent="Backdrop/SubViewport/Showcase/Buggy/Body" unique_id=260602469]
-transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, -0.16345556, 0.8452556, -1.6763966)
-mesh = ExtResource("8_5dmpn")
-
-[node name="Spot Light" type="MeshInstance3D" parent="Backdrop/SubViewport/Showcase/Buggy/Body" unique_id=1103816696]
-transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, 0.0012116997, 0.8452556, -1.6763966)
-mesh = ExtResource("9_2yjul")
-
-[node name="Spot Lights_001" type="MeshInstance3D" parent="Backdrop/SubViewport/Showcase/Buggy/Body" unique_id=1178460518]
-transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, 0.1634555, 0.8365506, -1.6786262)
-mesh = ExtResource("10_x4jdb")
-
-[node name="Rear Bar" type="MeshInstance3D" parent="Backdrop/SubViewport/Showcase/Buggy/Body" unique_id=439210212]
-transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, -2.1962952e-17, 0.9750882, 0.50001764)
-mesh = ExtResource("11_cm267")
-
-[node name="Spot Light_002" type="MeshInstance3D" parent="Backdrop/SubViewport/Showcase/Buggy/Body" unique_id=679608197]
-transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, -0.11641984, 1.5355914, 0.3555464)
-mesh = ExtResource("12_bf5ya")
-
-[node name="Spot Light_003" type="MeshInstance3D" parent="Backdrop/SubViewport/Showcase/Buggy/Body" unique_id=1276052398]
-transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, -0.32800457, 1.5319432, 0.3555464)
-mesh = ExtResource("13_q54l7")
-
-[node name="Spot Light_004" type="MeshInstance3D" parent="Backdrop/SubViewport/Showcase/Buggy/Body" unique_id=179924702]
-transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, 0.3280045, 1.5232383, 0.3533169)
-mesh = ExtResource("14_jkaie")
-
-[node name="Spot Light_005" type="MeshInstance3D" parent="Backdrop/SubViewport/Showcase/Buggy/Body" unique_id=972540606]
-transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, 0.1164198, 1.5268862, 0.3533169)
-mesh = ExtResource("15_ia30e")
-
-[node name="Side Mirror_002" type="MeshInstance3D" parent="Backdrop/SubViewport/Showcase/Buggy/Body" unique_id=913821614]
-transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, -0.5811601, 0.86653334, -0.34845877)
-mesh = ExtResource("16_wc1et")
-
-[node name="WheelF0" type="Node3D" parent="Backdrop/SubViewport/Showcase/Buggy" unique_id=1634448159]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.54198265, 0.33434907, -1.0235344)
-
-[node name="Mesh" type="MeshInstance3D" parent="Backdrop/SubViewport/Showcase/Buggy/WheelF0" unique_id=589744512]
-transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, 0, -5.9604645e-08, 0)
-mesh = ExtResource("17_3y4vc")
-
-[node name="WheelR1" type="Node3D" parent="Backdrop/SubViewport/Showcase/Buggy" unique_id=426010563]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.54198265, 0.3343491, 0.967405)
-
-[node name="Mesh" type="MeshInstance3D" parent="Backdrop/SubViewport/Showcase/Buggy/WheelR1" unique_id=448234538]
-transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, 0, -5.9604645e-08, 0)
-mesh = ExtResource("18_6lbpp")
-
-[node name="WheelF2" type="Node3D" parent="Backdrop/SubViewport/Showcase/Buggy" unique_id=360950365]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54198265, 0.33434904, -1.0235344)
-
-[node name="Mesh" type="MeshInstance3D" parent="Backdrop/SubViewport/Showcase/Buggy/WheelF2" unique_id=2078582196]
-transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, -2.3841858e-07, -2.9802322e-08, 0)
-mesh = ExtResource("19_uq238")
-
-[node name="WheelR3" type="Node3D" parent="Backdrop/SubViewport/Showcase/Buggy" unique_id=832596050]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54198265, 0.33434907, 0.967405)
-
-[node name="Mesh" type="MeshInstance3D" parent="Backdrop/SubViewport/Showcase/Buggy/WheelR3" unique_id=2076984062]
-transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, -2.3841858e-07, -2.9802322e-08, 0)
-mesh = ExtResource("20_sd5vx")
-
-[node name="AutocannonModel" type="Node3D" parent="Backdrop/SubViewport/Showcase/Buggy" unique_id=1295434191 instance=ExtResource("21_y07tk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17057955, 0.95382863, -1.1029756)
-
-[node name="RocketPodModel" type="Node3D" parent="Backdrop/SubViewport/Showcase/Buggy" unique_id=1378165831 instance=ExtResource("22_60vo7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.029613912, 1.3122622, 0)
+script = ExtResource("4_shcar")
+car_scene = ExtResource("30_pveh")
 
 [node name="KeyLight" type="OmniLight3D" parent="Backdrop/SubViewport/Showcase" unique_id=197429268]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 3, 2.5)
@@ -188,7 +95,7 @@ omni_attenuation = 1.2
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.5, -4.2)
 
 [node name="Camera" type="Camera3D" parent="Backdrop/SubViewport/Showcase" unique_id=1006101434]
-transform = Transform3D(1, 0, 0, 0, 0.9702957, 0.2419219, 0, -0.2419219, 0.9702957, 0, 3, 8)
+transform = Transform3D(1, 0, 0, 0, 0.9702957, 0.2419219, 0, -0.2419219, 0.9702957, 2, 3, 8)
 fov = 50.0
 
 [node name="Menu" type="VBoxContainer" parent="." unique_id=1831294079]
@@ -248,6 +155,17 @@ text = "Quit"
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.8, 0.3, 1)
 text = "Scrap: 0"
+
+[node name="LoadoutPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -444.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = 24.0
+grow_horizontal = 0
+script = ExtResource("29_ldout")
 
 [node name="OptionsMenu" type="Control" parent="." unique_id=647817794 node_paths=PackedStringArray("master_slider", "music_slider", "sfx_slider", "fullscreen_toggle", "vsync_toggle", "back_button", "aim_assist_toggle", "target_breakables_toggle") instance=ExtResource("24_nmcec")]
 layout_mode = 1

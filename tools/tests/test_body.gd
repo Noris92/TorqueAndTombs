@@ -58,6 +58,82 @@ func _test_main_menu() -> void:
 	tree.change_scene_to_file("res://scenes/ui/MainMenu.tscn")
 	await frames(10)
 	check(tree.current_scene != null and tree.current_scene.name == "MainMenu", "main menu loads")
+	var menu := tree.current_scene
+	var car := menu.get("showcase_car") as ShowcaseCar
+	var view := menu.get("showcase_view") as ShowcaseView
+	var panel := menu.get("loadout_panel") as LoadoutPanel
+	check(car != null and view != null and panel != null, "showcase is wired up")
+	if car == null or view == null or panel == null:
+		return
+	var rows := panel.get_row_controls()
+	check(car.slots.size() == 7 and rows.size() == 6, "%d car slots, %d loadout rows" % [car.slots.size(), rows.size()])
+	check(car.find_children("*", "Area3D", true, false).is_empty() and car.get_node("VisualRoot/MainGun").get_script() == null,
+			"display car carries no gameplay nodes or scripts")
+
+	var gun := car.slots[0]
+	var turret := car.slots[1]
+	check(gun.current().title == "Autocannon" and turret.model == null, "fresh save shows the stock car")
+	var tiers := PlayerData.purchased_tiers.duplicate()
+	var wheel_zoom := view.zoom_target
+	await _scroll_at(rows[0].get_global_rect().get_center(), MOUSE_BUTTON_WHEEL_DOWN)
+	check(gun.current().title == "Twin Cannon" and gun.model.name == "TwinCannonModel", "wheel over a row swaps the part")
+	check(is_equal_approx(view.zoom_target, wheel_zoom), "wheel over a row does not zoom")
+	car.cycle(turret, -1)
+	check(turret.model != null and not turret.current().is_owned(), "unowned turret can be previewed")
+	check(PlayerData.purchased_tiers == tiers and PlayerData.equipped_weapons.is_empty() and PlayerData.unlocked_flags.is_empty(),
+			"previewing leaves the save alone")
+	car.show_saved_loadout()
+	check(gun.current().title == "Autocannon" and turret.model == null, "My Loadout restores the saved car")
+
+	# Right of the menu buttons and below the panel: bare backdrop.
+	var open_spot := Vector2(1100.0, 760.0)
+	await _scroll_at(open_spot, MOUSE_BUTTON_WHEEL_UP)
+	check(view.zoom_target < wheel_zoom, "wheel over the backdrop zooms in")
+	for _i in 30:
+		await _scroll_at(open_spot, MOUSE_BUTTON_WHEEL_UP)
+	check(is_equal_approx(view.zoom_target, view.min_zoom), "zoom in is limited")
+	for _i in 30:
+		await _scroll_at(open_spot, MOUSE_BUTTON_WHEEL_DOWN)
+	check(is_equal_approx(view.zoom_target, view.max_zoom), "zoom out is limited")
+
+	var yaw := view.car.rotation.y
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.button_mask = MOUSE_BUTTON_MASK_LEFT
+	press.pressed = true
+	press.position = open_spot
+	tree.root.push_input(press, true)
+	var motion := InputEventMouseMotion.new()
+	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+	motion.position = open_spot + Vector2(120.0, 0.0)
+	motion.relative = Vector2(120.0, 0.0)
+	tree.root.push_input(motion, true)
+	check(absf(angle_difference(yaw, view.car.rotation.y)) > 1.0, "dragging the backdrop spins the car")
+	var release := press.duplicate() as InputEventMouseButton
+	release.pressed = false
+	release.button_mask = 0
+	tree.root.push_input(release, true)
+
+	PlayerData.add_scrap(10000)
+	for id in ["twin_cannon_unlock", "auto_turret", "reactive_armor"]:
+		PlayerData.apply_upgrade(load("res://data/upgrades/%s.tres" % id) as UpgradeResource)
+	tree.change_scene_to_file("res://scenes/ui/MainMenu.tscn")
+	await frames(10)
+	car = tree.current_scene.get("showcase_car") as ShowcaseCar
+	check(car.slots[0].current().title == "Twin Cannon" and car.slots[1].model != null and car.slots[3].model != null,
+			"menu opens on the bought loadout")
+	PlayerData.reset_save()
+
+
+func _scroll_at(position: Vector2, button: MouseButton) -> void:
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = button
+		event.pressed = pressed
+		event.factor = 1.0
+		event.position = position
+		tree.root.push_input(event, true)
+	await tree.process_frame
 
 
 func _test_dungeon_run() -> void:

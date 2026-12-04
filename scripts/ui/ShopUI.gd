@@ -82,17 +82,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _load_upgrades_from_folder() -> void:
 	if upgrades_folder == "":
 		return
-	var dir := DirAccess.open(upgrades_folder)
-	if dir == null:
-		return
-	for file_name in dir.get_files():
-		# Exported builds list "name.tres.remap".
-		var clean_name := file_name.trim_suffix(".remap")
-		if not (clean_name.ends_with(".tres") or clean_name.ends_with(".res")):
-			continue
-		var resource := load(upgrades_folder.path_join(clean_name))
-		if resource is UpgradeResource and not upgrades.has(resource):
-			upgrades.append(resource)
+	for item in UpgradeResource.load_folder(upgrades_folder):
+		if not upgrades.has(item):
+			upgrades.append(item)
 
 
 func _build_tabs() -> void:

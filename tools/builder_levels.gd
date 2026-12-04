@@ -350,7 +350,7 @@ func _build_main_menu() -> void:
 	root.theme = theme
 	full_rect(root)
 
-	var container := SubViewportContainer.new()
+	var container := with_script(SubViewportContainer.new(), "ui/ShowcaseView.gd") as SubViewportContainer
 	container.stretch = true
 	full_rect(container)
 	attach(root, container, "Backdrop")
@@ -371,22 +371,16 @@ func _build_main_menu() -> void:
 		kit_add(plinth, "rubble_half", Vector3(2.4 + cos(angle) * 5.8, 0.3, sin(angle) * 5.8), Vector3(1.0, 0.6, 0.8), i * 53.0)
 	kit_commit(plinth, stage, "MenuPlinth")
 	var buggy := node3d("Buggy", stage, Vector3(2.4, 0.02, 0), Vector3(0, -30, 0))
-	with_script(buggy, "effects/Spin.gd", {"speed": Vector3(0, 0.35, 0)})
-	var front: Array[Node3D] = []
-	var rear: Array[Node3D] = []
-	_player_model(buggy, front, rear)
-	var car: Node = (scenes["PlayerVehicle"] as PackedScene).instantiate()
-	instance("autocannon_model", buggy, (car.get_node("VisualRoot/MainGun") as Node3D).position)
-	instance("rocket_pod_model", buggy, (car.get_node("VisualRoot/RocketLauncher") as Node3D).position)
-	car.free()
+	with_script(buggy, "ui/ShowcaseCar.gd", {"car_scene": scenes["PlayerVehicle"]})
 	omni(stage, Vector3(5.5, 3.0, 2.5), Color(1.0, 0.6, 0.3), 4.0, 12.0, "KeyLight")
 	omni(stage, Vector3(-1.0, 2.5, -3.0), Color(0.3, 0.7, 1.0), 3.0, 10.0, "RimLight")
 	instance("Torch", stage, Vector3(-0.5, 1.5, -4.2))
 	var camera := Camera3D.new()
 	camera.fov = 50.0
 	attach(stage, camera, "Camera")
-	camera.position = Vector3(0, 3.0, 8.0)
+	camera.position = Vector3(2.0, 3.0, 8.0)
 	camera.rotation_degrees = Vector3(-14, 0, 0)
+	set_props(container, {"car": buggy, "camera": camera})
 
 	var menu := VBoxContainer.new()
 	menu.add_theme_constant_override("separation", 12)
@@ -407,9 +401,14 @@ func _build_main_menu() -> void:
 	var quit := button(menu, "Quit", "QuitButton")
 	var scrap := label(menu, "Scrap: 0", 20, "ScrapLabel")
 	scrap.add_theme_color_override("font_color", Color(1.0, 0.8, 0.3))
+	var loadout := with_script(PanelContainer.new(), "ui/LoadoutPanel.gd") as PanelContainer
+	loadout.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	place(loadout, Vector4(1, 0, 1, 0), Vector4(-444, 24, -24, 24))
+	attach(root, loadout, "LoadoutPanel")
 	var options_menu := instance_control("OptionsMenu", root)
 	set_props(root, {"play_button": play, "tutorial_button": tutorial, "options_button": options, "reset_button": reset,
-		"quit_button": quit, "main_panel": menu, "options_menu": options_menu, "scrap_label": scrap})
+		"quit_button": quit, "main_panel": menu, "options_menu": options_menu, "scrap_label": scrap,
+		"showcase_view": container, "showcase_car": buggy, "loadout_panel": loadout})
 	var credits := label(root, "Models: Kay Lousberg, Cosmo, Quaternius, Rgsdev, Sami  |  Vehicles and turrets by Zsky (CC BY 4.0)", 14, "Credits")
 	credits.modulate = Color(1, 1, 1, 0.7)
 	credits.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
