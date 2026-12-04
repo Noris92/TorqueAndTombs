@@ -1,17 +1,18 @@
 [gd_scene format=3]
 
-[ext_resource type="Theme" path="res://ui/ui_theme.tres" id="1_utjo4"]
-[ext_resource type="Script" path="res://scripts/ui/MainMenu.gd" id="2_dq25m"]
-[ext_resource type="ArrayMesh" path="res://assets/derived/levels/menu_plinth.res" id="3_jfpbv"]
-[ext_resource type="Script" path="res://scripts/ui/ShowcaseCar.gd" id="4_shcar"]
-[ext_resource type="Script" path="res://scripts/ui/ShowcaseView.gd" id="28_shview"]
-[ext_resource type="Script" path="res://scripts/ui/LoadoutPanel.gd" id="29_ldout"]
-[ext_resource type="PackedScene" path="res://scenes/player/PlayerVehicle.tscn" id="30_pveh"]
-[ext_resource type="PackedScene" path="res://scenes/world/props/Torch.tscn" id="23_caliw"]
-[ext_resource type="PackedScene" path="res://scenes/ui/OptionsMenu.tscn" id="24_nmcec"]
-[ext_resource type="Script" path="res://scripts/ui/OptionsMenu.gd" id="25_q0471"]
+[ext_resource type="Theme" path="res://ui/ui_theme.tres" id="1_kncl5"]
+[ext_resource type="Script" path="res://scripts/ui/MainMenu.gd" id="2_clp4r"]
+[ext_resource type="Script" path="res://scripts/ui/ShowcaseView.gd" id="3_ee60a"]
+[ext_resource type="PackedScene" path="res://assets/kaykit_dungeon/floor_tile_large.gltf" id="4_qjd48"]
+[ext_resource type="PackedScene" path="res://assets/kaykit_dungeon/rubble_half.gltf" id="5_ff4wq"]
+[ext_resource type="Script" path="res://scripts/ui/ShowcaseCar.gd" id="6_nqw28"]
+[ext_resource type="PackedScene" path="res://scenes/player/PlayerVehicle.tscn" id="7_7uy2f"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/Torch.tscn" id="8_0oadh"]
+[ext_resource type="Script" path="res://scripts/ui/LoadoutPanel.gd" id="9_ayd4e"]
+[ext_resource type="PackedScene" path="res://scenes/ui/OptionsMenu.tscn" id="10_3da5a"]
+[ext_resource type="Script" path="res://scripts/ui/OptionsMenu.gd" id="11_8rx73"]
 
-[sub_resource type="Environment" id="Environment_ya1ls"]
+[sub_resource type="Environment" id="Environment_ns3en"]
 background_mode = 1
 background_color = Color(0.05, 0.035, 0.03, 1)
 ambient_light_source = 2
@@ -24,13 +25,13 @@ glow_enabled = true
 glow_intensity = 0.9
 glow_bloom = 0.05
 
-[node name="MainMenu" type="Control" unique_id=860416222 node_paths=PackedStringArray("play_button", "tutorial_button", "options_button", "reset_button", "quit_button", "main_panel", "options_menu", "scrap_label", "showcase_view", "showcase_car", "loadout_panel")]
+[node name="MainMenu" type="Control" unique_id=1768452484 node_paths=PackedStringArray("play_button", "tutorial_button", "options_button", "reset_button", "quit_button", "main_panel", "options_menu", "scrap_label", "showcase_view", "showcase_car", "loadout_panel")]
 layout_mode = 3
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = ExtResource("1_utjo4")
-script = ExtResource("2_dq25m")
+theme = ExtResource("1_kncl5")
+script = ExtResource("2_clp4r")
 play_button = NodePath("Menu/PlayButton")
 tutorial_button = NodePath("Menu/TutorialButton")
 options_button = NodePath("Menu/OptionsButton")
@@ -43,62 +44,118 @@ showcase_view = NodePath("Backdrop")
 showcase_car = NodePath("Backdrop/SubViewport/Showcase/Buggy")
 loadout_panel = NodePath("LoadoutPanel")
 
-[node name="Backdrop" type="SubViewportContainer" parent="." unique_id=2012831276 node_paths=PackedStringArray("car", "camera")]
+[node name="Backdrop" type="SubViewportContainer" parent="." unique_id=622617507 node_paths=PackedStringArray("car", "camera")]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 stretch = true
-script = ExtResource("28_shview")
+script = ExtResource("3_ee60a")
 car = NodePath("SubViewport/Showcase/Buggy")
 camera = NodePath("SubViewport/Showcase/Camera")
 
-[node name="SubViewport" type="SubViewport" parent="Backdrop" unique_id=1676890311]
+[node name="SubViewport" type="SubViewport" parent="Backdrop" unique_id=1144968050]
 own_world_3d = true
 msaa_3d = 1
 size = Vector2i(1600, 900)
 
-[node name="Showcase" type="Node3D" parent="Backdrop/SubViewport" unique_id=856380611]
+[node name="Showcase" type="Node3D" parent="Backdrop/SubViewport" unique_id=1356486731]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Backdrop/SubViewport/Showcase" unique_id=1325413949]
-environment = SubResource("Environment_ya1ls")
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Backdrop/SubViewport/Showcase" unique_id=1060233171]
+environment = SubResource("Environment_ns3en")
 
-[node name="Sun" type="DirectionalLight3D" parent="Backdrop/SubViewport/Showcase" unique_id=2068472589]
+[node name="Sun" type="DirectionalLight3D" parent="Backdrop/SubViewport/Showcase" unique_id=1000319154]
 transform = Transform3D(0.9396926, 0.2198463, -0.26200262, 0, 0.76604444, 0.6427876, 0.34202012, -0.60402274, 0.7198463, 0, 0, 0)
 light_color = Color(1, 0.8, 0.6, 1)
 light_energy = 0.9
 shadow_enabled = true
 directional_shadow_max_distance = 80.0
 
-[node name="KitMesh" type="MeshInstance3D" parent="Backdrop/SubViewport/Showcase" unique_id=153452683]
-mesh = ExtResource("3_jfpbv")
+[node name="Scenery" type="Node3D" parent="Backdrop/SubViewport/Showcase" unique_id=2125918540]
 
-[node name="Buggy" type="Node3D" parent="Backdrop/SubViewport/Showcase" unique_id=866897661]
+[node name="FloorTileLarge" type="Node3D" parent="Backdrop/SubViewport/Showcase/Scenery" unique_id=737100312 instance=ExtResource("4_qjd48")]
+transform = Transform3D(1, 0, 0, 0, 1.0666665, 0, 0, 0, 1, -1.6, -0.04333334, -4)
+
+[node name="FloorTileLarge2" type="Node3D" parent="Backdrop/SubViewport/Showcase/Scenery" unique_id=55341056 instance=ExtResource("4_qjd48")]
+transform = Transform3D(1, 0, 0, 0, 1.0666665, 0, 0, 0, 1, -1.6, -0.04333334, 0)
+
+[node name="FloorTileLarge3" type="Node3D" parent="Backdrop/SubViewport/Showcase/Scenery" unique_id=1989923488 instance=ExtResource("4_qjd48")]
+transform = Transform3D(1, 0, 0, 0, 1.0666665, 0, 0, 0, 1, -1.6, -0.04333334, 4)
+
+[node name="FloorTileLarge4" type="Node3D" parent="Backdrop/SubViewport/Showcase/Scenery" unique_id=2051621517 instance=ExtResource("4_qjd48")]
+transform = Transform3D(1, 0, 0, 0, 1.0666665, 0, 0, 0, 1, 2.4, -0.04333334, -4)
+
+[node name="FloorTileLarge5" type="Node3D" parent="Backdrop/SubViewport/Showcase/Scenery" unique_id=759599004 instance=ExtResource("4_qjd48")]
+transform = Transform3D(1, 0, 0, 0, 1.0666665, 0, 0, 0, 1, 2.4, -0.04333334, 0)
+
+[node name="FloorTileLarge6" type="Node3D" parent="Backdrop/SubViewport/Showcase/Scenery" unique_id=1538790092 instance=ExtResource("4_qjd48")]
+transform = Transform3D(1, 0, 0, 0, 1.0666665, 0, 0, 0, 1, 2.4, -0.04333334, 4)
+
+[node name="FloorTileLarge7" type="Node3D" parent="Backdrop/SubViewport/Showcase/Scenery" unique_id=1525596102 instance=ExtResource("4_qjd48")]
+transform = Transform3D(1, 0, 0, 0, 1.0666665, 0, 0, 0, 1, 6.4, -0.04333334, -4)
+
+[node name="FloorTileLarge8" type="Node3D" parent="Backdrop/SubViewport/Showcase/Scenery" unique_id=1034581655 instance=ExtResource("4_qjd48")]
+transform = Transform3D(1, 0, 0, 0, 1.0666665, 0, 0, 0, 1, 6.4, -0.04333334, 0)
+
+[node name="FloorTileLarge9" type="Node3D" parent="Backdrop/SubViewport/Showcase/Scenery" unique_id=286221386 instance=ExtResource("4_qjd48")]
+transform = Transform3D(1, 0, 0, 0, 1.0666665, 0, 0, 0, 1, 6.4, -0.04333334, 4)
+
+[node name="RubbleHalf" type="Node3D" parent="Backdrop/SubViewport/Showcase/Scenery" unique_id=277029239 instance=ExtResource("5_ff4wq")]
+transform = Transform3D(0.25002167, 0, 0, 0, 0.17142858, 0, 0, 0, 0.26666668, 7.7, 0, 0.0043476424)
+
+[node name="RubbleHalf2" type="Node3D" parent="Backdrop/SubViewport/Showcase/Scenery" unique_id=1008490345 instance=ExtResource("5_ff4wq")]
+transform = Transform3D(0.1504668, 0, 0.21296948, 0, 0.17142858, 0, -0.19967619, 0, 0.16048402, 6.794863, 0, 3.8110886)
+
+[node name="RubbleHalf3" type="Node3D" parent="Backdrop/SubViewport/Showcase/Scenery" unique_id=1540918468 instance=ExtResource("5_ff4wq")]
+transform = Transform3D(-0.068915315, 0, 0.25633645, 0, 0.17142858, 0, -0.24033625, 0, -0.0735033, 4.334296, 0, 5.99556)
+
+[node name="RubbleHalf4" type="Node3D" parent="Backdrop/SubViewport/Showcase/Scenery" unique_id=311495102 instance=ExtResource("5_ff4wq")]
+transform = Transform3D(-0.23341534, 0, 0.09556478, 0, 0.17142858, 0, -0.08959974, 0, -0.2489548, 1.0760497, 0, 5.6912527)
+
+[node name="RubbleHalf5" type="Node3D" parent="Backdrop/SubViewport/Showcase/Scenery" unique_id=210303117 instance=ExtResource("5_ff4wq")]
+transform = Transform3D(-0.2120304, 0, -0.14131181, 0, 0.17142858, 0, 0.1324913, 0, -0.22614618, -1.8705784, 0, 3.1405077)
+
+[node name="RubbleHalf6" type="Node3D" parent="Backdrop/SubViewport/Showcase/Scenery" unique_id=739479742 instance=ExtResource("5_ff4wq")]
+transform = Transform3D(-0.021790817, 0, -0.26565194, 0, 0.17142858, 0, 0.24907026, 0, -0.023241526, -3.3607533, 0, -0.4984763)
+
+[node name="RubbleHalf7" type="Node3D" parent="Backdrop/SubViewport/Showcase/Scenery" unique_id=1580549132 instance=ExtResource("5_ff4wq")]
+transform = Transform3D(0.18580233, 0, -0.17843482, 0, 0.17142858, 0, 0.16729714, 0, 0.19817197, -2.6667802, 0, -3.7404888)
+
+[node name="RubbleHalf8" type="Node3D" parent="Backdrop/SubViewport/Showcase/Scenery" unique_id=1367089228 instance=ExtResource("5_ff4wq")]
+transform = Transform3D(0.24542806, 0, 0.050882414, 0, 0.17142858, 0, -0.047706395, 0, 0.26176727, 0.117717385, 0, -5.4164553)
+
+[node name="RubbleHalf9" type="Node3D" parent="Backdrop/SubViewport/Showcase/Scenery" unique_id=1022636956 instance=ExtResource("5_ff4wq")]
+transform = Transform3D(0.10960227, 0, 0.23967843, 0, 0.17142858, 0, -0.22471799, 0, 0.11689896, 3.9770205, 0, -5.0648246)
+
+[node name="RubbleHalf10" type="Node3D" parent="Backdrop/SubViewport/Showcase/Scenery" unique_id=626692433 instance=ExtResource("5_ff4wq")]
+transform = Transform3D(-0.11350737, 0, 0.2376018, 0, 0.17142858, 0, -0.22277099, 0, -0.121064045, 7.3231673, 0, -2.9656248)
+
+[node name="Buggy" type="Node3D" parent="Backdrop/SubViewport/Showcase" unique_id=1763764712]
 transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, 2.4, 0.02, 0)
-script = ExtResource("4_shcar")
-car_scene = ExtResource("30_pveh")
+script = ExtResource("6_nqw28")
+car_scene = ExtResource("7_7uy2f")
 
-[node name="KeyLight" type="OmniLight3D" parent="Backdrop/SubViewport/Showcase" unique_id=197429268]
+[node name="KeyLight" type="OmniLight3D" parent="Backdrop/SubViewport/Showcase" unique_id=397892236]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 3, 2.5)
 light_color = Color(1, 0.6, 0.3, 1)
 light_energy = 4.0
 omni_range = 12.0
 omni_attenuation = 1.2
 
-[node name="RimLight" type="OmniLight3D" parent="Backdrop/SubViewport/Showcase" unique_id=1782415569]
+[node name="RimLight" type="OmniLight3D" parent="Backdrop/SubViewport/Showcase" unique_id=1537071209]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 2.5, -3)
 light_color = Color(0.3, 0.7, 1, 1)
 light_energy = 3.0
 omni_range = 10.0
 omni_attenuation = 1.2
 
-[node name="Torch" type="Node3D" parent="Backdrop/SubViewport/Showcase" unique_id=1245284128 instance=ExtResource("23_caliw")]
+[node name="Torch" type="Node3D" parent="Backdrop/SubViewport/Showcase" unique_id=1734337350 instance=ExtResource("8_0oadh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.5, -4.2)
 
-[node name="Camera" type="Camera3D" parent="Backdrop/SubViewport/Showcase" unique_id=1006101434]
+[node name="Camera" type="Camera3D" parent="Backdrop/SubViewport/Showcase" unique_id=1537946292]
 transform = Transform3D(1, 0, 0, 0, 0.9702957, 0.2419219, 0, -0.2419219, 0.9702957, 2, 3, 8)
 fov = 50.0
 
-[node name="Menu" type="VBoxContainer" parent="." unique_id=1831294079]
+[node name="Menu" type="VBoxContainer" parent="." unique_id=100978539]
 layout_mode = 0
 anchor_top = 0.5
 anchor_bottom = 0.5
@@ -108,7 +165,7 @@ offset_right = 520.0
 offset_bottom = 330.0
 theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="Menu" unique_id=228673508]
+[node name="Title" type="Label" parent="Menu" unique_id=248840677]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.6, 0.15, 1)
 theme_override_constants/outline_size = 14
@@ -116,47 +173,47 @@ theme_override_font_sizes/font_size = 76
 text = "TORQUE
 & TOMBS"
 
-[node name="Subtitle" type="Label" parent="Menu" unique_id=1707205789]
+[node name="Subtitle" type="Label" parent="Menu" unique_id=70755622]
 modulate = Color(1, 1, 1, 0.8)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Drive. Drift. Loot the tombs."
 
-[node name="Spacer" type="Control" parent="Menu" unique_id=2001283725]
+[node name="Spacer" type="Control" parent="Menu" unique_id=1510178546]
 custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
 
-[node name="PlayButton" type="Button" parent="Menu" unique_id=1143683562]
+[node name="PlayButton" type="Button" parent="Menu" unique_id=1557756077]
 custom_minimum_size = Vector2(280, 52)
 layout_mode = 2
 text = "Play"
 
-[node name="TutorialButton" type="Button" parent="Menu" unique_id=529097015]
+[node name="TutorialButton" type="Button" parent="Menu" unique_id=1369648060]
 custom_minimum_size = Vector2(280, 52)
 layout_mode = 2
 text = "Tutorial"
 
-[node name="OptionsButton" type="Button" parent="Menu" unique_id=2130009132]
+[node name="OptionsButton" type="Button" parent="Menu" unique_id=614532889]
 custom_minimum_size = Vector2(280, 52)
 layout_mode = 2
 text = "Options"
 
-[node name="ResetButton" type="Button" parent="Menu" unique_id=827972268]
+[node name="ResetButton" type="Button" parent="Menu" unique_id=1047421990]
 custom_minimum_size = Vector2(280, 52)
 layout_mode = 2
 text = "Reset Save"
 
-[node name="QuitButton" type="Button" parent="Menu" unique_id=1583484936]
+[node name="QuitButton" type="Button" parent="Menu" unique_id=52533773]
 custom_minimum_size = Vector2(280, 52)
 layout_mode = 2
 text = "Quit"
 
-[node name="ScrapLabel" type="Label" parent="Menu" unique_id=835558168]
+[node name="ScrapLabel" type="Label" parent="Menu" unique_id=1497653534]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.8, 0.3, 1)
 text = "Scrap: 0"
 
-[node name="LoadoutPanel" type="PanelContainer" parent="."]
+[node name="LoadoutPanel" type="PanelContainer" parent="." unique_id=684690306]
 layout_mode = 0
 anchor_left = 1.0
 anchor_right = 1.0
@@ -165,15 +222,15 @@ offset_top = 24.0
 offset_right = -24.0
 offset_bottom = 24.0
 grow_horizontal = 0
-script = ExtResource("29_ldout")
+script = ExtResource("9_ayd4e")
 
-[node name="OptionsMenu" type="Control" parent="." unique_id=647817794 node_paths=PackedStringArray("master_slider", "music_slider", "sfx_slider", "fullscreen_toggle", "vsync_toggle", "back_button", "aim_assist_toggle", "target_breakables_toggle") instance=ExtResource("24_nmcec")]
+[node name="OptionsMenu" type="Control" parent="." unique_id=2043313213 node_paths=PackedStringArray("master_slider", "music_slider", "sfx_slider", "fullscreen_toggle", "vsync_toggle", "back_button", "aim_assist_toggle", "target_breakables_toggle") instance=ExtResource("10_3da5a")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme = ExtResource("1_utjo4")
-script = ExtResource("25_q0471")
+theme = ExtResource("1_kncl5")
+script = ExtResource("11_8rx73")
 master_slider = NodePath("Center/Panel/VBox/Grid/MasterSlider")
 music_slider = NodePath("Center/Panel/VBox/Grid/MusicSlider")
 sfx_slider = NodePath("Center/Panel/VBox/Grid/SFXSlider")
@@ -183,7 +240,7 @@ back_button = NodePath("Center/Panel/VBox/BackButton")
 aim_assist_toggle = NodePath("Center/Panel/VBox/AimAssist")
 target_breakables_toggle = NodePath("Center/Panel/VBox/TargetBreakables")
 
-[node name="Credits" type="Label" parent="." unique_id=1560346537]
+[node name="Credits" type="Label" parent="." unique_id=340284620]
 modulate = Color(1, 1, 1, 0.7)
 layout_mode = 0
 anchor_top = 1.0
