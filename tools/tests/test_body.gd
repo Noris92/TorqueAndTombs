@@ -41,6 +41,7 @@ func _run() -> void:
 	await _test_enemy_pathing()
 	await _test_crate_touch()
 	await _test_wall_hop()
+	await _test_ambush()
 	await _test_gauntlets()
 	await _test_generator_variety()
 	await _test_bosses()
@@ -371,6 +372,28 @@ func _test_crate_touch() -> void:
 	check(worst_drop < 0.1, "smashing a crate keeps your speed (worst frame drop %.0f%%)" % (worst_drop * 100.0))
 
 
+func _test_ambush() -> void:
+	print("== Ambush room")
+	var ctx: Dictionary = await _fresh_world("res://scenes/world/rooms/AmbushRoom.tscn")
+	var p: PlayerVehicle = ctx.player
+	# The player spawns at the origin, inside the trigger, so swap in a room it hasn't touched.
+	place(p, Vector3(0, 0.3, 200))
+	await frames(5)
+	(ctx.room as Node).free()
+	var room := (load("res://scenes/world/rooms/AmbushRoom.tscn") as PackedScene).instantiate() as ArenaRoom
+	(ctx.world as Node).add_child(room)
+	check(room != null and room.combat_trigger != null and room.wave_spawner.has_waves(), "ambush room has a centre trigger and waves")
+	if room == null:
+		return
+	place(p, Vector3(0, 0.3, 20))
+	await frames(10)
+	check(room.state == BaseRoom.RoomState.ACTIVE and room.wave_spawner.state == WaveSpawner.SpawnerState.IDLE, "ambush room stays quiet near the door")
+	place(p, Vector3(0, 0.3, 0))
+	await frames(10)
+	check(room.wave_spawner.is_running(), "reaching the centre springs the ambush")
+	check(await _clear_waves(room), "beating the ambush clears the room")
+
+
 func _test_wall_hop() -> void:
 	print("== Wall hopping")
 	var ctx: Dictionary = await _fresh_world("res://scenes/world/rooms/PlatformRoom.tscn")
@@ -433,12 +456,17 @@ func _test_generator_variety() -> void:
 	var bad_gauntlets := 0
 	var bosses := {}
 	var runs_with_treasure := 0
+	var runs_with_ambush := 0
 	for seed_value in range(1, 41):
 		generator.generation_seed = seed_value
 		generator.generate()
 		for room in generator.rooms:
 			if room.scene_file_path.ends_with("TreasureRoom.tscn"):
 				runs_with_treasure += 1
+				break
+		for room in generator.rooms:
+			if room.scene_file_path.ends_with("AmbushRoom.tscn"):
+				runs_with_ambush += 1
 				break
 		for room in generator.rooms:
 			if room.scene_file_path.contains("Gauntlet"):
@@ -452,6 +480,7 @@ func _test_generator_variety() -> void:
 	check(gauntlets > 5 and bad_gauntlets == 0, "gauntlet rooms appear on straight stretches with 2 doors (%d in 40 runs)" % gauntlets)
 	check(bosses.size() == 3, "all three boss rooms show up (%s)" % ", ".join(bosses.keys()))
 	check(runs_with_treasure >= 4 and runs_with_treasure <= 20, "treasure vaults are a lucky find (%d of 40 runs)" % runs_with_treasure)
+	check(runs_with_ambush >= 10, "ambush rooms show up in generated dungeons (%d of 40 runs)" % runs_with_ambush)
 	var first_room := generator.rooms[0]
 	check(is_equal_approx(first_room.room_footprint.x, 56.0) and is_equal_approx(generator.cell_size, 56.0), "rooms are 56 m wide")
 

@@ -28,6 +28,7 @@ then spend it in the Garage on weapons, engines, armor and tires.
 - **Dungeon** (`scenes/world/Dungeon.tscn`): a new random layout every run. You'll meet:
   - Start rooms
   - two kinds of maze rooms, with spike traps and roaming rammers
+  - ambush rooms, which look like a maze room until you reach the centre, then lock you in with 1–2 waves
   - lava platform rooms, with boost-pad jumps
   - arenas, where the doors lock and three waves attack
   - treasure vaults
