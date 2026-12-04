@@ -105,6 +105,8 @@ Third-party models in `models/itch/`:
 |-------|--------|--------|---------|
 | Turret Pack 01 (`turret_pack_01/`) | T Allen Studios | https://t-allen-studios.itch.io/turret-pack-01 | Free for personal and commercial use, credit not required |
 | Low Poly Bomb (`low_poly_bomb/`) | Egideon | https://egideon.itch.io/low-poly-bomb | Free for personal and commercial use |
+| Simple Medkit (`medkit/`) | pomarf | https://pomarf.itch.io/medkit | Free for any use, including commercial |
+| Stylized low poly Explosive Barrel (`explosive_barrel/`, model and color map only) | The-Wild-Dodo | https://damindudesilva1gmailcom.itch.io/stylized-low-poly-explosive-barrel | CC0 |
 
 ## Editing
 
