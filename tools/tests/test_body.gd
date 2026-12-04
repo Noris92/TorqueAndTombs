@@ -46,6 +46,7 @@ func _run() -> void:
 	await _test_turret_room()
 	await _test_mine_field()
 	await _test_roamers()
+	await _test_repair_kit()
 	await _test_gauntlets()
 	await _test_generator_variety()
 	await _test_bosses()
@@ -551,6 +552,36 @@ func _test_roamers() -> void:
 		near_exit += spawner.generate_waves(0)[0].get_total_enemies()
 	check(line_ups.size() >= 3, "roamer line-ups change between runs (%d different in 40 rolls)" % line_ups.size())
 	check(near_exit > plain, "rooms near the exit roll more roamers (%d vs %d over 40 rolls)" % [near_exit, plain])
+
+
+func _test_repair_kit() -> void:
+	print("== Repair kits")
+	var ctx: Dictionary = await _fresh_world("res://scenes/world/rooms/StartRoom.tscn")
+	var p: PlayerVehicle = ctx.player
+	p.controls_locked = true
+	var crate := (load("res://scenes/hazards/LootCrate.tscn") as PackedScene).instantiate() as LootCrate
+	check(crate.bonus_drop_scene != null and crate.bonus_drop_chance > 0.0, "plain crates can drop a repair kit (%.0f%%)" % (crate.bonus_drop_chance * 100.0))
+	crate.bonus_drop_chance = 1.0
+	(ctx.world as Node).add_child(crate)
+	crate.global_position = Vector3(10, 0.7, 10)
+	await frames(2)
+	crate.break_crate()
+	await frames(90)
+	var kit: RepairKit = null
+	for node in (ctx.world as Node).get_children():
+		if node is RepairKit:
+			kit = node
+	check(kit != null, "the crate drops a repair kit")
+	if kit == null:
+		return
+	var heal := kit.heal_amount
+	place(p, kit.global_position + Vector3(0, -0.1, 0))
+	await frames(20)
+	check(is_instance_valid(kit), "a full hull leaves the kit on the floor")
+	PlayerData.take_damage(30.0)
+	var hurt := PlayerData.current_health
+	await frames(20)
+	check(not is_instance_valid(kit) and is_equal_approx(PlayerData.current_health, hurt + heal), "driving over the kit repairs %d hull" % roundi(heal))
 
 
 func _test_wall_hop() -> void:

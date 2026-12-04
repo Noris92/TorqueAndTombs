@@ -63,7 +63,7 @@ func _physics_process(delta: float) -> void:
 	_spin(delta)
 
 	var player := get_tree().get_first_node_in_group("player") as Node3D
-	if player != null and _age >= pickup_delay:
+	if player != null and _age >= pickup_delay and _can_collect():
 		var to_player := player.global_position + Vector3.UP * 0.5 - global_position
 		var distance := to_player.length()
 		if distance <= collect_radius:
@@ -105,6 +105,10 @@ func _fall(delta: float) -> void:
 func _spin(delta: float) -> void:
 	if visual != null:
 		visual.rotate_y(spin_speed * delta)
+
+
+func _can_collect() -> bool:
+	return true
 
 
 func _collect() -> void:
