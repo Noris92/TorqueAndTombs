@@ -36,7 +36,8 @@ then spend it in the Garage on weapons, engines, armor and tires.
   of them.
 - **Depth:** every successful run takes you one level deeper. Enemies gain +20% health, +15% damage, a little speed
   and a faster fire rate per level, and the waves themselves grow (see below). Enemy scrap grows +10% per level so
-  upgrades stay reachable.
+  upgrades stay reachable. The dungeon grows too: +1 room on the main path every 2 levels (up to +4) and +1 side
+  branch every 3 levels (up to +2). Tune it under **Depth Scaling** on `DungeonGenerator` in `Dungeon.tscn`.
 - **Random waves:** arenas roll 2–4 waves each time you enter. The count rises with depth. Each wave buys random
   enemies with a "threat budget" (rammer 2, fire caster 3, mortar buggy 5) that grows with the wave number and the
   depth. From depth 4, elite Juggernauts can join normal arenas; from depth 6, Pyre Archons and Siege Crawlers can

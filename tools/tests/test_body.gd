@@ -454,6 +454,24 @@ func _test_generator_variety() -> void:
 	check(runs_with_treasure >= 4 and runs_with_treasure <= 20, "treasure vaults are a lucky find (%d of 40 runs)" % runs_with_treasure)
 	var first_room := generator.rooms[0]
 	check(is_equal_approx(first_room.room_footprint.x, 56.0) and is_equal_approx(generator.cell_size, 56.0), "rooms are 56 m wide")
+
+	check(generator.get_path_length(0) == generator.main_path_length and generator.get_path_length(4) == generator.main_path_length + 2 \
+		and generator.get_path_length(100) == generator.main_path_length + generator.max_extra_path_rooms, "main path grows with depth, capped")
+	check(generator.get_branch_count(0) == generator.branch_count and generator.get_branch_count(100) == generator.branch_count + generator.max_extra_branches, "side branches grow with depth, capped")
+	var saved_runs := PlayerData.runs_completed
+	var shallow_rooms := 0
+	var deep_rooms := 0
+	for seed_value in range(1, 11):
+		generator.generation_seed = seed_value
+		PlayerData.runs_completed = 0
+		generator.generate()
+		shallow_rooms += generator.rooms.size()
+		PlayerData.runs_completed = 8
+		generator.generate()
+		deep_rooms += generator.rooms.size()
+		await frames(1)
+	PlayerData.runs_completed = saved_runs
+	check(deep_rooms >= shallow_rooms + 10 * generator.max_extra_path_rooms, "depth 9 dungeons are bigger (%.1f rooms vs %.1f)" % [deep_rooms / 10.0, shallow_rooms / 10.0])
 	generator.clear()
 	generator.queue_free()
 

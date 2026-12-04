@@ -54,6 +54,12 @@ const NO_CELL: Vector2i = Vector2i(1 << 30, 1 << 30)
 @export var generate_on_ready: bool = true
 @export var max_layout_attempts: int = 50
 
+@export_group("Depth Scaling")
+@export_range(1, 10) var depth_levels_per_extra_room: int = 2
+@export_range(0, 20) var max_extra_path_rooms: int = 4
+@export_range(1, 10) var depth_levels_per_extra_branch: int = 3
+@export_range(0, 10) var max_extra_branches: int = 2
+
 @export_group("Player")
 ## Spawned if the scene has no node in group "player".
 @export var player_scene: PackedScene
@@ -128,6 +134,14 @@ func get_room_at(cell: Vector2i) -> BaseRoom:
 	return _room_by_cell.get(cell) as BaseRoom
 
 
+func get_path_length(depth_level: int) -> int:
+	return main_path_length + mini(depth_level / depth_levels_per_extra_room, max_extra_path_rooms)
+
+
+func get_branch_count(depth_level: int) -> int:
+	return branch_count + mini(depth_level / depth_levels_per_extra_branch, max_extra_branches)
+
+
 # --------------------------------------------------------------------------
 # Layout
 # --------------------------------------------------------------------------
@@ -135,11 +149,12 @@ func get_room_at(cell: Vector2i) -> BaseRoom:
 func _build_layout() -> bool:
 	_layout.clear()
 	_links.clear()
+	var depth_level := GameManager.get_depth_level()
 
 	# Main path
 	var path: Array[Vector2i] = [Vector2i.ZERO]
 	_layout[Vector2i.ZERO] = RoomKind.START
-	for _i in range(1, main_path_length):
+	for _i in range(1, get_path_length(depth_level)):
 		var current := path[path.size() - 1]
 		var heading := current - path[path.size() - 2] if path.size() > 1 else Vector2i.ZERO
 		var next := _random_free_neighbor(current, heading)
@@ -186,7 +201,7 @@ func _build_layout() -> bool:
 		for i in range(1, path.size() - 1):
 			if not _is_gauntlet(_layout[path[i]]):
 				branch_origins.append(path[i])
-		for _b in branch_count:
+		for _b in get_branch_count(depth_level):
 			if branch_origins.is_empty():
 				break
 			var current := branch_origins[_rng.randi_range(0, branch_origins.size() - 1)]
