@@ -377,7 +377,9 @@ func _test_crate_touch() -> void:
 	for node in (ctx.room as Node).get_children():
 		if node is LootCrate:
 			crate = node
-	place(p, Vector3(crate.global_position.x, 0.3, crate.global_position.z + 12.0))
+	# Crate spots are random, so always start on the room-centre side and face the crate.
+	var side := -signf(crate.global_position.z)
+	place(p, Vector3(crate.global_position.x, 0.3, crate.global_position.z + side * 12.0), 0.0 if side > 0.0 else 180.0)
 	await frames(5)
 	Input.action_press("accelerate")
 	var worst_drop := 0.0
