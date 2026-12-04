@@ -29,6 +29,7 @@
 [ext_resource type="Script" path="res://scripts/ui/Minimap.gd" id="27_minim"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/GoldCrate.tscn" id="28_gold"]
 [ext_resource type="PackedScene" path="res://scenes/world/rooms/MerchantRoom.tscn" id="29_merch"]
+[ext_resource type="PackedScene" path="res://scenes/world/rooms/TurretRoom.tscn" id="30_turet"]
 
 [sub_resource type="Environment" id="Environment_5dg1k"]
 background_mode = 1
@@ -64,7 +65,7 @@ script = ExtResource("1_6clr0")
 start_room_scene = ExtResource("2_xf2rg")
 maze_room_scenes = Array[PackedScene]([ExtResource("3_oag60"), ExtResource("4_dt33p"), ExtResource("26_ambsh")])
 platform_room_scenes = Array[PackedScene]([ExtResource("5_q11uo")])
-arena_room_scenes = Array[PackedScene]([ExtResource("6_g8su0")])
+arena_room_scenes = Array[PackedScene]([ExtResource("6_g8su0"), ExtResource("30_turet")])
 treasure_room_scenes = Array[PackedScene]([ExtResource("7_dv1a5")])
 exit_room_scene = ExtResource("8_kk7oe")
 exit_room_scenes = Array[PackedScene]([ExtResource("8_kk7oe"), ExtResource("9_2fofo"), ExtResource("10_vxisi")])

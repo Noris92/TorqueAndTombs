@@ -43,6 +43,7 @@ func _run() -> void:
 	await _test_wall_hop()
 	await _test_ambush()
 	await _test_merchant()
+	await _test_turret_room()
 	await _test_gauntlets()
 	await _test_generator_variety()
 	await _test_bosses()
@@ -431,6 +432,38 @@ func _test_merchant() -> void:
 	PlayerData.reset_for_run()
 	check(is_equal_approx(saved_percent, float(PlayerData._percent_modifiers.get("weapon_damage_multiplier", 0.0))) \
 		and is_equal_approx(PlayerData.weapon_damage_multiplier, base_damage), "overcharge is never saved and ends with the run")
+
+
+func _test_turret_room() -> void:
+	print("== Turret room")
+	var ctx: Dictionary = await _fresh_world("res://scenes/world/rooms/TurretRoom.tscn")
+	var p: PlayerVehicle = ctx.player
+	var room := ctx.room as ArenaRoom
+	place(p, Vector3(0, 0.3, 0))
+	p.controls_locked = true
+	var turrets: Array[Turret] = []
+	for _i in 300:
+		await frames(1)
+		PlayerData.heal_full()
+		turrets.clear()
+		for enemy in tree.get_nodes_in_group("enemies"):
+			if enemy is Turret:
+				turrets.append(enemy)
+		if turrets.size() == 4:
+			break
+	var spots := {}
+	for turret in turrets:
+		spots[turret.global_position.snapped(Vector3.ONE)] = true
+	check(turrets.size() == 4 and spots.size() == 4, "first wave puts 4 turrets on 4 different spawn points")
+	if turrets.is_empty():
+		return
+	var start := turrets[0].global_position
+	turrets[0].apply_knockback(Vector3(30, 0, 30))
+	var before := PlayerData.current_health
+	await frames(240)
+	check(turrets[0].global_position.distance_to(start) < 0.1, "turrets stay put, even when knocked back")
+	check(PlayerData.current_health < before, "turrets shoot the player (%.0f -> %.0f hull)" % [before, PlayerData.current_health])
+	check(await _clear_waves(room), "destroying every turret wave opens the doors")
 
 
 func _test_wall_hop() -> void:

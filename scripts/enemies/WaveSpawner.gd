@@ -49,6 +49,7 @@ var state: SpawnerState = SpawnerState.IDLE
 var _spawn_queue: Array[PackedScene] = []
 var _timer: float = 0.0
 var _spawn_interval: float = 0.5
+var _used_points: Array[Vector3] = []
 
 
 func start() -> void:
@@ -160,6 +161,7 @@ func _advance_wave() -> void:
 		return
 	var wave := waves[current_wave]
 	_spawn_queue.clear()
+	_used_points.clear()
 	if wave != null:
 		var largest_group: SpawnGroup = null
 		for group in wave.groups:
@@ -222,8 +224,14 @@ func _pick_spawn_point() -> Vector3:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	var candidates: Array[Vector3] = []
 	for point in points:
-		if player == null or point.distance_to(player.global_position) >= min_distance_from_player:
+		if (player == null or point.distance_to(player.global_position) >= min_distance_from_player) and not _used_points.has(point):
 			candidates.append(point)
 	if candidates.is_empty():
+		for point in points:
+			if not _used_points.has(point):
+				candidates.append(point)
+	if candidates.is_empty():
 		candidates = points
-	return candidates.pick_random()
+	var chosen: Vector3 = candidates.pick_random()
+	_used_points.append(chosen)
+	return chosen
