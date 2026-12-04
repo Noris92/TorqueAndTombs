@@ -1679,6 +1679,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.714286, 0, -171)
 [node name="Teleporter" type="Area3D" parent="." unique_id=1833439530 instance=ExtResource("29_nyo4w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -193)
 destination = 3
+active = false
 activate_message = ""
 
 [node name="Torch" type="Node3D" parent="." unique_id=1734337350 instance=ExtResource("32_aqnne")]

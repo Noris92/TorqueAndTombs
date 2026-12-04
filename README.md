@@ -45,7 +45,7 @@ then spend it in the Garage on weapons, engines, armor and tires.
   too. Boss rooms roll random warm-up waves, and their final wave is always the boss with random escorts.
 - **Score screen:** back in the garage after each run you get time, scrap, kills, rooms cleared, best combo, boss
   defeated and damage taken, plus a score and your best score. Faster and deeper runs score more.
-- **Economy:** a normal run earns roughly 150–200 scrap, enough for one or two upgrades (tier 1 costs 50–180, and each
+- **Economy:** a normal run earns roughly 150–200 scrap, enough for one or two upgrades (tier 1 costs 50–220, and each
   tier costs 1.5× the last). Treasure vaults are rare side rooms (about one run in three) with gold crates and loose
   scrap worth about 130, i.e. an extra upgrade or two.
 - **Gauntlet rooms** sit on straight stretches of the path. A 15 m lava or spike trench splits the room, and the only
@@ -76,22 +76,23 @@ scripts/      All gameplay code (see docs/SETUP.md for what each script does)
 scenes/       Player, projectiles, hazards, UI and levels (hand-authored); enemies, rooms and Dungeon (generated)
 assets/       Imported model packs (sources and licences in assets/LICENSES.md) and meshes derived from them
 materials/    Shared materials (lava, glow, warning, particles)
-data/         WeaponResource and UpgradeResource files (shop items live in data/upgrades/)
+data/         Weapons, shop items (data/upgrades/), base stats, run rules and floor surfaces
 ui/           UI theme
 tools/        The enemy and room generator, plus playtest scripts
-docs/         SETUP.md: script reference, node hierarchies, physics layers
+docs/         SETUP.md: where things are defined, scene rules, physics layers
 ```
 
 ## Editing
 
 Everything is ordinary Godot content, so you can open any scene and change it in the editor:
 - **Tune the buggy:** open `scenes/player/PlayerVehicle.tscn` and select the root. All the handling,
-  drift, boost and air settings are in the Inspector. Base stats are in `scripts/autoload/PlayerData.gd`.
+  drift, boost and air settings are in the Inspector. Base stats are in `data/player/base_stats.tres`.
+- **Rules and scoring:** `data/run_config.tres`. Key bindings are in Project Settings > Input Map.
 - **Add a shop item:** right-click `data/upgrades/`, choose New Resource, pick UpgradeResource, and fill it in. It appears in
   the shop automatically.
 - **Change waves:** open a room in `scenes/world/rooms/`, select `WaveSpawner`, and edit `waves`.
 - **New room:** duplicate a room scene. Keep the `Sockets/North|East|South|West` markers and their
-  `Blocker` children at the edges of a 40 x 40 m footprint. Then add the scene to the `DungeonGenerator`
+  `Blocker` children at the edges of a 56 x 56 m footprint. Then add the scene to the `DungeonGenerator`
   in `Dungeon.tscn`.
 
 ## Regenerating enemies and rooms (optional)

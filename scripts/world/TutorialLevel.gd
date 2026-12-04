@@ -26,6 +26,7 @@ enum Step { DRIFT, BOOST_JUMP, CRATES, TARGETS, TELEPORT }
 @export var target_gate: Door
 @export var crates_root: Node3D
 @export var dummies_root: Node3D
+## Place it inactive, with its destination set to TUTORIAL_COMPLETE.
 @export var teleporter: Teleporter
 @export var required_drift_time: float = 0.6
 
@@ -49,13 +50,6 @@ var _player: PlayerVehicle
 func _ready() -> void:
 	GameManager.in_tutorial = true
 	GameManager.run_active = false
-	for gate in [drift_gate, crate_gate, target_gate]:
-		if gate != null:
-			(gate as Door).lock()
-	if teleporter != null:
-		teleporter.destination = Teleporter.Destination.TUTORIAL_COMPLETE
-		teleporter.deactivate()
-
 	if crates_root != null:
 		for child in crates_root.get_children():
 			if child is LootCrate:
