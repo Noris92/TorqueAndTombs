@@ -86,7 +86,7 @@ func get_saved_index(slot: Slot) -> int:
 				if option.upgrade != null and PlayerData.has_flag(slot.key):
 					return i
 			Kind.ATTACHMENT:
-				if option.scene != null and option.scene.resource_path == String(PlayerData.attached_visuals.get(slot.key, "")):
+				if option.upgrade != null and option.upgrade.resource_path == String(PlayerData.attached_visuals.get(slot.key, "")):
 					return i
 	return 0
 

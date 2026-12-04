@@ -39,7 +39,7 @@ var best_score: int = 0
 var purchased_tiers: Dictionary = {}
 ## weapon slot name -> WeaponResource path
 var equipped_weapons: Dictionary = {}
-## mount point name -> PackedScene path
+## mount point name -> path of the UpgradeResource whose part is shown there
 var attached_visuals: Dictionary = {}
 ## Feature unlocks bought in the shop (e.g. "gunner_rig") -> true
 var unlocked_flags: Dictionary = {}
@@ -187,7 +187,7 @@ func apply_upgrade(item: UpgradeResource) -> bool:
 			push_warning("PlayerData: '%s' embeds its weapon; save the WeaponResource as its own .tres so it persists between scenes." % item.get_id())
 		equipped_weapons[item.weapon_slot] = item.weapon_unlock.resource_path
 	if item.visual_scene != null:
-		attached_visuals[item.visual_attach_point] = item.visual_scene.resource_path
+		attached_visuals[item.visual_attach_point] = item.resource_path
 	if item.unlock_flag != "":
 		unlocked_flags[item.unlock_flag] = true
 
@@ -241,6 +241,7 @@ func load_game() -> bool:
 	best_score = int(data.get("best_score", 0))
 	_repair_weapon_paths()
 	_migrate_weapon_upgrades()
+	_migrate_visual_paths()
 	recalculate_stats()
 	scrap_changed.emit(scrap_currency)
 	return true
@@ -262,6 +263,15 @@ func reset_save() -> void:
 	recalculate_stats()
 	heal_full()
 	scrap_changed.emit(scrap_currency)
+
+
+## The part to show on an attach point, or null.
+func get_attached_scene(point_name: String) -> PackedScene:
+	var path := String(attached_visuals.get(point_name, ""))
+	if path == "" or not ResourceLoader.exists(path):
+		return null
+	var item := load(path) as UpgradeResource
+	return item.visual_scene if item != null else null
 
 
 func has_flag(flag: String) -> bool:
@@ -297,6 +307,20 @@ func _migrate_weapon_upgrades() -> void:
 	if equipped_weapons.has("turret"):
 		equipped_weapons["main"] = equipped_weapons["turret"]
 		equipped_weapons.erase("turret")
+
+
+## Older saves stored the model's scene path, which went stale when an upgrade changed models.
+func _migrate_visual_paths() -> void:
+	var upgrades := UpgradeResource.load_folder("res://data/upgrades")
+	for point_name in attached_visuals.keys():
+		var path := String(attached_visuals[point_name])
+		if not path.ends_with(".tscn"):
+			continue
+		attached_visuals.erase(point_name)
+		for item in upgrades:
+			if item.visual_scene != null and item.visual_scene.resource_path == path:
+				attached_visuals[point_name] = item.resource_path
+				break
 
 
 func _as_dictionary(value: Variant) -> Dictionary:

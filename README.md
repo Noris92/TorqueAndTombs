@@ -88,6 +88,11 @@ Everything is ordinary Godot content, so you can open any scene and change it in
 - **Tune the buggy:** open `scenes/player/PlayerVehicle.tscn` and select the root. All the handling,
   drift, boost and air settings are in the Inspector. Base stats are in `data/player/base_stats.tres`.
 - **Rules and scoring:** `data/run_config.tres`. Key bindings are in Project Settings > Input Map.
+- **Fit parts on the truck:** `PlayerVehicle.tscn` previews every weapon and upgrade part. Move the mount
+  (under `VisualRoot` or `VisualRoot/Mounts`), not the preview node. Select a preview to try another
+  weapon or upgrade, or hide it with the eye icon (the preview never shows in game).
+- **Swap a part's model:** edit its scene in `scenes/upgrades/`, or set another one as `visual_scene` on the
+  shop item in `data/upgrades/`. The preview updates after saving.
 - **Add a shop item:** right-click `data/upgrades/`, choose New Resource, pick UpgradeResource, and fill it in. It appears in
   the shop automatically.
 - **Change waves:** open a room in `scenes/world/rooms/`, select `WaveSpawner`, and edit `waves`.

@@ -16,6 +16,8 @@ costs and input bindings are not repeated here: the scenes and resources are the
 | Handling, drift, boost, air, ramming | root of `scenes/player/PlayerVehicle.tscn` |
 | Truck model and wheels | `scenes/player/TruckModel.tscn` |
 | Weapons | `data/weapons/` |
+| Weapon and upgrade part placement | mount nodes in `scenes/player/PlayerVehicle.tscn` |
+| Upgrade part models | `scenes/upgrades/`, chosen by `visual_scene` on each shop item |
 | Shop items | `data/upgrades/` (every file there appears in the shop) |
 | Floor surfaces | `data/surfaces/` |
 | UI look | `ui/ui_theme.tres` (type variations such as `TitleLabel`, `HintLabel`) |
@@ -97,6 +99,9 @@ Set in scenes: `gameplay_only`, and `unsafe_ground` on pit floors.
 - **Upgrade:** new UpgradeResource in `data/upgrades/`. A new stat goes in
   `scripts/resources/PlayerStats.gd`, gets a variable of the same name on `PlayerData`, and a value in
   `data/player/base_stats.tres`.
+- **Upgrade part:** make a scene in `scenes/upgrades/` and set it as `visual_scene` on the shop item,
+  with `visual_attach_point` naming a node under `VisualRoot/Mounts`. A new point needs an
+  `UpgradePreview` child (`scripts/player/UpgradePreview.gd`) to show up in the editor.
 - **Truck model:** make a scene like `TruckModel.tscn` (root uses `VehicleModel.gd`) and swap the
   `Model` node in `PlayerVehicle.tscn`, then point the `model` reference at it.
 - **Surface:** new SurfaceProfile in `data/surfaces/`; set the metadata `surface` on a floor body to

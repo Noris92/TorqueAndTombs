@@ -253,8 +253,8 @@ func _test_garage() -> void:
 	var gun := p.get_node("VisualRoot/MainGun") as MainGun
 	check(gun.weapon != null and gun.weapon.weapon_name == "Twin Cannon", "twin cannon equipped")
 	check((p.get_node("VisualRoot/RoofTurret") as TurretController).visible, "bought auto turret appears on the car")
-	check(p.get_node("VisualRoot/Mounts/SideMounts").get_child_count() == 1, "armor plates attached to the buggy")
-	check(p.get_node("VisualRoot/Mounts/RearMount").get_child_count() == 1, "spoiler attached to the buggy")
+	check(_part_count(p, "SideMounts") == 1, "armor plates attached to the buggy")
+	check(_part_count(p, "RearMount") == 1, "spoiler attached to the buggy")
 	check(is_equal_approx(PlayerData.max_health, 125.0) and is_equal_approx(PlayerData.top_speed, 22.5), "stats upgraded (hp %.0f, top speed %.1f)" % [PlayerData.max_health, PlayerData.top_speed])
 	var tabs := shop.tab_container.get_tab_count()
 	check(tabs == 5, "shop has 5 category tabs (incl. Utility)")
@@ -265,6 +265,12 @@ func _test_garage() -> void:
 	await frames(2)
 
 
+## Shop parts currently bolted onto an attach point.
+func _part_count(p: Node, point_name: String) -> int:
+	var parts := p.get_node("VisualRoot/Mounts/" + point_name).get_children()
+	return parts.filter(func(part: Node) -> bool: return part.has_meta("upgrade_visual")).size()
+
+
 func _test_upgrades_in_run() -> void:
 	print("== Upgrades carry into runs")
 	GameManager.start_run()
@@ -273,7 +279,7 @@ func _test_upgrades_in_run() -> void:
 	var gun := p.get_node("VisualRoot/MainGun") as MainGun
 	check(gun.weapon != null and gun.weapon.weapon_name == "Twin Cannon", "twin cannon still equipped in the dungeon (%s)" % (gun.weapon.weapon_name if gun.weapon else "none"))
 	check(not String(PlayerData.equipped_weapons.get("main", "")).contains("::"), "equipped weapon saved as a real file path")
-	check(p.get_node("VisualRoot/Mounts/SideMounts").get_child_count() == 1, "armor plates visible in the dungeon")
+	check(_part_count(p, "SideMounts") == 1, "armor plates visible in the dungeon")
 	var probe := (load("res://scenes/enemies/RammerEnemy.tscn") as PackedScene).instantiate() as BaseEnemy
 	tree.current_scene.add_child(probe)
 	check(is_equal_approx(probe.max_health, 35.0 * 1.2) and probe.scrap_reward == 2, "depth 2 enemies are tougher (rammer hp %.1f, was 35)" % probe.max_health)
@@ -962,5 +968,9 @@ func _test_weapons() -> void:
 	PlayerData.save_game()
 	PlayerData.load_game()
 	check(PlayerData.has_flag("gunner_rig") and PlayerData.get_upgrade_tier("gunner_rig") == 1 and PlayerData.equipped_weapons.has("main") and not PlayerData.equipped_weapons.has("turret"), "old saves carry over to the new weapon upgrades")
+	PlayerData.attached_visuals = {"RearMount": "res://scenes/upgrades/Spoiler.tscn"}
+	PlayerData.save_game()
+	PlayerData.load_game()
+	check(PlayerData.attached_visuals.get("RearMount") == "res://data/upgrades/engine_turbo.tres" and PlayerData.get_attached_scene("RearMount") != null, "old saved part models point back at their upgrade")
 	PlayerData.reset_save()
 

@@ -77,6 +77,11 @@ func _check_player() -> void:
 	_check(turret != null and turret.detection_area != null and _sphere_is_local(turret.detection_area), "turret detection sphere is its own copy")
 	_check(car.rocket_launcher is RocketLauncher and (car.rocket_launcher as RocketLauncher).fire_action == &"fire_rocket"
 			and not (car.rocket_launcher as RocketLauncher).hold_to_fire, "rocket launcher fires once per press of its own action")
+	var homeless: Array[String] = []
+	for item in UpgradeResource.load_folder("res://data/upgrades"):
+		if item.visual_scene != null and car.mounts_root.get_node_or_null(item.visual_attach_point) == null:
+			homeless.append(item.get_id())
+	_check(homeless.is_empty(), "every upgrade part has an attach point on the car %s" % [homeless])
 	car.free()
 
 

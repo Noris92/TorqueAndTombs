@@ -15,6 +15,7 @@
 [ext_resource type="Resource" path="res://data/weapons/auto_turret.tres" id="29_0ugbg"]
 [ext_resource type="AudioStream" path="res://assets/derived/audio/engine_loop.res" id="30_8j7bm"]
 [ext_resource type="Script" uid="uid://cwujdtha0a82k" path="res://scripts/player/WeaponPreview.gd" id="31_wprev"]
+[ext_resource type="Script" path="res://scripts/player/UpgradePreview.gd" id="35_uprev"]
 [ext_resource type="PackedScene" path="res://scenes/player/TruckModel.tscn" id="32_truck"]
 [ext_resource type="PackedScene" path="res://scenes/effects/MuzzleFlash.tscn" id="33_flash"]
 [ext_resource type="Resource" path="res://data/surfaces/stone.tres" id="34_stone"]
@@ -253,14 +254,26 @@ draw_pass_1 = SubResource("QuadMesh_6g81y")
 [node name="FrontMount" type="Node3D" parent="VisualRoot/Mounts" unique_id=212747148]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, -1.75)
 
+[node name="UpgradePreview" type="Node3D" parent="VisualRoot/Mounts/FrontMount" groups=["gameplay_only"]]
+script = ExtResource("35_uprev")
+
 [node name="SideMounts" type="Node3D" parent="VisualRoot/Mounts" unique_id=485963762]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+
+[node name="UpgradePreview" type="Node3D" parent="VisualRoot/Mounts/SideMounts" groups=["gameplay_only"]]
+script = ExtResource("35_uprev")
 
 [node name="RearMount" type="Node3D" parent="VisualRoot/Mounts" unique_id=1442927382]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 1.6)
 
+[node name="UpgradePreview" type="Node3D" parent="VisualRoot/Mounts/RearMount" groups=["gameplay_only"]]
+script = ExtResource("35_uprev")
+
 [node name="TankMount" type="Node3D" parent="VisualRoot/Mounts" unique_id=220365269]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 1.35)
+
+[node name="UpgradePreview" type="Node3D" parent="VisualRoot/Mounts/TankMount" groups=["gameplay_only"]]
+script = ExtResource("35_uprev")
 
 [node name="MainGun" type="Node3D" parent="VisualRoot" unique_id=1254856276 node_paths=PackedStringArray("muzzle", "muzzle_flash", "audio_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17057955, 0.95382863, -1.1029756)

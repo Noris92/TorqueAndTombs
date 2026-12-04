@@ -687,11 +687,8 @@ func refresh_attachments() -> void:
 					child.queue_free()
 		for point_name in PlayerData.attached_visuals:
 			var mount := mounts_root.get_node_or_null(NodePath(String(point_name)))
-			var path := String(PlayerData.attached_visuals[point_name])
-			if mount == null or not ResourceLoader.exists(path):
-				continue
-			var scene := load(path) as PackedScene
-			if scene == null:
+			var scene := PlayerData.get_attached_scene(String(point_name))
+			if mount == null or scene == null:
 				continue
 			var instance := scene.instantiate()
 			instance.set_meta("upgrade_visual", true)
