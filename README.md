@@ -73,7 +73,8 @@ then spend it in the Garage on weapons, engines, armor and tires.
 - **Combos:** drifts, air time (with a bonus for clean landings) and quick kills each add style points and +1 to the
   multiplier, up to x8. If you go 3.5 s without a new trick, the combo cashes in as scrap. Getting wrecked loses it.
   Combos only count during runs and the tutorial.
-- **Crates** smash on contact without slowing you down.
+- **Crates** smash on contact without slowing you down. Each room fills a random 1–3 of its 6 crate spots every run
+  (2–4 in the start room), so the crate layout changes from run to run.
 - **Utility tab:** Scrap Magnet (2 tiers, pull range 7 → 19 → 31 m) and Scrap Vacuum (auto-collects every piece of
   scrap in the room you're in).
 - **Targeting Computer** (shop, Weapons tab): the rocket pod swivels to fire wherever the mouse points, or the right

@@ -374,7 +374,7 @@ func _test_crate_touch() -> void:
 	var p: PlayerVehicle = ctx.player
 	var crate: Node3D = null
 	for node in (ctx.room as Node).get_children():
-		if node is LootCrate and (node as Node3D).position.x < 0.0:
+		if node is LootCrate:
 			crate = node
 	place(p, Vector3(crate.global_position.x, 0.3, crate.global_position.z + 12.0))
 	await frames(5)
@@ -390,6 +390,21 @@ func _test_crate_touch() -> void:
 	Input.action_release("accelerate")
 	check(not is_instance_valid(crate), "driving into a crate smashes it")
 	check(worst_drop < 0.1, "smashing a crate keeps your speed (worst frame drop %.0f%%)" % (worst_drop * 100.0))
+
+	var counts_ok := true
+	var layouts := {}
+	for _i in 15:
+		var room := (load("res://scenes/world/rooms/MazeRoomA.tscn") as PackedScene).instantiate() as BaseRoom
+		(ctx.world as Node).add_child(room)
+		var spots: Array[Vector3] = []
+		for node in room.get_children():
+			if node is LootCrate:
+				spots.append((node as Node3D).position.snapped(Vector3.ONE))
+		spots.sort()
+		counts_ok = counts_ok and spots.size() >= room.crate_count_min and spots.size() <= room.crate_count_max
+		layouts[str(spots)] = true
+		room.free()
+	check(counts_ok and layouts.size() >= 5, "crate count and spots change every run (%d layouts in 15 rooms)" % layouts.size())
 
 
 func _test_ambush() -> void:

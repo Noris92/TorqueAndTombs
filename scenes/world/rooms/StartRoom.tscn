@@ -3,13 +3,8 @@
 [ext_resource type="Script" path="res://scripts/world/BaseRoom.gd" id="1_sacc8"]
 [ext_resource type="ArrayMesh" path="res://models/rooms/StartRoom.tres" id="2_oeso7"]
 [ext_resource type="ArrayMesh" path="res://models/blocker.tres" id="3_y8rd3"]
-[ext_resource type="PackedScene" path="res://scenes/hazards/LootCrate.tscn" id="4_l8enf"]
-[ext_resource type="Script" path="res://scripts/hazards/LootCrate.gd" id="5_bi4ta"]
-[ext_resource type="PackedScene" path="res://scenes/hazards/ScrapPickup.tscn" id="6_2t1w1"]
-[ext_resource type="PackedScene" path="res://scenes/effects/CrateBreak.tscn" id="7_shtpx"]
-[ext_resource type="AudioStream" path="res://audio/crate.tres" id="8_rllby"]
-[ext_resource type="AudioStream" path="res://audio/hit.tres" id="9_myvc3"]
 [ext_resource type="PackedScene" path="res://scenes/world/props/Torch.tscn" id="10_a64r4"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/LootCrate.tscn" id="c_crate"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_4dcsa"]
 vertices = PackedVector3Array(-3.5, 0.5, 26, -2.75, 0.5, 27, 3, 0.5, 27, 3.75, 0.5, 26, 26, 0.5, 3.75, 27, 0.5, 3, 27, 0.5, -2.75, -27, 0.5, -2.75, -27, 0.5, 3, -25.75, 0.5, 3.75, -25.75, 0.5, -3.75, 3.75, 0.5, -25.75, 3, 0.5, -27, -2.75, 0.5, -27, -3.75, 0.5, -25.75, 26, 0.5, -3.5, 26, 0.5, -25.75, -25.75, 0.5, -25.75, -25.75, 0.5, 26, 26, 0.5, 26)
@@ -64,6 +59,9 @@ size = Vector3(48, 4, 48)
 
 [node name="StartRoom" type="Node3D" unique_id=1120397582]
 script = ExtResource("1_sacc8")
+crate_scene = ExtResource("c_crate")
+crate_count_min = 2
+crate_count_max = 4
 room_footprint = Vector2(56, 56)
 
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=1199684164]
@@ -188,42 +186,6 @@ outline_modulate = Color(0, 0, 0, 0.85)
 text = "TORQUE & TOMBS"
 font_size = 280
 
-[node name="LootCrate" type="RigidBody3D" parent="." unique_id=1920114567 instance=ExtResource("4_l8enf")]
-transform = Transform3D(0.9678878, 0, 0.25138247, 0, 1, 0, -0.25138247, 0, 0.9678878, -18.2, 0.7, -18.2)
-collision_layer = 64
-collision_mask = 69
-mass = 12.0
-script = ExtResource("5_bi4ta")
-scrap_value = 3
-scrap_pickup_scene = ExtResource("6_2t1w1")
-break_effect = ExtResource("7_shtpx")
-break_sound = ExtResource("8_rllby")
-hit_sound = ExtResource("9_myvc3")
-
-[node name="LootCrate2" type="RigidBody3D" parent="." unique_id=1603064825 instance=ExtResource("4_l8enf")]
-transform = Transform3D(0.9954873, 0, 0.0948951, 0, 1, 0, -0.0948951, 0, 0.9954873, 18.2, 0.7, 18.2)
-collision_layer = 64
-collision_mask = 69
-mass = 12.0
-script = ExtResource("5_bi4ta")
-scrap_value = 3
-scrap_pickup_scene = ExtResource("6_2t1w1")
-break_effect = ExtResource("7_shtpx")
-break_sound = ExtResource("8_rllby")
-hit_sound = ExtResource("9_myvc3")
-
-[node name="LootCrate3" type="RigidBody3D" parent="." unique_id=468258589 instance=ExtResource("4_l8enf")]
-transform = Transform3D(0.95126617, 0, 0.30837092, 0, 1, 0, -0.30837092, 0, 0.95126617, 20.3, 0.7, 16.1)
-collision_layer = 64
-collision_mask = 69
-mass = 12.0
-script = ExtResource("5_bi4ta")
-scrap_value = 3
-scrap_pickup_scene = ExtResource("6_2t1w1")
-break_effect = ExtResource("7_shtpx")
-break_sound = ExtResource("8_rllby")
-hit_sound = ExtResource("9_myvc3")
-
 [node name="Torch" type="Node3D" parent="." unique_id=157471216 instance=ExtResource("10_a64r4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 2.6, -26.95)
 
@@ -235,3 +197,23 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -14,
 
 [node name="Torch4" type="Node3D" parent="." unique_id=446380440 instance=ExtResource("10_a64r4")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 14, 1.3, 26.95)
+
+[node name="CrateSpots" type="Node3D" parent="."]
+
+[node name="Spot1" type="Marker3D" parent="CrateSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.2, 0.7, -18.2)
+
+[node name="Spot2" type="Marker3D" parent="CrateSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.2, 0.7, 18.2)
+
+[node name="Spot3" type="Marker3D" parent="CrateSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.7, 18)
+
+[node name="Spot4" type="Marker3D" parent="CrateSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.7, -18)
+
+[node name="Spot5" type="Marker3D" parent="CrateSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0.7, -8)
+
+[node name="Spot6" type="Marker3D" parent="CrateSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0.7, 8)
