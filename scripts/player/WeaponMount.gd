@@ -21,17 +21,29 @@ signal weapon_changed(weapon: WeaponResource)
 var _cooldown: float = 0.0
 var _owner_body: CollisionObject3D
 var _weapon_model: Node3D
+## The weapon model's "Base" node, which stays put while the mount turns (may be absent).
+var _static_base: Node3D
+var _static_base_rest: Transform3D
+## The mount's yaw as placed in the scene.
+var _rest_yaw: float = 0.0
 
 
 func _ready() -> void:
 	if muzzle == null:
 		muzzle = get_node_or_null("Muzzle") as Marker3D
 	_owner_body = _find_owner_body()
+	_rest_yaw = rotation.y
+	set_notify_local_transform(true)
 	refresh_weapon()
 
 
 func _physics_process(delta: float) -> void:
 	_cooldown = maxf(_cooldown - delta, 0.0)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_LOCAL_TRANSFORM_CHANGED:
+		_hold_base_still()
 
 
 func refresh_weapon() -> void:
@@ -108,10 +120,24 @@ func _update_weapon_model() -> void:
 	if _weapon_model != null:
 		_weapon_model.queue_free()
 		_weapon_model = null
+		_static_base = null
 	if weapon != null and weapon.model_scene != null:
 		_weapon_model = weapon.model_scene.instantiate() as Node3D
 		if _weapon_model != null:
 			add_child(_weapon_model)
+			_static_base = _weapon_model.get_node_or_null("Base") as Node3D
+			if _static_base != null:
+				_static_base_rest = _static_base.transform
+				_hold_base_still()
+
+
+## Undoes the mount's swivel on the model's base, so only the parts above it appear to turn.
+func _hold_base_still() -> void:
+	if _static_base == null:
+		return
+	var undo := Transform3D(Basis(Vector3.UP, _rest_yaw - rotation.y))
+	var model := _weapon_model.transform
+	_static_base.transform = model.affine_inverse() * undo * model * _static_base_rest
 
 
 func _find_owner_body() -> CollisionObject3D:

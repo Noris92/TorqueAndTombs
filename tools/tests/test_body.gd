@@ -819,8 +819,8 @@ func _test_weapons() -> void:
 	# Two equally good targets must not make the turret flicker.
 	PlayerData.unlocked_flags["auto_turret"] = true
 	p.refresh_attachments()
-	var left := _spawn_dummy(Vector3(-7, 0, -6))
-	var right := _spawn_dummy(Vector3(7, 0, -6))
+	var left := _spawn_dummy(Vector3(-7, 0, 8))
+	var right := _spawn_dummy(Vector3(7, 0, 8))
 	var changes := 0
 	var last: Node3D = null
 	for _i in 180:
@@ -829,12 +829,34 @@ func _test_weapons() -> void:
 			changes += 1
 			last = turret.current_target
 	check(changes == 1, "turret holds one of two equal targets (%d changes)" % changes)
+	var base := turret.find_child("Base", true, false) as Node3D
+	var base_forward := p.global_transform.basis.inverse() * -base.global_transform.basis.z
+	check(absf(turret.rotation.y) < PI - 0.3 and base_forward.angle_to(Vector3.BACK) < 0.01, "turret base stays still while the top turns")
 	check(left.current_health < 10000.0 or right.current_health < 10000.0, "turret fires on its own")
 	var other := right if last == left else left
 	last.queue_free()
 	await frames(2)
 	check(turret.current_target == other, "turret moves on as soon as its target dies")
 	other.queue_free()
+	await frames(2)
+
+	# The turret only covers the back of the truck.
+	var front := _spawn_dummy(Vector3(0, 0, -8))
+	await frames(30)
+	check(turret.current_target == null and front.current_health >= 10000.0, "turret ignores a target ahead")
+	front.queue_free()
+	var edge_left := _spawn_dummy(Vector3(-8, 0, -1))
+	await frames(60)
+	check(turret.current_target == edge_left, "turret covers a target just inside the arc")
+	edge_left.queue_free()
+	var edge_right := _spawn_dummy(Vector3(8, 0, -1))
+	var crossed_front := false
+	for _i in 90:
+		await frames(1)
+		if (-turret.transform.basis.z).z < -0.5:
+			crossed_front = true
+	check(turret.current_target == edge_right and not crossed_front, "turret swings between sides around the back")
+	edge_right.queue_free()
 	await frames(2)
 
 	var origin := Vector3.ZERO

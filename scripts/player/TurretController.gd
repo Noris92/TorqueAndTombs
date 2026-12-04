@@ -2,11 +2,13 @@ class_name TurretController
 extends WeaponMount
 ## Auto-targeting roof turret, a shop upgrade. Picks a visible hostile
 ## with TargetSelector, turns toward it at a limited rate, leads its movement and fires once
-## lined up.
+## lined up. It only covers an arc around its resting yaw (the back of the truck).
 
 ## PlayerData flag that installs the turret. Empty = always installed.
 @export var enabled_flag: String = "auto_turret"
 @export var detection_area: Area3D
+## How far the turret can swing to either side of its resting yaw, degrees. Targets outside are ignored.
+@export_range(0.0, 180.0) var arc_limit_degrees: float = 115.0
 @export var target_groups: Array[String] = ["enemies"]
 ## Only shot at when there is no hostile, and only if enabled in Options.
 @export var breakable_group: String = "breakable"
@@ -17,7 +19,7 @@ extends WeaponMount
 @export_flags_3d_physics var line_of_sight_mask: int = 1
 ## Seconds between target re-evaluations.
 @export var retarget_interval: float = 0.2
-## How fast the turret swings back to face forward with no target, radians/second.
+## How fast the turret swings back to its resting yaw (as placed in the scene) with no target, radians/second.
 @export var idle_return_speed: float = 3.0
 @export var aim_height_offset: float = 0.5
 
@@ -63,20 +65,15 @@ func _physics_process(delta: float) -> void:
 
 	var turn_speed: float = weapon.turn_speed if weapon != null else 4.0
 	if current_target == null:
-		rotation.y = rotate_toward(rotation.y, 0.0, idle_return_speed * delta)
+		_turn_toward(0.0, idle_return_speed * delta)
 		return
 
 	var aim_point := get_aim_point(current_target)
-	# Work in the parent's space so the turret tracks correctly while the chassis tilts.
-	var local_direction := aim_point - global_position
-	var parent_node := get_parent() as Node3D
-	if parent_node != null:
-		local_direction = parent_node.global_transform.basis.inverse() * local_direction
-	rotation.y = rotate_toward(rotation.y, atan2(-local_direction.x, -local_direction.z), turn_speed * delta)
+	_turn_toward(_yaw_offset_to(aim_point), turn_speed * delta)
 
 	var vehicle := _owner_body as PlayerVehicle
 	var can_act := vehicle == null or not (vehicle.controls_locked or vehicle.is_wrecked)
-	if auto_fire and can_act and _is_aimed_at(aim_point):
+	if auto_fire and can_act and is_in_arc(aim_point) and _is_aimed_at(aim_point):
 		fire((aim_point - get_shot_origin()).normalized())
 
 
@@ -90,6 +87,33 @@ func get_aim_point(target: Node3D) -> Vector3:
 	return TargetSelector.lead_point(get_shot_origin(), point, motion, weapon.projectile_speed)
 
 
+## Whether a world position lies inside the arc the turret covers.
+func is_in_arc(point: Vector3) -> bool:
+	return absf(_yaw_offset_to(point)) <= deg_to_rad(arc_limit_degrees)
+
+
+## Yaw from the resting direction to a world position, radians in -PI..PI.
+func _yaw_offset_to(point: Vector3) -> float:
+	# Work in the parent's space so the turret tracks correctly while the chassis tilts.
+	var local_direction := point - global_position
+	var parent_node := get_parent() as Node3D
+	if parent_node != null:
+		local_direction = parent_node.global_transform.basis.inverse() * local_direction
+	return wrapf(atan2(-local_direction.x, -local_direction.z) - _rest_yaw, -PI, PI)
+
+
+func _get_yaw_offset() -> float:
+	return wrapf(rotation.y - _rest_yaw, -PI, PI)
+
+
+## Swings toward a yaw offset, clamped to the arc. Interpolating the offset linearly (not the
+## shortest angle) keeps the barrel from cutting across the uncovered side.
+func _turn_toward(offset: float, step: float) -> void:
+	var limit := deg_to_rad(arc_limit_degrees)
+	var next := move_toward(_get_yaw_offset(), clampf(offset, -limit, limit), step)
+	rotation.y = wrapf(_rest_yaw + next, -PI, PI)
+
+
 func _pick_target() -> Node3D:
 	var scores := _score_candidates(false)
 	if scores.is_empty() and OptionsMenu.target_breakables_enabled:
@@ -100,8 +124,6 @@ func _pick_target() -> Node3D:
 func _score_candidates(breakables: bool) -> Dictionary:
 	var scores := {}
 	var reach: float = weapon.detection_range if weapon != null else 15.0
-	var forward := -global_transform.basis.z
-	forward.y = 0.0
 	for candidate in _candidates.duplicate():
 		if not is_instance_valid(candidate):
 			_candidates.erase(candidate)
@@ -113,7 +135,8 @@ func _score_candidates(breakables: bool) -> Dictionary:
 		if offset.length() > reach or (require_line_of_sight and not _has_line_of_sight(candidate)):
 			continue
 		var threat := 1.0 if candidate.has_method("is_winding_up") and candidate.is_winding_up() else 0.0
-		scores[candidate] = selector.score(offset.length(), reach, forward.angle_to(offset), threat)
+		var turn := absf(_yaw_offset_to(candidate.global_position) - _get_yaw_offset())
+		scores[candidate] = selector.score(offset.length(), reach, turn, threat)
 	return scores
 
 
@@ -128,6 +151,8 @@ func _is_valid_target(node: Node3D) -> bool:
 	if not is_instance_valid(node) or not node.is_inside_tree() or node.is_queued_for_deletion():
 		return false
 	if node.has_method("is_alive") and not node.is_alive():
+		return false
+	if not is_in_arc(node.global_position):
 		return false
 	if not _is_breakable_only(node):
 		return true

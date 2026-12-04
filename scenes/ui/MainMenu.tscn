@@ -165,10 +165,10 @@ transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822
 mesh = ExtResource("20_sd5vx")
 
 [node name="AutocannonModel" type="Node3D" parent="Backdrop/SubViewport/Showcase/Buggy" unique_id=1295434191 instance=ExtResource("21_y07tk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -0.95)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17057955, 0.95382863, -1.1029756)
 
 [node name="RocketPodModel" type="Node3D" parent="Backdrop/SubViewport/Showcase/Buggy" unique_id=1378165831 instance=ExtResource("22_60vo7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.029613912, 1.3122622, 0)
 
 [node name="KeyLight" type="OmniLight3D" parent="Backdrop/SubViewport/Showcase" unique_id=197429268]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 3, 2.5)

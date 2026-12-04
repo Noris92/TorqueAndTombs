@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bdlcj8txgovsu"]
 
-[ext_resource type="Script" path="res://scripts/player/PlayerVehicle.gd" id="1_mav0p"]
+[ext_resource type="Script" uid="uid://d06ykmhb8m5g2" path="res://scripts/player/PlayerVehicle.gd" id="1_mav0p"]
 [ext_resource type="PackedScene" path="res://scenes/effects/BigExplosion.tscn" id="2_hcaa8"]
 [ext_resource type="ArrayMesh" path="res://assets/derived/player/truck_body.res" id="3_smot3"]
 [ext_resource type="ArrayMesh" path="res://assets/derived/player/snorkel.res" id="4_ff0jf"]
@@ -20,16 +20,17 @@
 [ext_resource type="ArrayMesh" path="res://assets/derived/player/rear_tire_001.res" id="18_a8352"]
 [ext_resource type="Material" path="res://materials/particle.tres" id="19_wp10n"]
 [ext_resource type="Material" path="res://materials/particle_glow.tres" id="20_ghdvp"]
-[ext_resource type="Script" path="res://scripts/player/MainGun.gd" id="21_0nnl0"]
+[ext_resource type="Script" uid="uid://dvd1drhnwyxap" path="res://scripts/player/MainGun.gd" id="21_0nnl0"]
 [ext_resource type="Resource" path="res://data/weapons/autocannon.tres" id="22_8n4a1"]
-[ext_resource type="Texture2D" path="res://assets/kenney_icons/target.png" id="23_3kkqk"]
-[ext_resource type="AudioStream" path="res://assets/kenney_audio/laserSmall_001.ogg" id="24_dhmlj"]
-[ext_resource type="Script" path="res://scripts/player/RocketLauncher.gd" id="25_on3hn"]
+[ext_resource type="Texture2D" uid="uid://dq6xx7uyhjv3p" path="res://assets/kenney_icons/target.png" id="23_3kkqk"]
+[ext_resource type="AudioStream" uid="uid://cg7vas0yqsql" path="res://assets/kenney_audio/laserSmall_001.ogg" id="24_dhmlj"]
+[ext_resource type="Script" uid="uid://deso3whi6r8jl" path="res://scripts/player/RocketLauncher.gd" id="25_on3hn"]
 [ext_resource type="Resource" path="res://data/weapons/rocket_pod.tres" id="26_wu3ir"]
-[ext_resource type="AudioStream" path="res://assets/kenney_audio/thrusterFire_000.ogg" id="27_hyq4t"]
-[ext_resource type="Script" path="res://scripts/player/TurretController.gd" id="28_70ivp"]
+[ext_resource type="AudioStream" uid="uid://v4vvb4wlvvgh" path="res://assets/kenney_audio/thrusterFire_000.ogg" id="27_hyq4t"]
+[ext_resource type="Script" uid="uid://syqi1o2dmjxn" path="res://scripts/player/TurretController.gd" id="28_70ivp"]
 [ext_resource type="Resource" path="res://data/weapons/auto_turret.tres" id="29_0ugbg"]
 [ext_resource type="AudioStream" path="res://assets/derived/audio/engine_loop.res" id="30_8j7bm"]
+[ext_resource type="Script" uid="uid://cwujdtha0a82k" path="res://scripts/player/WeaponPreview.gd" id="31_wprev"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_xbv7t"]
 size = Vector3(1.9, 1, 3.3)
@@ -406,7 +407,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 1.6)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 1.35)
 
 [node name="MainGun" type="Node3D" parent="VisualRoot" unique_id=1254856276 node_paths=PackedStringArray("muzzle", "muzzle_flash", "audio_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -0.95)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17057955, 0.95382863, -1.1029756)
 script = ExtResource("21_0nnl0")
 weapon = ExtResource("22_8n4a1")
 slot_name = "main"
@@ -444,8 +445,11 @@ unit_size = 12.0
 max_distance = 70.0
 bus = &"SFX"
 
+[node name="WeaponPreview" type="Node3D" parent="VisualRoot/MainGun" unique_id=1672476988]
+script = ExtResource("31_wprev")
+
 [node name="RocketLauncher" type="Node3D" parent="VisualRoot" unique_id=1157858173 node_paths=PackedStringArray("muzzle", "audio_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.029613912, 1.3122622, 0)
 script = ExtResource("25_on3hn")
 fire_action = &"fire_rocket"
 hold_to_fire = false
@@ -464,8 +468,11 @@ unit_size = 12.0
 max_distance = 70.0
 bus = &"SFX"
 
+[node name="WeaponPreview" type="Node3D" parent="VisualRoot/RocketLauncher" unique_id=563837198]
+script = ExtResource("31_wprev")
+
 [node name="RoofTurret" type="Node3D" parent="VisualRoot" unique_id=1942466568 node_paths=PackedStringArray("detection_area", "muzzle", "muzzle_flash", "audio_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 1.15)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.806006, 1.15)
 script = ExtResource("28_70ivp")
 detection_area = NodePath("DetectionArea")
 weapon = ExtResource("29_0ugbg")
@@ -500,6 +507,9 @@ volume_db = -11.0
 unit_size = 12.0
 max_distance = 70.0
 bus = &"SFX"
+
+[node name="WeaponPreview" type="Node3D" parent="VisualRoot/RoofTurret" unique_id=942217583]
+script = ExtResource("31_wprev")
 
 [node name="EngineAudio" type="AudioStreamPlayer3D" parent="." unique_id=183895736]
 stream = ExtResource("30_8j7bm")

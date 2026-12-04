@@ -375,8 +375,10 @@ func _build_main_menu() -> void:
 	var front: Array[Node3D] = []
 	var rear: Array[Node3D] = []
 	_player_model(buggy, front, rear)
-	instance("autocannon_model", buggy, Vector3(0, 1.05, -0.95))
-	instance("rocket_pod_model", buggy, Vector3(0, 1.5, 0.0))
+	var car: Node = (scenes["PlayerVehicle"] as PackedScene).instantiate()
+	instance("autocannon_model", buggy, (car.get_node("VisualRoot/MainGun") as Node3D).position)
+	instance("rocket_pod_model", buggy, (car.get_node("VisualRoot/RocketLauncher") as Node3D).position)
+	car.free()
 	omni(stage, Vector3(5.5, 3.0, 2.5), Color(1.0, 0.6, 0.3), 4.0, 12.0, "KeyLight")
 	omni(stage, Vector3(-1.0, 2.5, -3.0), Color(0.3, 0.7, 1.0), 3.0, 10.0, "RimLight")
 	instance("Torch", stage, Vector3(-0.5, 1.5, -4.2))

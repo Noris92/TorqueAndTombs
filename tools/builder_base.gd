@@ -83,6 +83,25 @@ func save_scene(root: Node, path: String, key: String = "") -> PackedScene:
 	return loaded
 
 
+## Copies hand-placed transforms from the scene already saved at `path` onto the freshly built
+## `root`, so tweaks made in the editor survive a rebuild. `node_paths` are relative to the
+## root ("." is the root itself). Nodes the saved scene lacks keep the builder's values.
+func keep_transforms(root: Node, path: String, node_paths: Array) -> void:
+	if not ResourceLoader.exists(path):
+		return
+	var packed := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as PackedScene
+	if packed == null:
+		fail("Could not read placements from %s" % path)
+		return
+	var saved := packed.instantiate()
+	for node_path in node_paths:
+		var from := saved.get_node_or_null(node_path) as Node3D
+		var to := root.get_node_or_null(node_path) as Node3D
+		if from != null and to != null:
+			to.transform = from.transform
+	saved.free()
+
+
 func _assign_owners(node: Node, owner_node: Node) -> void:
 	for child in node.get_children():
 		child.owner = owner_node

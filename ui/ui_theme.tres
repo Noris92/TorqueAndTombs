@@ -1,10 +1,10 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" format=3 uid="uid://bdtq8aa4gjewk"]
 
-[ext_resource type="Texture2D" path="res://assets/kenney_ui/grey_button_rectangle_flat.png" id="1_cnyj1"]
-[ext_resource type="Texture2D" path="res://assets/kenney_ui/yellow_button_rectangle_depth_flat.png" id="2_kbk24"]
-[ext_resource type="Texture2D" path="res://assets/kenney_ui/grey_button_rectangle_depth_flat.png" id="3_mbvn8"]
-[ext_resource type="Texture2D" path="res://assets/kenney_ui/yellow_button_rectangle_flat.png" id="4_o52aa"]
-[ext_resource type="FontFile" path="res://assets/kenney_ui/kenney_future_narrow.ttf" id="5_t73vd"]
+[ext_resource type="Texture2D" uid="uid://be0cwkriiuqy1" path="res://assets/kenney_ui/grey_button_rectangle_flat.png" id="1_cnyj1"]
+[ext_resource type="Texture2D" uid="uid://bo2kb708slnb7" path="res://assets/kenney_ui/yellow_button_rectangle_depth_flat.png" id="2_kbk24"]
+[ext_resource type="Texture2D" uid="uid://ddavi0k1p43iw" path="res://assets/kenney_ui/grey_button_rectangle_depth_flat.png" id="3_mbvn8"]
+[ext_resource type="Texture2D" uid="uid://titmkbg72yna" path="res://assets/kenney_ui/yellow_button_rectangle_flat.png" id="4_o52aa"]
+[ext_resource type="FontFile" uid="uid://ctinafv3xs4mw" path="res://assets/kenney_ui/kenney_future_narrow.ttf" id="5_t73vd"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_0vwqq"]
 content_margin_left = 10.0

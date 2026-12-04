@@ -3,6 +3,8 @@ extends SceneTree
 ## Run from the project folder:
 ##   Godot_v4.x_console.exe --headless --path . -s res://tools/build.gd
 ## WARNING: this overwrites scenes/, models/, materials/, audio/, data/ and ui/.
+## Exception: the car's mount and muzzle transforms and each weapon model's root transform
+## are read from the saved scenes and kept.
 
 func _init() -> void:
 	# Wait one frame so the PlayerData / GameManager autoloads exist before game scripts compile.

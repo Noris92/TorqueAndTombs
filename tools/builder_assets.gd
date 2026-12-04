@@ -424,12 +424,15 @@ func _build_teleporter() -> void:
 
 func build_weapons() -> void:
 	print("Weapons")
-	for entry in [["autocannon", "GatelngGunTurret", 0.28], ["twin_cannon", "GunCannonTurret", 0.24],
-			["rocket_pod", "MissileTurret", 0.23], ["auto_turret", "PlasmaTurret", 0.28]]:
+	# [key, pack model, scale, keeps a stationary base (ground plate and pedestal)]
+	for entry in [["autocannon", "GatelngGunTurret", 0.28, false], ["twin_cannon", "GunCannonTurret", 0.24, false],
+			["rocket_pod", "MissileTurret", 0.23, false], ["auto_turret", "PlasmaTurret", 0.28, true]]:
 		var node_name: String = entry[0].to_pascal_case() + "Model"
 		var model := node3d(node_name)
-		_turret_head(model, TURRETS + entry[1] + ".glb", entry[0], entry[2])
-		save_scene(model, "res://scenes/weapons/%s.tscn" % node_name, entry[0] + "_model")
+		_turret(model, TURRETS + entry[1] + ".glb", entry[0], entry[2], entry[3])
+		var model_path := "res://scenes/weapons/%s.tscn" % node_name
+		keep_transforms(model, model_path, ["."])
+		save_scene(model, model_path, entry[0] + "_model")
 
 	var autocannon := WeaponResource.new()
 	set_props(autocannon, {"weapon_name": "Autocannon", "projectile_scene": scenes["Bullet"], "damage": 10.0, "fire_rate": 4.0,
@@ -518,6 +521,8 @@ func build_player() -> void:
 	var turret := TurretController.new()
 	turret.name = "RoofTurret"
 	turret.position = Vector3(0, 1.1, 1.15)
+	# Rests facing backward; its firing arc is centred on this yaw.
+	turret.rotation.y = PI
 	visual.add_child(turret)
 	var muzzle := marker("Muzzle", turret, Vector3(0, 0.5, -0.7))
 	var flash := _muzzle_flash(muzzle)
@@ -528,10 +533,23 @@ func build_player() -> void:
 	set_props(turret, {"weapon": scenes["weapon_auto_turret"], "muzzle": muzzle, "muzzle_flash": flash,
 		"audio_player": audio3d(turret, "FireSound", sounds["shoot"], -11.0), "detection_area": detection})
 
+	for mount in [gun, launcher, turret]:
+		var preview := WeaponPreview.new()
+		preview.name = "WeaponPreview"
+		mount.add_child(preview)
+
 	var engine := audio3d(root, "EngineAudio", sounds["engine"], -16.0)
 	set_props(root, {"visual_root": visual, "mounts_root": mounts, "drift_particles": drift, "spark_particles": sparks, "boost_particles": boost,
 		"engine_audio": engine, "front_wheels": front, "rear_wheels": rear, "wheel_radius": 0.36, "death_effect": scenes["BigExplosion"]})
-	save_scene(root, "res://scenes/player/PlayerVehicle.tscn", "PlayerVehicle")
+	var player_path := "res://scenes/player/PlayerVehicle.tscn"
+	var placed: Array = []
+	for mount in mounts.get_children():
+		placed.append(root.get_path_to(mount))
+	for mount in [gun, launcher, turret]:
+		placed.append(root.get_path_to(mount))
+		placed.append(root.get_path_to(mount.get_node("Muzzle")))
+	keep_transforms(root, player_path, placed)
+	save_scene(root, player_path, "PlayerVehicle")
 
 
 ## The player's truck: body meshes under "Body", each wheel under its own pivot so it can spin.
@@ -565,19 +583,30 @@ func _player_model(visual: Node3D, front: Array[Node3D], rear: Array[Node3D]) ->
 		fail("player model: no front/rear wheels found")
 
 
-## A turret from the pack without its ground base, standing on the weapon mount.
-func _turret_head(parent: Node3D, path: String, folder: String, scale: float) -> void:
+## A turret from the pack standing on the weapon mount. With `has_base`, the ground plate and the
+## pedestal go under a "Base" node that stays still while the mount turns; otherwise the plate is omitted.
+func _turret(parent: Node3D, path: String, folder: String, scale: float, has_base: bool) -> void:
 	var parts: Array[Dictionary] = []
 	for part in ModelImport.parts(path):
-		if not String(part["name"]).begins_with("Base"):
+		if has_base or not String(part["name"]).begins_with("Base"):
 			parts.append(part)
 	var box := ModelImport.bounds(parts)
 	# Centre on the model's own turning axis, not on the box, which a long barrel pulls forward.
 	var basis := ModelImport.TURN.scaled(Vector3.ONE * scale)
 	var fitted := Transform3D(basis, -(basis * Vector3(0.0, box.position.y, 0.0)))
+	var base: Node3D = node3d("Base", parent) if has_base else null
 	for part in parts:
-		var piece := mesh_node(part["name"], ModelImport.save_part(part["mesh"], folder, part["name"]), parent)
-		piece.transform = fitted * (part["xform"] as Transform3D)
+		var part_name := String(part["name"])
+		var mesh: Mesh = part["mesh"]
+		var xform := fitted * (part["xform"] as Transform3D)
+		var holder: Node3D = base if has_base and part_name.begins_with("Base") else parent
+		if has_base and part_name.begins_with("Middle"):
+			var split := ModelImport.split_lowest(mesh, xform)
+			mesh = split[1]
+			var pedestal := mesh_node("Pedestal", ModelImport.save_part(split[0], folder, "Pedestal"), base)
+			pedestal.transform = xform
+		var piece := mesh_node(part_name, ModelImport.save_part(mesh, folder, part_name), holder)
+		piece.transform = xform
 
 
 # --------------------------------------------------------------------------

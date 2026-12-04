@@ -432,7 +432,7 @@ Right-click in the FileSystem > **New Resource...** and pick the class.
 | `autocannon.tres` | Bullet.tscn | 10 | 4    | 40 | 0 | – |
 | `rocket_pod.tres` | Rocket.tscn | 35 | 0.83 | 30 | 4 | – |
 | `twin_cannon.tres` (unlock) | Bullet.tscn | 7 | 5 | 45 | 0 | – (projectiles_per_shot 2, spread 3) |
-| `auto_turret.tres` | Bullet.tscn | 6 | 3 | 45 | 0 | 15 (turn_speed 4 rad/s) |
+| `auto_turret.tres` | Bullet.tscn | 6 | 3 | 45 | 0 | 15 (turn_speed 4 rad/s, arc ±115° from the rear, set on RoofTurret) |
 
 **Upgrades** (`res://data/upgrades/`, these appear in the shop automatically)
 

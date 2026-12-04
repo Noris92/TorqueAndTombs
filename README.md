@@ -62,7 +62,7 @@ then spend it in the Garage on weapons, engines, armor and tires.
   scrap in the room you're in).
 - **Weapons** (shop, Weapons tab): the main gun fires forward, with light aim assist (can be turned off in Options).
   The **Gunner Rig** lets you aim it and the rockets with the mouse or right stick. The **Auto Turret** picks and
-  shoots nearby enemies on its own. The **Twin Cannon** replaces the main gun.
+  shoots nearby enemies behind and beside you (up to 115° either side of straight back). Its base plate and pedestal stay still while the top turns. The **Twin Cannon** replaces the main gun.
 - **Drifting:** hold a drift for 0.6 s for a small burst on release, 1.4 s for a big one. Tyre sparks turn blue, then
   orange. Steer into the slide to tighten it, counter-steer to widen it.
 - Reach the exit teleporter to bank your scrap and get a bonus. If you're wrecked you lose half of the scrap you found
