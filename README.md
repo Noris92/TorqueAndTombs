@@ -50,7 +50,8 @@ then spend it in the Garage on weapons, engines, armor and tires.
   defeated and damage taken, plus a score and your best score. Faster and deeper runs score more.
 - **Economy:** a normal run earns roughly 150–200 scrap, enough for one or two upgrades (tier 1 costs 50–180, and each
   tier costs 1.5× the last). Treasure vaults are rare side rooms (about one run in three) with gold crates and loose
-  scrap worth about 130, i.e. an extra upgrade or two.
+  scrap worth about 130, i.e. an extra upgrade or two. Every other branch dead end swaps its crates for gold crates,
+  so exploring a side branch always pays.
 - **Gauntlet rooms** sit on straight stretches of the path. A 15 m lava or spike trench splits the room, and the only
   way across is the boost pad and ramp in front of the entry door. They're one-way, like the rest of the run.
 - **Bosses:** each run's exit is guarded by one of three bosses at random, never the same one twice in a row:

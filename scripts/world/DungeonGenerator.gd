@@ -32,6 +32,8 @@ const NO_CELL: Vector2i = Vector2i(1 << 30, 1 << 30)
 @export var gauntlet_east_scenes: Array[PackedScene] = []
 @export var gauntlet_west_scenes: Array[PackedScene] = []
 @export var door_scene: PackedScene
+## Replaces the loot crates of branch dead ends that aren't treasure vaults.
+@export var dead_end_crate_scene: PackedScene
 
 @export_group("Layout")
 ## Distance between room centers. Rooms should be designed to fit inside one cell.
@@ -72,6 +74,7 @@ var _links: Array = []              # [from_cell: Vector2i, to_cell: Vector2i], 
 var _room_by_cell: Dictionary = {}  # Vector2i -> BaseRoom
 var _gauntlet_heading: Dictionary = {}  # Vector2i -> travel direction through that gauntlet
 var _path_progress: Dictionary = {}  # Vector2i -> 0 at the start .. 1 at the exit
+var _dead_ends: Dictionary = {}  # Vector2i -> true for branch ends that aren't treasure vaults
 var _rng := RandomNumberGenerator.new()
 var _rooms_root: Node3D
 var _doors_root: Node3D
@@ -168,6 +171,7 @@ func _build_layout() -> bool:
 		path.append(next)
 	_layout[path[path.size() - 1]] = RoomKind.EXIT
 	_path_progress.clear()
+	_dead_ends.clear()
 	for i in path.size():
 		_path_progress[path[i]] = float(i) / (path.size() - 1)
 
@@ -210,7 +214,8 @@ func _build_layout() -> bool:
 		for _b in get_branch_count(depth_level):
 			if branch_origins.is_empty():
 				break
-			var current := branch_origins[_rng.randi_range(0, branch_origins.size() - 1)]
+			var origin := branch_origins[_rng.randi_range(0, branch_origins.size() - 1)]
+			var current := origin
 			for step in branch_length:
 				var next := _random_free_neighbor(current)
 				if next == NO_CELL:
@@ -221,6 +226,8 @@ func _build_layout() -> bool:
 				_links.append([current, next])
 				_path_progress[next] = _path_progress[current]
 				current = next
+			if current != origin and _layout[current] != RoomKind.TREASURE:
+				_dead_ends[current] = true
 	return true
 
 
@@ -294,7 +301,21 @@ func _instantiate_rooms() -> void:
 		var combat_room := room as ArenaRoom
 		if combat_room != null and combat_room.wave_spawner != null:
 			combat_room.wave_spawner.budget_bonus = path_end_budget_bonus * _path_progress.get(cell, 0.0)
+		if _dead_ends.has(cell) and dead_end_crate_scene != null:
+			_upgrade_crates(room)
 		_room_by_cell[cell] = room
+
+
+func _upgrade_crates(room: BaseRoom) -> void:
+	if room is ArenaRoom:
+		(room as ArenaRoom).reward_crate_scene = dead_end_crate_scene
+	for child in room.get_children():
+		if child is LootCrate:
+			var crate := dead_end_crate_scene.instantiate() as Node3D
+			crate.transform = (child as Node3D).transform
+			room.remove_child(child)
+			child.queue_free()
+			room.add_child(crate)
 
 
 func _pick_scene(kind: RoomKind, cell: Vector2i) -> PackedScene:
