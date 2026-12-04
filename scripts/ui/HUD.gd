@@ -19,6 +19,8 @@ extends CanvasLayer
 @export var combo_label: Label
 @export var combo_detail_label: Label
 @export var combo_bar: Range
+@export var combo_banked_color: Color = Color(1.0, 0.85, 0.3)
+@export var combo_dropped_color: Color = Color(1.0, 0.35, 0.3)
 
 var _player: PlayerVehicle
 var _player_search_timer: float = 0.0
@@ -153,11 +155,11 @@ func _on_combo_timer_changed(time_left: float, window: float) -> void:
 
 
 func _on_combo_banked(scrap: int, multiplier: int) -> void:
-	_finish_combo("BANKED  +%d scrap" % scrap, "x%d COMBO" % multiplier, Color(1.0, 0.85, 0.3))
+	_finish_combo("BANKED  +%d scrap" % scrap, "x%d COMBO" % multiplier, combo_banked_color)
 
 
 func _on_combo_dropped() -> void:
-	_finish_combo("COMBO LOST", "WRECKED", Color(1.0, 0.35, 0.3))
+	_finish_combo("COMBO LOST", "WRECKED", combo_dropped_color)
 
 
 func _finish_combo(detail: String, title: String, color: Color) -> void:

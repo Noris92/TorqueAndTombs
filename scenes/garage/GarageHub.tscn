@@ -4,8 +4,6 @@
 [ext_resource type="PackedScene" path="res://scenes/player/PlayerVehicle.tscn" id="2_rldjd"]
 [ext_resource type="PackedScene" path="res://scenes/effects/Sparkle.tscn" id="3_vypow"]
 [ext_resource type="PackedScene" path="res://scenes/world/Teleporter.tscn" id="4_q56dv"]
-[ext_resource type="Script" path="res://scripts/world/Teleporter.gd" id="5_l5yeh"]
-[ext_resource type="AudioStream" path="res://assets/kenney_audio/forceField_000.ogg" id="6_y0dsj"]
 [ext_resource type="PackedScene" path="res://assets/kaykit_dungeon/floor_tile_large.gltf" id="7_jwij6"]
 [ext_resource type="PackedScene" path="res://assets/kaykit_dungeon/floor_tile_large_rocks.gltf" id="8_6h3be"]
 [ext_resource type="PackedScene" path="res://assets/kaykit_dungeon/floor_foundation_allsides.gltf" id="9_24pbh"]
@@ -20,16 +18,10 @@
 [ext_resource type="PackedScene" path="res://assets/kaykit_dungeon/box_small.gltf" id="18_gv6ct"]
 [ext_resource type="Script" path="res://scripts/player/IsometricCamera.gd" id="19_qo5ky"]
 [ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="20_nefsy"]
-[ext_resource type="Script" path="res://scripts/ui/HUD.gd" id="21_wihkr"]
 [ext_resource type="Theme" path="res://ui/ui_theme.tres" id="22_374i6"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ShopUI.tscn" id="23_sya5k"]
-[ext_resource type="Script" path="res://scripts/ui/ShopUI.gd" id="24_t20e8"]
-[ext_resource type="AudioStream" path="res://assets/kenney_audio/confirmation_002.ogg" id="25_u87p1"]
-[ext_resource type="AudioStream" path="res://assets/kenney_audio/error_004.ogg" id="26_pohd0"]
 [ext_resource type="PackedScene" path="res://scenes/ui/RunSummary.tscn" id="27_nr5w4"]
-[ext_resource type="Script" path="res://scripts/ui/RunSummary.gd" id="28_bgxs7"]
 [ext_resource type="PackedScene" path="res://scenes/ui/PauseMenu.tscn" id="29_u80by"]
-[ext_resource type="Script" path="res://scripts/ui/PauseMenu.gd" id="30_f1dxa"]
 
 [sub_resource type="Environment" id="Environment_a15ck"]
 background_mode = 1
@@ -380,12 +372,7 @@ mesh = SubResource("BoxMesh_culbo")
 
 [node name="StartRunTeleporter" type="Area3D" parent="." unique_id=1833439530 instance=ExtResource("4_q56dv")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 0)
-collision_layer = 32
-collision_mask = 2
-script = ExtResource("5_l5yeh")
 destination = 1
-activate_sound = ExtResource("6_y0dsj")
-teleport_sound = ExtResource("6_y0dsj")
 activate_message = ""
 
 [node name="Label3D3" type="Label3D" parent="." unique_id=1817763178]
@@ -792,20 +779,7 @@ current = true
 fov = 55.0
 script = ExtResource("19_qo5ky")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1398067756 node_paths=PackedStringArray("health_bar", "health_label", "boost_bar", "scrap_label", "speed_label", "message_label", "drift_label", "weapon_label", "combo_panel", "combo_label", "combo_detail_label", "combo_bar") instance=ExtResource("20_nefsy")]
-script = ExtResource("21_wihkr")
-health_bar = NodePath("Root/Stats/Rows/HULLRow/Bar")
-health_label = NodePath("Root/Stats/Rows/HULLRow/Value")
-boost_bar = NodePath("Root/Stats/Rows/NITRORow/Bar")
-scrap_label = NodePath("Root/ScrapPanel/ScrapLabel")
-speed_label = NodePath("Root/SpeedLabel")
-message_label = NodePath("Root/MessageLabel")
-drift_label = NodePath("Root/Stats/Rows/DriftLabel")
-weapon_label = NodePath("Root/Stats/Rows/WeaponLabel")
-combo_panel = NodePath("Root/ComboPanel")
-combo_label = NodePath("Root/ComboPanel/VBox/ComboLabel")
-combo_detail_label = NodePath("Root/ComboPanel/VBox/ComboDetail")
-combo_bar = NodePath("Root/ComboPanel/VBox/ComboBar")
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1398067756 instance=ExtResource("20_nefsy")]
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=1782883228]
 
@@ -826,40 +800,10 @@ layout_mode = 2
 text = "Park in the bay or press F to open the shop  (TAB anywhere)"
 horizontal_alignment = 1
 
-[node name="ShopUI" type="Control" parent="UI" unique_id=178264212 node_paths=PackedStringArray("tab_container", "scrap_label", "feedback_label", "close_button", "ui_audio_player") instance=ExtResource("23_sya5k")]
-layout_mode = 3
+[node name="ShopUI" type="Control" parent="UI" unique_id=178264212 instance=ExtResource("23_sya5k")]
 anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-theme = ExtResource("22_374i6")
-script = ExtResource("24_t20e8")
-tab_container = NodePath("Center/Panel/VBox/Tabs")
-scrap_label = NodePath("Center/Panel/VBox/Header/ScrapLabel")
-feedback_label = NodePath("Center/Panel/VBox/Footer/FeedbackLabel")
-close_button = NodePath("Center/Panel/VBox/Footer/CloseButton")
-ui_audio_player = NodePath("UIAudio")
-purchase_sound = ExtResource("25_u87p1")
-error_sound = ExtResource("26_pohd0")
 
-[node name="RunSummary" type="Control" parent="UI" unique_id=1695219105 node_paths=PackedStringArray("title_label", "subtitle_label", "stats_grid", "score_label", "best_label", "continue_button") instance=ExtResource("27_nr5w4")]
-layout_mode = 3
+[node name="RunSummary" type="Control" parent="UI" unique_id=1695219105 instance=ExtResource("27_nr5w4")]
 anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-theme = ExtResource("22_374i6")
-script = ExtResource("28_bgxs7")
-title_label = NodePath("Center/Panel/VBox/Title")
-subtitle_label = NodePath("Center/Panel/VBox/Subtitle")
-stats_grid = NodePath("Center/Panel/VBox/Stats")
-score_label = NodePath("Center/Panel/VBox/Score")
-best_label = NodePath("Center/Panel/VBox/Best")
-continue_button = NodePath("Center/Panel/VBox/ContinueButton")
 
-[node name="PauseMenu" type="CanvasLayer" parent="." unique_id=1218344920 node_paths=PackedStringArray("panel", "resume_button", "options_button", "abandon_button", "main_menu_button", "options_menu") instance=ExtResource("29_u80by")]
-script = ExtResource("30_f1dxa")
-panel = NodePath("Root")
-resume_button = NodePath("Root/Center/Panel/VBox/ResumeButton")
-options_button = NodePath("Root/Center/Panel/VBox/OptionsButton")
-abandon_button = NodePath("Root/Center/Panel/VBox/AbandonButton")
-main_menu_button = NodePath("Root/Center/Panel/VBox/MainMenuButton")
-options_menu = NodePath("OptionsMenu")
+[node name="PauseMenu" type="CanvasLayer" parent="." unique_id=1218344920 instance=ExtResource("29_u80by")]

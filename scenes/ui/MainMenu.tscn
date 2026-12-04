@@ -10,7 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/props/Torch.tscn" id="8_0oadh"]
 [ext_resource type="Script" path="res://scripts/ui/LoadoutPanel.gd" id="9_ayd4e"]
 [ext_resource type="PackedScene" path="res://scenes/ui/OptionsMenu.tscn" id="10_3da5a"]
-[ext_resource type="Script" path="res://scripts/ui/OptionsMenu.gd" id="11_8rx73"]
+[ext_resource type="PackedScene" path="res://scenes/ui/LoadoutRow.tscn" id="30_lrow"]
 
 [sub_resource type="Environment" id="Environment_ns3en"]
 background_mode = 1
@@ -210,10 +210,10 @@ text = "Quit"
 
 [node name="ScrapLabel" type="Label" parent="Menu" unique_id=1497653534]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.8, 0.3, 1)
 text = "Scrap: 0"
+theme_type_variation = &"ScrapLabel"
 
-[node name="LoadoutPanel" type="PanelContainer" parent="." unique_id=684690306]
+[node name="LoadoutPanel" type="PanelContainer" parent="." unique_id=684690306 node_paths=PackedStringArray("rows_box", "reset_button")]
 layout_mode = 0
 anchor_left = 1.0
 anchor_right = 1.0
@@ -223,22 +223,43 @@ offset_right = -24.0
 offset_bottom = 24.0
 grow_horizontal = 0
 script = ExtResource("9_ayd4e")
+rows_box = NodePath("List/Rows")
+reset_button = NodePath("List/ResetButton")
+row_scene = ExtResource("30_lrow")
 
-[node name="OptionsMenu" type="Control" parent="." unique_id=2043313213 node_paths=PackedStringArray("master_slider", "music_slider", "sfx_slider", "fullscreen_toggle", "vsync_toggle", "back_button", "aim_assist_toggle", "target_breakables_toggle") instance=ExtResource("10_3da5a")]
+[node name="List" type="VBoxContainer" parent="LoadoutPanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="LoadoutPanel/List"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 22
+text = "LOADOUT"
+vertical_alignment = 1
+
+[node name="Rows" type="VBoxContainer" parent="LoadoutPanel/List"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ResetButton" type="Button" parent="LoadoutPanel/List"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "My Loadout"
+
+[node name="Hint" type="Label" parent="LoadoutPanel/List"]
+layout_mode = 2
+theme_type_variation = &"HintLabel"
+theme_override_font_sizes/font_size = 14
+text = "Drag to spin  |  Scroll to zoom
+Scroll over a part to swap it"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+
+[node name="OptionsMenu" type="Control" parent="." unique_id=2043313213 instance=ExtResource("10_3da5a")]
 layout_mode = 1
 anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-theme = ExtResource("1_kncl5")
-script = ExtResource("11_8rx73")
-master_slider = NodePath("Center/Panel/VBox/Grid/MasterSlider")
-music_slider = NodePath("Center/Panel/VBox/Grid/MusicSlider")
-sfx_slider = NodePath("Center/Panel/VBox/Grid/SFXSlider")
-fullscreen_toggle = NodePath("Center/Panel/VBox/Fullscreen")
-vsync_toggle = NodePath("Center/Panel/VBox/VSync")
-back_button = NodePath("Center/Panel/VBox/BackButton")
-aim_assist_toggle = NodePath("Center/Panel/VBox/AimAssist")
-target_breakables_toggle = NodePath("Center/Panel/VBox/TargetBreakables")
 
 [node name="Credits" type="Label" parent="." unique_id=340284620]
 modulate = Color(1, 1, 1, 0.7)

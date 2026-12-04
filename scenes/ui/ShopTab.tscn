@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/ShopTab.gd" id="1_tab"]
+
+[node name="ShopTab" type="ScrollContainer" node_paths=PackedStringArray("list", "empty_label")]
+horizontal_scroll_mode = 0
+script = ExtResource("1_tab")
+list = NodePath("List")
+empty_label = NodePath("List/Empty")
+
+[node name="List" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Empty" type="Label" parent="List"]
+layout_mode = 2
+text = "Nothing for sale here yet."

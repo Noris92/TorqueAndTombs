@@ -4,12 +4,15 @@
 [ext_resource type="Script" path="res://scripts/ui/ShopUI.gd" id="2_rj07h"]
 [ext_resource type="AudioStream" path="res://assets/kenney_audio/confirmation_002.ogg" id="3_4y8cl"]
 [ext_resource type="AudioStream" path="res://assets/kenney_audio/error_004.ogg" id="4_ofqlf"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ShopTab.tscn" id="5_tab"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ShopRow.tscn" id="6_row"]
 
 [node name="ShopUI" type="Control" unique_id=1375084904 node_paths=PackedStringArray("tab_container", "scrap_label", "feedback_label", "close_button", "ui_audio_player")]
 layout_mode = 3
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
+process_mode = 3
 theme = ExtResource("1_5pbih")
 script = ExtResource("2_rj07h")
 tab_container = NodePath("Center/Panel/VBox/Tabs")
@@ -19,6 +22,8 @@ close_button = NodePath("Center/Panel/VBox/Footer/CloseButton")
 ui_audio_player = NodePath("UIAudio")
 purchase_sound = ExtResource("3_4y8cl")
 error_sound = ExtResource("4_ofqlf")
+tab_scene = ExtResource("5_tab")
+row_scene = ExtResource("6_row")
 
 [node name="Dim" type="ColorRect" parent="." unique_id=1418232054]
 layout_mode = 0
@@ -45,15 +50,14 @@ layout_mode = 2
 [node name="Title" type="Label" parent="Center/Panel/VBox/Header" unique_id=1242136375]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1, 0.65, 0.2, 1)
-theme_override_font_sizes/font_size = 32
 text = "GARAGE SHOP"
+theme_type_variation = &"TitleLabel"
 
 [node name="ScrapLabel" type="Label" parent="Center/Panel/VBox/Header" unique_id=1470364263]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.8, 0.3, 1)
 theme_override_font_sizes/font_size = 26
 text = "Scrap: 0"
+theme_type_variation = &"ScrapLabel"
 
 [node name="Tabs" type="TabContainer" parent="Center/Panel/VBox" unique_id=1077670535]
 custom_minimum_size = Vector2(0, 440)
@@ -70,10 +74,9 @@ size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
 
 [node name="Hint" type="Label" parent="Center/Panel/VBox/Footer" unique_id=600309149]
-modulate = Color(1, 1, 1, 0.6)
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
 text = "ESC / TAB to close"
+theme_type_variation = &"HintLabel"
 
 [node name="CloseButton" type="Button" parent="Center/Panel/VBox/Footer" unique_id=778009905]
 custom_minimum_size = Vector2(160, 46)
