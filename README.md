@@ -43,6 +43,7 @@ then spend it in the Garage on weapons, engines, armor and tires.
   enemies with a "threat budget" (rammer 2, fire caster 3, mortar buggy 5) that grows with the wave number and the
   depth. From depth 4, elite Juggernauts can join normal arenas; from depth 6, Pyre Archons and Siege Crawlers can
   too. Boss rooms roll random warm-up waves, and their final wave is always the boss with random escorts.
+  Combat rooms also get harder the further they are along the path: up to +6 threat per wave at the exit.
 - **Minimap** (bottom right): rooms you've visited, the doors out of them and the unexplored rooms behind those
   doors. The exit room shows in red once you find it.
 - **Score screen:** back in the garage after each run you get time, scrap, kills, rooms cleared, best combo, boss

@@ -49,6 +49,8 @@ const NO_CELL: Vector2i = Vector2i(1 << 30, 1 << 30)
 @export_range(0.0, 1.0) var gauntlet_chance: float = 0.5
 ## Chance the main path keeps going straight (straight stretches can hold gauntlets).
 @export_range(0.0, 1.0) var straight_bias: float = 0.45
+## Extra wave threat points in combat rooms, growing from 0 at the start to this at the exit.
+@export var path_end_budget_bonus: float = 6.0
 ## 0 = random every run.
 @export var generation_seed: int = 0
 @export var generate_on_ready: bool = true
@@ -69,6 +71,7 @@ var _layout: Dictionary = {}        # Vector2i -> RoomKind
 var _links: Array = []              # [from_cell: Vector2i, to_cell: Vector2i], parents first
 var _room_by_cell: Dictionary = {}  # Vector2i -> BaseRoom
 var _gauntlet_heading: Dictionary = {}  # Vector2i -> travel direction through that gauntlet
+var _path_progress: Dictionary = {}  # Vector2i -> 0 at the start .. 1 at the exit
 var _rng := RandomNumberGenerator.new()
 var _rooms_root: Node3D
 var _doors_root: Node3D
@@ -164,6 +167,9 @@ func _build_layout() -> bool:
 		_links.append([current, next])
 		path.append(next)
 	_layout[path[path.size() - 1]] = RoomKind.EXIT
+	_path_progress.clear()
+	for i in path.size():
+		_path_progress[path[i]] = float(i) / (path.size() - 1)
 
 	# Room types along the main path
 	var arena_streak := 0
@@ -213,6 +219,7 @@ func _build_layout() -> bool:
 				var treasure := is_last and not treasure_room_scenes.is_empty() and _rng.randf() < treasure_chance
 				_layout[next] = RoomKind.TREASURE if treasure else _roll_kind(0)
 				_links.append([current, next])
+				_path_progress[next] = _path_progress[current]
 				current = next
 	return true
 
@@ -284,6 +291,9 @@ func _instantiate_rooms() -> void:
 		if room.room_footprint.x > cell_size or room.room_footprint.y > cell_size:
 			push_warning("DungeonGenerator: %s footprint %s is bigger than cell_size %.1f." % [room.name, room.room_footprint, cell_size])
 		rooms.append(room)
+		var combat_room := room as ArenaRoom
+		if combat_room != null and combat_room.wave_spawner != null:
+			combat_room.wave_spawner.budget_bonus = path_end_budget_bonus * _path_progress.get(cell, 0.0)
 		_room_by_cell[cell] = room
 
 

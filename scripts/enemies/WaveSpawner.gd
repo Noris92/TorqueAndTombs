@@ -40,6 +40,8 @@ enum SpawnerState { IDLE, WAITING, SPAWNING, FIGHTING, FINISHED }
 @export var boss_scene: PackedScene
 @export var boss_escort_budget: float = 4.0
 
+## Extra threat points for every random wave; DungeonGenerator raises it for rooms near the exit.
+var budget_bonus: float = 0.0
 var enemies_remaining: int = 0
 var current_wave: int = -1
 var state: SpawnerState = SpawnerState.IDLE
@@ -72,7 +74,7 @@ func generate_waves(depth_level: int) -> Array[WaveData]:
 		var budget := base_budget + budget_per_wave * i + budget_per_depth * depth_level
 		if is_boss_wave:
 			budget = boss_escort_budget + budget_per_depth * depth_level * 0.5
-		budget *= randf_range(0.85, 1.2)
+		budget = (budget + budget_bonus) * randf_range(0.85, 1.2)
 		var picks := _roll_enemies(budget, depth_level, not is_boss_wave)
 		if is_boss_wave:
 			picks.push_front(boss_scene)

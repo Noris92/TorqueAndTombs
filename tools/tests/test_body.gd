@@ -509,6 +509,16 @@ func _test_generator_variety() -> void:
 		deep_rooms += generator.rooms.size()
 		await frames(1)
 	PlayerData.runs_completed = saved_runs
+	var exit_bonus := -1.0
+	var lowest_bonus := INF
+	for room in generator.rooms:
+		if room is ArenaRoom:
+			var bonus := (room as ArenaRoom).wave_spawner.budget_bonus
+			lowest_bonus = minf(lowest_bonus, bonus)
+			if room is ExitRoom:
+				exit_bonus = bonus
+	check(is_equal_approx(exit_bonus, generator.path_end_budget_bonus) and lowest_bonus < exit_bonus,
+		"combat rooms get tougher toward the exit (+%.1f to +%.1f threat)" % [lowest_bonus, exit_bonus])
 	check(deep_rooms >= shallow_rooms + 10 * generator.max_extra_path_rooms, "depth 9 dungeons are bigger (%.1f rooms vs %.1f)" % [deep_rooms / 10.0, shallow_rooms / 10.0])
 	generator.clear()
 	generator.queue_free()
@@ -570,6 +580,9 @@ func _test_random_waves() -> void:
 	check(first_run.elites == 0, "no elite bosses in arenas on the first run")
 	check(deep_run.avg_enemies > first_run.avg_enemies * 1.6, "depth 5 waves are bigger (%.1f enemies per arena vs %.1f)" % [deep_run.avg_enemies, first_run.avg_enemies])
 	check(deep_run.elites > 0, "elite Juggernauts can join arenas at depth 5 (%d in 40 rolls)" % deep_run.elites)
+	spawner.budget_bonus = 6.0
+	var near_exit := _roll_stats(spawner, 0, 40)
+	check(near_exit.avg_enemies > first_run.avg_enemies * 1.3, "arenas near the exit are bigger (%.1f enemies vs %.1f)" % [near_exit.avg_enemies, first_run.avg_enemies])
 	arena.free()
 	for room_name in ["ExitRoom", "ExitRoomArchon", "ExitRoomSiege"]:
 		var room := (load("res://scenes/world/rooms/%s.tscn" % room_name) as PackedScene).instantiate()
