@@ -1,0 +1,344 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/BaseRoom.gd" id="1_wc5s2"]
+[ext_resource type="ArrayMesh" path="res://models/rooms/ArenaRoom.tres" id="4_exy38"]
+[ext_resource type="ArrayMesh" path="res://models/blocker.tres" id="5_v6gjf"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/Brazier.tscn" id="6_lkk6g"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/Mine.tscn" id="7_mine"]
+[ext_resource type="Script" path="res://scripts/enemies/WaveSpawner.gd" id="r_wspwn"]
+[ext_resource type="Script" path="res://scripts/resources/WaveEnemyOption.gd" id="r_wopt"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/RammerEnemy.tscn" id="r_rammer"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/LootCrate.tscn" id="c_crate"]
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_vusp2"]
+vertices = PackedVector3Array(3.75, 0.5, -25.75, 3, 0.5, -27, -2.75, 0.5, -27, -3.75, 0.5, -25.75, -11.75, 0.5, -14.5, 11.75, 0.5, -14.5, 11.75, 0.5, -15.5, -11.75, 0.5, -15.5, -14, 0.5, -25.75, -14, 0.5, -16.25, -12.5, 0.5, -16.25, 12.5, 0.5, -16.25, 14, 0.5, -16.25, 14, 0.5, -25.75, -25.75, 0.5, -14, -16.25, 0.5, -14, -16.25, 0.5, -15.5, -15.5, 0.5, -16.25, -25.75, 0.5, -25.75, 15.5, 0.5, -16.25, 16.25, 0.5, -15.5, 16.25, 0.5, -14, 26, 0.5, -14, 26, 0.5, -25.75, -12.5, 0.5, -11.75, -14.5, 0.5, -11.75, -14.5, 0.5, 11.75, -12.5, 0.5, 11.75, 11.75, 0.5, 12.5, 12.5, 0.5, 11.75, 12.5, 0.5, -11.75, -11.75, 0.5, 12.5, -11.75, 0.5, 14.5, 11.75, 0.5, 14.5, 11.75, 0.5, -12.5, -11.75, 0.5, -12.5, 14.5, 0.5, 11.75, 14.5, 0.5, -11.75, -14.25, 17.5, -14.25, -14.25, 17.5, -13.75, -13.75, 17.5, -13.75, -13.75, 17.5, -14.25, 13.75, 17.5, -14.25, 13.75, 17.5, -13.75, 14.25, 17.5, -13.75, 14.25, 17.5, -14.25, -27, 0.5, -2.75, -27, 0.5, 3, -25.75, 0.5, 3.75, -25.75, 0.5, -3.75, -15.5, 0.5, -11.75, -15.5, 0.5, 11.75, -25.75, 0.5, 14, -16.25, 0.5, 14, -16.25, 0.5, 12.5, -16.25, 0.5, -12.5, 26, 0.5, 3.75, 27, 0.5, 3, 27, 0.5, -2.75, 26, 0.5, -3.5, 15.5, 0.5, 11.75, 15.5, 0.5, -11.75, 16.25, 0.5, 12.5, 16.25, 0.5, 14, 26, 0.5, 14, 16.25, 0.5, -12.5, -14.25, 17.5, 13.75, -14.25, 17.5, 14.25, -13.75, 17.5, 14.25, -13.75, 17.5, 13.75, 13.75, 17.5, 13.75, 13.75, 17.5, 14.25, 14.25, 17.5, 14.25, 14.25, 17.5, 13.75, -16.25, 0.5, 15.5, -14, 0.5, 26, -14, 0.5, 16.25, -15.5, 0.5, 16.25, -25.75, 0.5, 26, 16.25, 0.5, 15.5, 15.5, 0.5, 16.25, 14, 0.5, 16.25, 14, 0.5, 26, 26, 0.5, 26, -3.5, 0.5, 26, -2.75, 0.5, 27, 3, 0.5, 27, 3.75, 0.5, 26, 11.75, 0.5, 15.5, -11.75, 0.5, 15.5, 12.5, 0.5, 16.25, -12.5, 0.5, 16.25)
+polygons = [PackedInt32Array(1, 0, 2), PackedInt32Array(2, 0, 3), PackedInt32Array(7, 3, 4), PackedInt32Array(4, 3, 0), PackedInt32Array(4, 0, 6), PackedInt32Array(4, 6, 5), PackedInt32Array(10, 9, 8), PackedInt32Array(13, 12, 11), PackedInt32Array(10, 8, 7), PackedInt32Array(7, 8, 3), PackedInt32Array(11, 6, 13), PackedInt32Array(13, 6, 0), PackedInt32Array(16, 15, 14), PackedInt32Array(8, 9, 17), PackedInt32Array(16, 14, 17), PackedInt32Array(17, 14, 18), PackedInt32Array(17, 18, 8), PackedInt32Array(19, 12, 13), PackedInt32Array(22, 21, 20), PackedInt32Array(19, 13, 20), PackedInt32Array(20, 13, 23), PackedInt32Array(20, 23, 22), PackedInt32Array(27, 26, 24), PackedInt32Array(24, 26, 25), PackedInt32Array(28, 30, 29), PackedInt32Array(28, 33, 31), PackedInt32Array(31, 33, 32), PackedInt32Array(30, 35, 34), PackedInt32Array(30, 37, 29), PackedInt32Array(29, 37, 36), PackedInt32Array(31, 27, 28), PackedInt32Array(28, 27, 24), PackedInt32Array(28, 24, 35), PackedInt32Array(28, 35, 30), PackedInt32Array(35, 4, 34), PackedInt32Array(34, 4, 5), PackedInt32Array(41, 40, 38), PackedInt32Array(38, 40, 39), PackedInt32Array(45, 44, 42), PackedInt32Array(42, 44, 43), PackedInt32Array(47, 46, 48), PackedInt32Array(48, 46, 49), PackedInt32Array(51, 48, 26), PackedInt32Array(26, 48, 49), PackedInt32Array(26, 49, 50), PackedInt32Array(26, 50, 25), PackedInt32Array(54, 53, 52), PackedInt32Array(14, 15, 55), PackedInt32Array(54, 52, 51), PackedInt32Array(51, 52, 48), PackedInt32Array(55, 50, 14), PackedInt32Array(14, 50, 49), PackedInt32Array(57, 56, 58), PackedInt32Array(58, 56, 59), PackedInt32Array(60, 36, 56), PackedInt32Array(56, 36, 59), PackedInt32Array(59, 36, 61), PackedInt32Array(61, 36, 37), PackedInt32Array(64, 63, 62), PackedInt32Array(65, 21, 22), PackedInt32Array(62, 60, 64), PackedInt32Array(64, 60, 56), PackedInt32Array(65, 22, 61), PackedInt32Array(61, 22, 59), PackedInt32Array(69, 68, 66), PackedInt32Array(66, 68, 67), PackedInt32Array(73, 72, 70), PackedInt32Array(70, 72, 71), PackedInt32Array(52, 53, 74), PackedInt32Array(77, 76, 75), PackedInt32Array(74, 77, 52), PackedInt32Array(52, 77, 78), PackedInt32Array(78, 77, 75), PackedInt32Array(79, 63, 64), PackedInt32Array(82, 81, 80), PackedInt32Array(79, 64, 80), PackedInt32Array(80, 64, 83), PackedInt32Array(80, 83, 82), PackedInt32Array(85, 84, 86), PackedInt32Array(86, 84, 87), PackedInt32Array(88, 87, 33), PackedInt32Array(33, 87, 84), PackedInt32Array(33, 84, 89), PackedInt32Array(33, 89, 32), PackedInt32Array(90, 81, 82), PackedInt32Array(75, 76, 91), PackedInt32Array(90, 82, 88), PackedInt32Array(88, 82, 87), PackedInt32Array(91, 89, 75), PackedInt32Array(75, 89, 84)]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 1
+agent_radius = 1.0
+agent_max_climb = 0.5
+agent_max_slope = 30.0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1ivno"]
+size = Vector3(56, 1, 56)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_d7180"]
+size = Vector3(24, 16, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_knpoy"]
+size = Vector3(1, 16, 24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xjkig"]
+size = Vector3(24, 16, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1etak"]
+size = Vector3(1, 16, 24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_43u1d"]
+size = Vector3(24, 14, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_c6ivb"]
+size = Vector3(1, 16, 24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_apqj2"]
+size = Vector3(24, 14, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hp52o"]
+size = Vector3(1, 16, 24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5vtlq"]
+size = Vector3(2.2, 17, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6x0n4"]
+size = Vector3(2.2, 17, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_c15tc"]
+size = Vector3(2.2, 17, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lvjfr"]
+size = Vector3(2.2, 17, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_41lyo"]
+size = Vector3(8.2, 16, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hextw"]
+size = Vector3(8.2, 16, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ym48l"]
+size = Vector3(8.2, 16, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_66thh"]
+size = Vector3(8.2, 16, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2oeqh"]
+size = Vector3(48, 4, 48)
+
+[sub_resource type="Resource" id="Resource_roam_rammer"]
+script = ExtResource("r_wopt")
+enemy_scene = ExtResource("r_rammer")
+cost = 2.0
+weight = 3.0
+
+[node name="MineFieldRoom" type="Node3D"]
+script = ExtResource("1_wc5s2")
+crate_scene = ExtResource("c_crate")
+room_footprint = Vector2(56, 56)
+enter_message = "Mine field - weave between the bombs!"
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavigationMesh_vusp2")
+
+[node name="Geometry" type="StaticBody3D" parent="NavigationRegion3D"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("BoxShape3D_1ivno")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="NavigationRegion3D/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 8, -27.5)
+shape = SubResource("BoxShape3D_d7180")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="NavigationRegion3D/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.5, 8, -16)
+shape = SubResource("BoxShape3D_knpoy")
+
+[node name="CollisionShape3D4" type="CollisionShape3D" parent="NavigationRegion3D/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 8, -27.5)
+shape = SubResource("BoxShape3D_xjkig")
+
+[node name="CollisionShape3D5" type="CollisionShape3D" parent="NavigationRegion3D/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.5, 8, 16)
+shape = SubResource("BoxShape3D_1etak")
+
+[node name="CollisionShape3D6" type="CollisionShape3D" parent="NavigationRegion3D/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 7, 27.5)
+shape = SubResource("BoxShape3D_43u1d")
+
+[node name="CollisionShape3D7" type="CollisionShape3D" parent="NavigationRegion3D/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 8, -16)
+shape = SubResource("BoxShape3D_c6ivb")
+
+[node name="CollisionShape3D8" type="CollisionShape3D" parent="NavigationRegion3D/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 7, 27.5)
+shape = SubResource("BoxShape3D_apqj2")
+
+[node name="CollisionShape3D9" type="CollisionShape3D" parent="NavigationRegion3D/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 8, 16)
+shape = SubResource("BoxShape3D_hp52o")
+
+[node name="CollisionShape3D10" type="CollisionShape3D" parent="NavigationRegion3D/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 8.5, -14)
+shape = SubResource("BoxShape3D_5vtlq")
+
+[node name="CollisionShape3D11" type="CollisionShape3D" parent="NavigationRegion3D/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 8.5, 14)
+shape = SubResource("BoxShape3D_6x0n4")
+
+[node name="CollisionShape3D12" type="CollisionShape3D" parent="NavigationRegion3D/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 8.5, -14)
+shape = SubResource("BoxShape3D_c15tc")
+
+[node name="CollisionShape3D13" type="CollisionShape3D" parent="NavigationRegion3D/Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 8.5, 14)
+shape = SubResource("BoxShape3D_lvjfr")
+
+[node name="GeometryMesh" type="MeshInstance3D" parent="NavigationRegion3D"]
+mesh = ExtResource("4_exy38")
+
+[node name="Sockets" type="Node3D" parent="."]
+
+[node name="North" type="Marker3D" parent="Sockets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -28)
+
+[node name="Blocker" type="StaticBody3D" parent="Sockets/North"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Sockets/North/Blocker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0.5)
+shape = SubResource("BoxShape3D_41lyo")
+
+[node name="Mesh" type="MeshInstance3D" parent="Sockets/North/Blocker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
+mesh = ExtResource("5_v6gjf")
+
+[node name="East" type="Marker3D" parent="Sockets"]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 28, 0, 0)
+
+[node name="Blocker" type="StaticBody3D" parent="Sockets/East"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Sockets/East/Blocker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0.5)
+shape = SubResource("BoxShape3D_hextw")
+
+[node name="Mesh" type="MeshInstance3D" parent="Sockets/East/Blocker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
+mesh = ExtResource("5_v6gjf")
+
+[node name="South" type="Marker3D" parent="Sockets"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 28)
+
+[node name="Blocker" type="StaticBody3D" parent="Sockets/South"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Sockets/South/Blocker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0.5)
+shape = SubResource("BoxShape3D_ym48l")
+
+[node name="Mesh" type="MeshInstance3D" parent="Sockets/South/Blocker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
+mesh = ExtResource("5_v6gjf")
+
+[node name="West" type="Marker3D" parent="Sockets"]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -28, 0, 0)
+
+[node name="Blocker" type="StaticBody3D" parent="Sockets/West"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Sockets/West/Blocker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0.5)
+shape = SubResource("BoxShape3D_66thh")
+
+[node name="Mesh" type="MeshInstance3D" parent="Sockets/West/Blocker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
+mesh = ExtResource("5_v6gjf")
+
+[node name="EntranceTrigger" type="Area3D" parent="."]
+collision_layer = 32
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EntranceTrigger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("BoxShape3D_2oeqh")
+
+[node name="Brazier" type="Node3D" parent="." instance=ExtResource("6_lkk6g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 5.25, -14)
+
+[node name="Brazier2" type="Node3D" parent="." instance=ExtResource("6_lkk6g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 5.25, 14)
+
+[node name="Brazier3" type="Node3D" parent="." instance=ExtResource("6_lkk6g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 5.25, -14)
+
+[node name="Brazier4" type="Node3D" parent="." instance=ExtResource("6_lkk6g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 5.25, 14)
+
+[node name="Mines" type="Node3D" parent="."]
+
+[node name="Mine1" parent="Mines" instance=ExtResource("7_mine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, -14)
+
+[node name="Mine2" parent="Mines" instance=ExtResource("7_mine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, 14)
+
+[node name="Mine3" parent="Mines" instance=ExtResource("7_mine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -21)
+
+[node name="Mine4" parent="Mines" instance=ExtResource("7_mine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -7)
+
+[node name="Mine5" parent="Mines" instance=ExtResource("7_mine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 7)
+
+[node name="Mine6" parent="Mines" instance=ExtResource("7_mine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 21)
+
+[node name="Mine7" parent="Mines" instance=ExtResource("7_mine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -14)
+
+[node name="Mine8" parent="Mines" instance=ExtResource("7_mine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 0)
+
+[node name="Mine9" parent="Mines" instance=ExtResource("7_mine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 14)
+
+[node name="Mine10" parent="Mines" instance=ExtResource("7_mine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -7)
+
+[node name="Mine11" parent="Mines" instance=ExtResource("7_mine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7)
+
+[node name="Mine12" parent="Mines" instance=ExtResource("7_mine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -14)
+
+[node name="Mine13" parent="Mines" instance=ExtResource("7_mine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 0)
+
+[node name="Mine14" parent="Mines" instance=ExtResource("7_mine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 14)
+
+[node name="Mine15" parent="Mines" instance=ExtResource("7_mine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -21)
+
+[node name="Mine16" parent="Mines" instance=ExtResource("7_mine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -7)
+
+[node name="Mine17" parent="Mines" instance=ExtResource("7_mine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 7)
+
+[node name="Mine18" parent="Mines" instance=ExtResource("7_mine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 21)
+
+[node name="Mine19" parent="Mines" instance=ExtResource("7_mine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, -14)
+
+[node name="Mine20" parent="Mines" instance=ExtResource("7_mine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, 14)
+
+[node name="RoamerSpawner" type="Node3D" parent="."]
+script = ExtResource("r_wspwn")
+randomize_waves = true
+enemy_options = Array[ExtResource("r_wopt")]([SubResource("Resource_roam_rammer")])
+min_waves = 1
+max_waves = 1
+waves_per_three_depth = 0
+base_budget = 5.5
+budget_per_wave = 0.0
+budget_per_depth = 1.0
+max_enemies_per_wave = 6
+spawned_aggro_range = 25.0
+
+[node name="Spawn1" type="Marker3D" parent="RoamerSpawner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0.3, 21)
+
+[node name="Spawn2" type="Marker3D" parent="RoamerSpawner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0.3, -21)
+
+[node name="Spawn3" type="Marker3D" parent="RoamerSpawner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+
+[node name="Spawn4" type="Marker3D" parent="RoamerSpawner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.3, 0)
+
+[node name="Spawn5" type="Marker3D" parent="RoamerSpawner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.3, 0)
+
+[node name="Spawn6" type="Marker3D" parent="RoamerSpawner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 14)
+
+[node name="Spawn7" type="Marker3D" parent="RoamerSpawner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -14)
+
+[node name="Spawn8" type="Marker3D" parent="RoamerSpawner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.3, 7)
+
+[node name="CrateSpots" type="Node3D" parent="."]
+
+[node name="Spot1" type="Marker3D" parent="CrateSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0.7, -21)
+
+[node name="Spot2" type="Marker3D" parent="CrateSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0.7, 21)
+
+[node name="Spot3" type="Marker3D" parent="CrateSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.7, -7)
+
+[node name="Spot4" type="Marker3D" parent="CrateSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.7, -7)
+
+[node name="Spot5" type="Marker3D" parent="CrateSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0.7, -7)
+
+[node name="Spot6" type="Marker3D" parent="CrateSpots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0.7, 7)

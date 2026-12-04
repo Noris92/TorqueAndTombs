@@ -6,6 +6,7 @@
 [ext_resource type="AudioStream" path="res://audio/crate.tres" id="4_28mid"]
 [ext_resource type="AudioStream" path="res://audio/hit.tres" id="5_wkmri"]
 [ext_resource type="ArrayMesh" path="res://models/crate.tres" id="6_v7347"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/RepairKit.tscn" id="6_rkit"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_28snl"]
 size = Vector3(1.4, 1.4, 1.4)
@@ -23,6 +24,8 @@ scrap_pickup_scene = ExtResource("2_2fekd")
 break_effect = ExtResource("3_htpr6")
 break_sound = ExtResource("4_28mid")
 hit_sound = ExtResource("5_wkmri")
+bonus_drop_scene = ExtResource("6_rkit")
+bonus_drop_chance = 0.05
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=193790973]
 shape = SubResource("BoxShape3D_28snl")

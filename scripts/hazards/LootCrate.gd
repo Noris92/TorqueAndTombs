@@ -13,7 +13,7 @@ signal broken(crate: LootCrate)
 @export var break_effect: PackedScene
 @export var break_sound: AudioStream
 @export var hit_sound: AudioStream
-## Optional extra drop (health kit, rare part...).
+## Optional extra drop (repair kit, rare part...).
 @export var bonus_drop_scene: PackedScene
 @export_range(0.0, 1.0) var bonus_drop_chance: float = 0.0
 ## Area3D (mask: Player) that breaks the crate when the buggy touches it. Defaults to "TouchArea".
@@ -57,6 +57,8 @@ func break_crate() -> void:
 	if bonus_drop_scene != null and randf() < bonus_drop_chance:
 		var bonus := bonus_drop_scene.instantiate() as Node3D
 		if bonus != null:
+			if bonus.has_method("launch"):
+				bonus.launch(Vector3.UP * 6.0)
 			scene_root.add_child.call_deferred(bonus)
 			bonus.set_deferred("global_position", global_position + Vector3.UP * 0.5)
 	broken.emit(self)

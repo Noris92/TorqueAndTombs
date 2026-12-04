@@ -34,6 +34,13 @@ const SOCKET_NAMES: Dictionary = {
 ## Non-combat rooms count as cleared as soon as the player arrives.
 @export var clear_on_enter: bool = true
 @export var enter_message: String = ""
+## Rolls this room's roaming enemies once, right after the room is built. Defaults to the child
+## named "RoamerSpawner".
+@export var roamer_spawner: WaveSpawner
+## Each run fills a random crate_count_min..crate_count_max of the Marker3D children of "CrateSpots".
+@export var crate_scene: PackedScene
+@export var crate_count_min: int = 1
+@export var crate_count_max: int = 3
 
 var state: RoomState = RoomState.UNVISITED
 var grid_position: Vector2i = Vector2i.ZERO
@@ -52,11 +59,29 @@ func _ready() -> void:
 		navigation_region = get_node_or_null("NavigationRegion3D") as NavigationRegion3D
 	if entrance_trigger != null:
 		entrance_trigger.body_entered.connect(_on_entrance_body_entered)
+	_place_crates()
+	if roamer_spawner == null:
+		roamer_spawner = get_node_or_null("RoamerSpawner") as WaveSpawner
+	if roamer_spawner != null:
+		# Deferred so the generator can set budget_bonus first.
+		roamer_spawner.start.call_deferred()
 
 
 func _on_entrance_body_entered(body: Node3D) -> void:
 	if body.is_in_group("player"):
 		_on_player_entered()
+
+
+func _place_crates() -> void:
+	var spots := get_node_or_null("CrateSpots")
+	if spots == null or crate_scene == null:
+		return
+	var markers := spots.get_children().filter(func(node: Node) -> bool: return node is Marker3D)
+	markers.shuffle()
+	for marker: Marker3D in markers.slice(0, randi_range(crate_count_min, crate_count_max)):
+		var crate := crate_scene.instantiate() as Node3D
+		crate.transform = marker.transform.rotated_local(Vector3.UP, randf_range(-0.3, 0.3))
+		add_child(crate)
 
 
 ## Override in subclasses (ArenaRoom locks its doors here).

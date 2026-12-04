@@ -21,6 +21,8 @@ enum SpawnerState { IDLE, WAITING, SPAWNING, FIGHTING, FINISHED }
 @export var spawn_effect: PackedScene
 ## Spawn points closer than this to the player are skipped when possible.
 @export var min_distance_from_player: float = 6.0
+## Overrides each spawned enemy's aggro_range when above 0, so roamers don't wake up from the next room.
+@export var spawned_aggro_range: float = 0.0
 
 @export_group("Random Waves")
 @export var randomize_waves: bool = false
@@ -40,6 +42,8 @@ enum SpawnerState { IDLE, WAITING, SPAWNING, FIGHTING, FINISHED }
 @export var boss_scene: PackedScene
 @export var boss_escort_budget: float = 4.0
 
+## Extra threat points for every random wave; DungeonGenerator raises it for rooms near the exit.
+var budget_bonus: float = 0.0
 var enemies_remaining: int = 0
 var current_wave: int = -1
 var state: SpawnerState = SpawnerState.IDLE
@@ -47,6 +51,7 @@ var state: SpawnerState = SpawnerState.IDLE
 var _spawn_queue: Array[PackedScene] = []
 var _timer: float = 0.0
 var _spawn_interval: float = 0.5
+var _used_points: Array[Vector3] = []
 
 
 func start() -> void:
@@ -72,7 +77,7 @@ func generate_waves(depth_level: int) -> Array[WaveData]:
 		var budget := base_budget + budget_per_wave * i + budget_per_depth * depth_level
 		if is_boss_wave:
 			budget = boss_escort_budget + budget_per_depth * depth_level * 0.5
-		budget *= randf_range(0.85, 1.2)
+		budget = (budget + budget_bonus) * randf_range(0.85, 1.2)
 		var picks := _roll_enemies(budget, depth_level, not is_boss_wave)
 		if is_boss_wave:
 			picks.push_front(boss_scene)
@@ -158,6 +163,7 @@ func _advance_wave() -> void:
 		return
 	var wave := waves[current_wave]
 	_spawn_queue.clear()
+	_used_points.clear()
 	if wave != null:
 		var largest_group: SpawnGroup = null
 		for group in wave.groups:
@@ -186,6 +192,8 @@ func _spawn_enemy(scene: PackedScene) -> void:
 		return
 	var parent: Node = enemy_container if enemy_container != null else get_parent()
 	var point := _pick_spawn_point()
+	if spawned_aggro_range > 0.0 and enemy is BaseEnemy:
+		(enemy as BaseEnemy).aggro_range = spawned_aggro_range
 	parent.add_child(enemy)
 	enemy.global_position = point
 	if enemy.has_signal("died"):
@@ -220,8 +228,14 @@ func _pick_spawn_point() -> Vector3:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	var candidates: Array[Vector3] = []
 	for point in points:
-		if player == null or point.distance_to(player.global_position) >= min_distance_from_player:
+		if (player == null or point.distance_to(player.global_position) >= min_distance_from_player) and not _used_points.has(point):
 			candidates.append(point)
 	if candidates.is_empty():
+		for point in points:
+			if not _used_points.has(point):
+				candidates.append(point)
+	if candidates.is_empty():
 		candidates = points
-	return candidates.pick_random()
+	var chosen: Vector3 = candidates.pick_random()
+	_used_points.append(chosen)
+	return chosen

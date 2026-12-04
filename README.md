@@ -27,25 +27,43 @@ then spend it in the Garage on weapons, engines, armor and tires.
   START RUN teleporter to begin a run.
 - **Dungeon** (`scenes/world/Dungeon.tscn`): a new random layout every run. You'll meet:
   - Start rooms
-  - two kinds of maze rooms, with spike traps and roaming rammers
+  - two kinds of maze rooms, with spike traps and roaming enemies
+  - ambush rooms, which look like a maze room until you reach the centre, then lock you in with 1–2 waves
+  - mine fields, an open hall with 20 half-buried bombs and roaming rammers. A bomb you drive over blinks for 0.25 s,
+    then blows up: 25 damage and a hard shove for everything nearby, rammers included
   - lava platform rooms, with boost-pad jumps
   - arenas, where the doors lock and three waves attack
+  - turret rooms (half of the arenas), where 4 wall turrets open fire, then 3 more turrets arrive with 2 rammers.
+    The doors open once every turret is destroyed
   - treasure vaults
   - the boss room, where a Juggernaut guards the exit teleporter
+
+  About half the runs have a wandering merchant on the second half of the path: park on the TRADE pad (or press F
+  there) to repair 40 hull for 25 scrap, or buy Overcharge (+30% damage until the run ends) for 60 scrap.
+
+  Most runs also have a loop: a two-room detour that leaves the main path and rejoins it, so there's more than one
+  way through.
 - **Rooms** are 56 m square. In the lava platform room, the jump lanes sit beside the doorways rather than in front
   of them.
 - **Depth:** every successful run takes you one level deeper. Enemies gain +20% health, +15% damage, a little speed
   and a faster fire rate per level, and the waves themselves grow (see below). Enemy scrap grows +10% per level so
-  upgrades stay reachable.
+  upgrades stay reachable. The dungeon grows too: +1 room on the main path every 2 levels (up to +4) and +1 side
+  branch every 3 levels (up to +2). Tune it under **Depth Scaling** on `DungeonGenerator` in `Dungeon.tscn`.
 - **Random waves:** arenas roll 2–4 waves each time you enter. The count rises with depth. Each wave buys random
   enemies with a "threat budget" (rammer 2, fire caster 3, mortar buggy 5) that grows with the wave number and the
   depth. From depth 4, elite Juggernauts can join normal arenas; from depth 6, Pyre Archons and Siege Crawlers can
   too. Boss rooms roll random warm-up waves, and their final wave is always the boss with random escorts.
+  Combat rooms also get harder the further they are along the path: up to +6 threat per wave at the exit.
+- **Roaming enemies:** maze rooms and mine fields roll their own enemies every run from a smaller budget (5.5 threat,
+  +1 per depth level, plus the same bonus near the exit). They spawn on random markers and only chase you within 25 m.
+- **Minimap** (bottom right): rooms you've visited, the doors out of them and the unexplored rooms behind those
+  doors. The exit room shows in red once you find it.
 - **Score screen:** back in the garage after each run you get time, scrap, kills, rooms cleared, best combo, boss
   defeated and damage taken, plus a score and your best score. Faster and deeper runs score more.
 - **Economy:** a normal run earns roughly 150–200 scrap, enough for one or two upgrades (tier 1 costs 50–180, and each
   tier costs 1.5× the last). Treasure vaults are rare side rooms (about one run in three) with gold crates and loose
-  scrap worth about 130, i.e. an extra upgrade or two.
+  scrap worth about 130, i.e. an extra upgrade or two. Every other branch dead end swaps its crates for gold crates,
+  so exploring a side branch always pays.
 - **Gauntlet rooms** sit on straight stretches of the path. A 15 m lava or spike trench splits the room, and the only
   way across is the boost pad and ramp in front of the entry door. They're one-way, like the rest of the run.
 - **Bosses:** each run's exit is guarded by one of three bosses at random, never the same one twice in a row:
@@ -55,7 +73,10 @@ then spend it in the Garage on weapons, engines, armor and tires.
 - **Combos:** drifts, air time (with a bonus for clean landings) and quick kills each add style points and +1 to the
   multiplier, up to x8. If you go 3.5 s without a new trick, the combo cashes in as scrap. Getting wrecked loses it.
   Combos only count during runs and the tutorial.
-- **Crates** smash on contact without slowing you down.
+- **Crates** smash on contact without slowing you down. Each room fills a random 1–3 of its 6 crate spots every run
+  (2–4 in the start room), so the crate layout changes from run to run.
+  Plain crates have a 5% chance to drop a green repair kit (+20 hull). Kits stay on the floor until your hull
+  is damaged, so the scrap magnet never wastes one.
 - **Utility tab:** Scrap Magnet (2 tiers, pull range 7 → 19 → 31 m) and Scrap Vacuum (auto-collects every piece of
   scrap in the room you're in).
 - **Targeting Computer** (shop, Weapons tab): the rocket pod swivels to fire wherever the mouse points, or the right
@@ -77,6 +98,16 @@ ui/           UI theme
 tools/        The generator that built all of the above, plus playtest scripts
 docs/         SETUP.md: script reference, node hierarchies, physics layers
 ```
+
+## Credits
+
+Third-party models in `models/itch/`:
+
+| Asset | Author | Source | License |
+|-------|--------|--------|---------|
+| Turret Pack 01 (`turret_pack_01/`) | T Allen Studios | https://t-allen-studios.itch.io/turret-pack-01 | Free for personal and commercial use, credit not required |
+| Low Poly Bomb (`low_poly_bomb/`) | Egideon | https://egideon.itch.io/low-poly-bomb | Free for personal and commercial use |
+| Simple Medkit (`medkit/`) | pomarf | https://pomarf.itch.io/medkit | Free for any use, including commercial |
 
 ## Editing
 

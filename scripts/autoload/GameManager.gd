@@ -99,6 +99,7 @@ func start_run() -> void:
 func end_run(success: bool, return_to_garage: bool = true) -> void:
 	if run_active:
 		ComboTracker.bank()
+		PlayerData.clear_run_modifiers()
 		run_active = false
 		var lost := 0
 		if success:

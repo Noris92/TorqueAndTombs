@@ -9,7 +9,7 @@ extends Node3D
 
 signal generation_finished(rooms: Array)
 
-enum RoomKind { START, MAZE, PLATFORM, ARENA, TREASURE, EXIT, GAUNTLET }
+enum RoomKind { START, MAZE, PLATFORM, ARENA, TREASURE, EXIT, GAUNTLET, MERCHANT }
 
 const NO_CELL: Vector2i = Vector2i(1 << 30, 1 << 30)
 
@@ -32,6 +32,10 @@ const NO_CELL: Vector2i = Vector2i(1 << 30, 1 << 30)
 @export var gauntlet_east_scenes: Array[PackedScene] = []
 @export var gauntlet_west_scenes: Array[PackedScene] = []
 @export var door_scene: PackedScene
+## Replaces the loot crates of branch dead ends that aren't treasure vaults.
+@export var dead_end_crate_scene: PackedScene
+## Rest stop with repairs, placed on the second half of the main path.
+@export var merchant_room_scenes: Array[PackedScene] = []
 
 @export_group("Layout")
 ## Distance between room centers. Rooms should be designed to fit inside one cell.
@@ -49,10 +53,21 @@ const NO_CELL: Vector2i = Vector2i(1 << 30, 1 << 30)
 @export_range(0.0, 1.0) var gauntlet_chance: float = 0.5
 ## Chance the main path keeps going straight (straight stretches can hold gauntlets).
 @export_range(0.0, 1.0) var straight_bias: float = 0.45
+## Detours per run that leave the main path and rejoin it elsewhere, making a loop.
+@export_range(0, 5) var loop_count: int = 1
+## Extra threat points for combat waves and roaming enemies, growing from 0 at the start to this at the exit.
+@export var path_end_budget_bonus: float = 6.0
+@export_range(0.0, 1.0) var merchant_chance: float = 0.6
 ## 0 = random every run.
 @export var generation_seed: int = 0
 @export var generate_on_ready: bool = true
 @export var max_layout_attempts: int = 50
+
+@export_group("Depth Scaling")
+@export_range(1, 10) var depth_levels_per_extra_room: int = 2
+@export_range(0, 20) var max_extra_path_rooms: int = 4
+@export_range(1, 10) var depth_levels_per_extra_branch: int = 3
+@export_range(0, 10) var max_extra_branches: int = 2
 
 @export_group("Player")
 ## Spawned if the scene has no node in group "player".
@@ -63,6 +78,9 @@ var _layout: Dictionary = {}        # Vector2i -> RoomKind
 var _links: Array = []              # [from_cell: Vector2i, to_cell: Vector2i], parents first
 var _room_by_cell: Dictionary = {}  # Vector2i -> BaseRoom
 var _gauntlet_heading: Dictionary = {}  # Vector2i -> travel direction through that gauntlet
+var _path_progress: Dictionary = {}  # Vector2i -> 0 at the start .. 1 at the exit
+var _dead_ends: Dictionary = {}  # Vector2i -> true for branch ends that aren't treasure vaults
+var _loop_links: Array = []         # like _links, between rooms that are already placed
 var _rng := RandomNumberGenerator.new()
 var _rooms_root: Node3D
 var _doors_root: Node3D
@@ -121,11 +139,20 @@ func clear() -> void:
 	rooms.clear()
 	_layout.clear()
 	_links.clear()
+	_loop_links.clear()
 	_room_by_cell.clear()
 
 
 func get_room_at(cell: Vector2i) -> BaseRoom:
 	return _room_by_cell.get(cell) as BaseRoom
+
+
+func get_path_length(depth_level: int) -> int:
+	return main_path_length + mini(depth_level / depth_levels_per_extra_room, max_extra_path_rooms)
+
+
+func get_branch_count(depth_level: int) -> int:
+	return branch_count + mini(depth_level / depth_levels_per_extra_branch, max_extra_branches)
 
 
 # --------------------------------------------------------------------------
@@ -135,11 +162,12 @@ func get_room_at(cell: Vector2i) -> BaseRoom:
 func _build_layout() -> bool:
 	_layout.clear()
 	_links.clear()
+	var depth_level := GameManager.get_depth_level()
 
 	# Main path
 	var path: Array[Vector2i] = [Vector2i.ZERO]
 	_layout[Vector2i.ZERO] = RoomKind.START
-	for _i in range(1, main_path_length):
+	for _i in range(1, get_path_length(depth_level)):
 		var current := path[path.size() - 1]
 		var heading := current - path[path.size() - 2] if path.size() > 1 else Vector2i.ZERO
 		var next := _random_free_neighbor(current, heading)
@@ -149,6 +177,10 @@ func _build_layout() -> bool:
 		_links.append([current, next])
 		path.append(next)
 	_layout[path[path.size() - 1]] = RoomKind.EXIT
+	_path_progress.clear()
+	_dead_ends.clear()
+	for i in path.size():
+		_path_progress[path[i]] = float(i) / (path.size() - 1)
 
 	# Room types along the main path
 	var arena_streak := 0
@@ -180,16 +212,26 @@ func _build_layout() -> bool:
 			_layout[path[i]] = RoomKind.GAUNTLET
 			_gauntlet_heading[path[i]] = heading
 
+	# Merchant on the second half of the main path
+	if not merchant_room_scenes.is_empty() and _rng.randf() < merchant_chance:
+		var spots: Array[Vector2i] = []
+		for i in range(path.size() / 2, path.size() - 1):
+			if _layout[path[i]] != RoomKind.ARENA and _layout[path[i]] != RoomKind.GAUNTLET:
+				spots.append(path[i])
+		if not spots.is_empty():
+			_layout[spots[_rng.randi_range(0, spots.size() - 1)]] = RoomKind.MERCHANT
+
 	# Branches (never from the start, exit or a gauntlet room, which only has two exits)
 	if path.size() > 2:
 		var branch_origins: Array[Vector2i] = []
 		for i in range(1, path.size() - 1):
 			if not _is_gauntlet(_layout[path[i]]):
 				branch_origins.append(path[i])
-		for _b in branch_count:
+		for _b in get_branch_count(depth_level):
 			if branch_origins.is_empty():
 				break
-			var current := branch_origins[_rng.randi_range(0, branch_origins.size() - 1)]
+			var origin := branch_origins[_rng.randi_range(0, branch_origins.size() - 1)]
+			var current := origin
 			for step in branch_length:
 				var next := _random_free_neighbor(current)
 				if next == NO_CELL:
@@ -198,8 +240,45 @@ func _build_layout() -> bool:
 				var treasure := is_last and not treasure_room_scenes.is_empty() and _rng.randf() < treasure_chance
 				_layout[next] = RoomKind.TREASURE if treasure else _roll_kind(0)
 				_links.append([current, next])
+				_path_progress[next] = _path_progress[current]
 				current = next
+			if current != origin and _layout[current] != RoomKind.TREASURE:
+				_dead_ends[current] = true
+
+	# Loops: detours of two new rooms that leave the main path and rejoin it elsewhere
+	_loop_links.clear()
+	for _l in loop_count:
+		var detours: Array = []
+		for a in path:
+			if not _can_loop(a):
+				continue
+			for x in _free_neighbors(a):
+				for y in _free_neighbors(x):
+					for direction in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+						var b: Vector2i = y + direction
+						if b != a and path.has(b) and _can_loop(b):
+							detours.append([a, x, y, b])
+		if detours.is_empty():
+			break
+		var detour: Array = detours[_rng.randi_range(0, detours.size() - 1)]
+		for i in [1, 2]:
+			_layout[detour[i]] = _roll_kind(0)
+			_links.append([detour[i - 1], detour[i]])
+			_path_progress[detour[i]] = _path_progress[detour[0]]
+		_loop_links.append([detour[2], detour[3]])
 	return true
+
+
+func _can_loop(cell: Vector2i) -> bool:
+	return _layout[cell] != RoomKind.EXIT and _layout[cell] != RoomKind.GAUNTLET
+
+
+func _free_neighbors(cell: Vector2i) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	for direction in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+		if not _layout.has(cell + direction):
+			result.append(cell + direction)
+	return result
 
 
 func _roll_kind(arena_streak: int) -> RoomKind:
@@ -269,7 +348,27 @@ func _instantiate_rooms() -> void:
 		if room.room_footprint.x > cell_size or room.room_footprint.y > cell_size:
 			push_warning("DungeonGenerator: %s footprint %s is bigger than cell_size %.1f." % [room.name, room.room_footprint, cell_size])
 		rooms.append(room)
+		var budget_bonus: float = path_end_budget_bonus * _path_progress.get(cell, 0.0)
+		var combat_room := room as ArenaRoom
+		if combat_room != null and combat_room.wave_spawner != null:
+			combat_room.wave_spawner.budget_bonus = budget_bonus
+		if room.roamer_spawner != null:
+			room.roamer_spawner.budget_bonus = budget_bonus
+		if _dead_ends.has(cell) and dead_end_crate_scene != null:
+			_upgrade_crates(room)
 		_room_by_cell[cell] = room
+
+
+func _upgrade_crates(room: BaseRoom) -> void:
+	if room is ArenaRoom:
+		(room as ArenaRoom).reward_crate_scene = dead_end_crate_scene
+	for child in room.get_children():
+		if child is LootCrate:
+			var crate := dead_end_crate_scene.instantiate() as Node3D
+			crate.transform = (child as Node3D).transform
+			room.remove_child(child)
+			child.queue_free()
+			room.add_child(crate)
 
 
 func _pick_scene(kind: RoomKind, cell: Vector2i) -> PackedScene:
@@ -291,6 +390,8 @@ func _pick_scene(kind: RoomKind, cell: Vector2i) -> PackedScene:
 			return _pick_from(arena_room_scenes, maze_room_scenes)
 		RoomKind.PLATFORM:
 			return _pick_from(platform_room_scenes, maze_room_scenes)
+		RoomKind.MERCHANT:
+			return _pick_from(merchant_room_scenes, maze_room_scenes)
 		RoomKind.TREASURE:
 			return _pick_from(treasure_room_scenes, maze_room_scenes)
 		_:
@@ -308,7 +409,9 @@ func _pick_from(primary: Array[PackedScene], fallback: Array[PackedScene]) -> Pa
 
 func _connect_rooms() -> void:
 	# _links lists parents before children, so each room is aligned after the room it hangs off.
-	for link in _links:
+	var all_links := _links + _loop_links
+	for i in all_links.size():
+		var link: Array = all_links[i]
 		var from_cell: Vector2i = link[0]
 		var to_cell: Vector2i = link[1]
 		var room_a := get_room_at(from_cell)
@@ -318,7 +421,11 @@ func _connect_rooms() -> void:
 		var direction := to_cell - from_cell
 		var socket_a := room_a.get_socket(direction)
 		var socket_b := room_b.get_socket(-direction)
-		if socket_a == null or socket_b == null:
+		if i >= _links.size():
+			# Both rooms of a loop are already placed by their own links, so only join sockets that meet.
+			if socket_a == null or socket_b == null or socket_a.global_position.distance_to(socket_b.global_position) > 0.5:
+				continue
+		elif socket_a == null or socket_b == null:
 			push_warning("DungeonGenerator: %s or %s is missing a socket (North/East/South/West)." % [room_a.name, room_b.name])
 		else:
 			var correction := socket_a.global_position - socket_b.global_position

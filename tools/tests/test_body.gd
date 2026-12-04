@@ -41,6 +41,12 @@ func _run() -> void:
 	await _test_enemy_pathing()
 	await _test_crate_touch()
 	await _test_wall_hop()
+	await _test_ambush()
+	await _test_merchant()
+	await _test_turret_room()
+	await _test_mine_field()
+	await _test_roamers()
+	await _test_repair_kit()
 	await _test_gauntlets()
 	await _test_generator_variety()
 	await _test_bosses()
@@ -70,6 +76,15 @@ func _test_dungeon_run() -> void:
 		return
 	await frames(30)
 	check(p.is_on_floor(), "player resting on the start room floor")
+	var minimap := tree.current_scene.get_node_or_null("HUD/Root/Minimap") as Minimap
+	var start_room := generator.get_room_at(Vector2i.ZERO)
+	var hidden_rooms := 0
+	for room in generator.rooms:
+		if minimap != null and not minimap.is_revealed(room):
+			hidden_rooms += 1
+	check(minimap != null and minimap.current_cell == Vector2i.ZERO and minimap.is_visited(start_room) \
+		and minimap.is_revealed(start_room.neighbors[0]) and not minimap.is_visited(start_room.neighbors[0]) and hidden_rooms > 0,
+		"minimap shows the start room and its exits, the rest stays hidden (%d hidden)" % hidden_rooms)
 	var start_z := p.global_position.z
 	Input.action_press("accelerate")
 	await frames(40)
@@ -87,11 +102,18 @@ func _test_dungeon_run() -> void:
 
 	var arena: ArenaRoom = null
 	var exit_room: ExitRoom = null
-	for room in generator.rooms:
-		if room is ExitRoom:
-			exit_room = room
-		elif room is ArenaRoom and arena == null:
-			arena = room
+	# Half the arenas are turret rooms; this part needs a classic one.
+	for seed_value in range(1, 40):
+		for room in generator.rooms:
+			if room is ExitRoom:
+				exit_room = room
+			elif room.scene_file_path.ends_with("/ArenaRoom.tscn") and arena == null:
+				arena = room
+		if arena != null:
+			break
+		generator.generation_seed = seed_value
+		generator.generate()
+		await frames(2)
 	check(arena != null and exit_room != null, "arena and exit rooms exist")
 	if arena == null or exit_room == null:
 		return
@@ -353,9 +375,11 @@ func _test_crate_touch() -> void:
 	var p: PlayerVehicle = ctx.player
 	var crate: Node3D = null
 	for node in (ctx.room as Node).get_children():
-		if node is LootCrate and (node as Node3D).position.x < 0.0:
+		if node is LootCrate:
 			crate = node
-	place(p, Vector3(crate.global_position.x, 0.3, crate.global_position.z + 12.0))
+	# Crate spots are random, so always start on the room-centre side and face the crate.
+	var side := -signf(crate.global_position.z)
+	place(p, Vector3(crate.global_position.x, 0.3, crate.global_position.z + side * 12.0), 0.0 if side > 0.0 else 180.0)
 	await frames(5)
 	Input.action_press("accelerate")
 	var worst_drop := 0.0
@@ -369,6 +393,197 @@ func _test_crate_touch() -> void:
 	Input.action_release("accelerate")
 	check(not is_instance_valid(crate), "driving into a crate smashes it")
 	check(worst_drop < 0.1, "smashing a crate keeps your speed (worst frame drop %.0f%%)" % (worst_drop * 100.0))
+
+	var counts_ok := true
+	var layouts := {}
+	for _i in 15:
+		var room := (load("res://scenes/world/rooms/MazeRoomA.tscn") as PackedScene).instantiate() as BaseRoom
+		(ctx.world as Node).add_child(room)
+		var spots: Array[Vector3] = []
+		for node in room.get_children():
+			if node is LootCrate:
+				spots.append((node as Node3D).position.snapped(Vector3.ONE))
+		spots.sort()
+		counts_ok = counts_ok and spots.size() >= room.crate_count_min and spots.size() <= room.crate_count_max
+		layouts[str(spots)] = true
+		room.free()
+	check(counts_ok and layouts.size() >= 5, "crate count and spots change every run (%d layouts in 15 rooms)" % layouts.size())
+
+
+func _test_ambush() -> void:
+	print("== Ambush room")
+	var ctx: Dictionary = await _fresh_world("res://scenes/world/rooms/AmbushRoom.tscn")
+	var p: PlayerVehicle = ctx.player
+	# The player spawns at the origin, inside the trigger, so swap in a room it hasn't touched.
+	place(p, Vector3(0, 0.3, 200))
+	await frames(5)
+	(ctx.room as Node).free()
+	var room := (load("res://scenes/world/rooms/AmbushRoom.tscn") as PackedScene).instantiate() as ArenaRoom
+	(ctx.world as Node).add_child(room)
+	check(room != null and room.combat_trigger != null and room.wave_spawner.has_waves(), "ambush room has a centre trigger and waves")
+	if room == null:
+		return
+	place(p, Vector3(0, 0.3, 20))
+	await frames(10)
+	check(room.state == BaseRoom.RoomState.ACTIVE and room.wave_spawner.state == WaveSpawner.SpawnerState.IDLE, "ambush room stays quiet near the door")
+	place(p, Vector3(0, 0.3, 0))
+	await frames(10)
+	check(room.wave_spawner.is_running(), "reaching the centre springs the ambush")
+	check(await _clear_waves(room), "beating the ambush clears the room")
+
+
+func _test_merchant() -> void:
+	print("== Merchant")
+	var ctx: Dictionary = await _fresh_world("res://scenes/world/rooms/MerchantRoom.tscn")
+	var p: PlayerVehicle = ctx.player
+	var room := ctx.room as MerchantRoom
+	place(p, Vector3(0, 0.3, 0))
+	p.controls_locked = true
+	await frames(90)
+	check(room.is_open and tree.paused, "parking on the merchant pad opens the shop")
+	room.close()
+
+	PlayerData.add_scrap(200 - PlayerData.scrap_currency)
+	PlayerData.take_damage(60.0)
+	var hurt := PlayerData.current_health
+	check(room.buy_repair() and is_equal_approx(PlayerData.current_health, minf(hurt + room.repair_amount, PlayerData.max_health)) \
+		and PlayerData.scrap_currency == 200 - room.repair_cost, "repair heals %d hull for %d scrap" % [roundi(room.repair_amount), room.repair_cost])
+	PlayerData.heal_full()
+	check(not room.buy_repair(), "no repairs on a full hull")
+	var base_damage := PlayerData.weapon_damage_multiplier
+	check(room.buy_overcharge() and not room.buy_overcharge() and is_equal_approx(PlayerData.weapon_damage_multiplier, base_damage * (1.0 + room.overcharge_percent)),
+		"overcharge boosts damage once (x%.2f)" % PlayerData.weapon_damage_multiplier)
+	PlayerData.save_game()
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PlayerData.SAVE_PATH))
+	var saved_percent := float((saved.percent_modifiers as Dictionary).get("weapon_damage_multiplier", 0.0))
+	PlayerData.reset_for_run()
+	check(is_equal_approx(saved_percent, float(PlayerData._percent_modifiers.get("weapon_damage_multiplier", 0.0))) \
+		and is_equal_approx(PlayerData.weapon_damage_multiplier, base_damage), "overcharge is never saved and ends with the run")
+
+
+func _test_turret_room() -> void:
+	print("== Turret room")
+	var ctx: Dictionary = await _fresh_world("res://scenes/world/rooms/TurretRoom.tscn")
+	var p: PlayerVehicle = ctx.player
+	var room := ctx.room as ArenaRoom
+	place(p, Vector3(0, 0.3, 0))
+	p.controls_locked = true
+	# The buggy's roof gun can kill a turret before the rest spawn, so remember every one seen.
+	var spots := {}
+	var turrets: Array[Turret] = []
+	for _i in 300:
+		await frames(1)
+		PlayerData.heal_full()
+		for enemy in tree.get_nodes_in_group("enemies"):
+			if enemy is Turret and not turrets.has(enemy):
+				turrets.append(enemy)
+				spots[(enemy as Turret).global_position.snapped(Vector3.ONE)] = true
+		if turrets.size() == 4:
+			break
+	check(turrets.size() == 4 and spots.size() == 4, "first wave puts 4 turrets on 4 different spawn points")
+	var survivor: Turret = null
+	for turret in turrets:
+		if is_instance_valid(turret):
+			survivor = turret
+	if survivor == null:
+		return
+	var start := survivor.global_position
+	survivor.apply_knockback(Vector3(30, 0, 30))
+	var before := PlayerData.current_health
+	await frames(240)
+	check(not is_instance_valid(survivor) or Vector2(survivor.global_position.x - start.x, survivor.global_position.z - start.z).length() < 0.1, "turrets stay put, even when knocked back")
+	check(PlayerData.current_health < before, "turrets shoot the player (%.0f -> %.0f hull)" % [before, PlayerData.current_health])
+	check(await _clear_waves(room), "destroying every turret wave opens the doors")
+
+
+func _test_mine_field() -> void:
+	print("== Mine field")
+	var ctx: Dictionary = await _fresh_world("res://scenes/world/rooms/MineFieldRoom.tscn")
+	var p: PlayerVehicle = ctx.player
+	var room := ctx.room as Node3D
+	p.controls_locked = true
+	place(p, Vector3(0, 0.3, 24))
+	await frames(150)
+	var mines := room.get_node("Mines").get_children()
+	check(mines.size() >= 12, "mine field has %d mines" % mines.size())
+	check(not (mines[0] as Mine).is_armed, "mines stay quiet until the player drives over one")
+	var mine := mines[0] as Mine
+	var rammer: BaseEnemy = null
+	for child in room.get_children():
+		if child is BaseEnemy:
+			rammer = child
+	check(rammer != null, "rammers roam the mine field")
+	if rammer == null:
+		return
+	rammer.global_position = mine.global_position + Vector3(2, 0.3, 0)
+	var before := PlayerData.current_health
+	var rammer_before := rammer.current_health
+	var start := mine.global_position + Vector3(0, 0.3, 1)
+	place(p, start)
+	var farthest := 0.0
+	for _i in 60:
+		await frames(1)
+		farthest = maxf(farthest, (p.global_position - start).length())
+	check(not is_instance_valid(mine), "the mine explodes once")
+	check(PlayerData.current_health < before and farthest > 1.5, "the blast hurts the player and shoves the buggy (%.1f m)" % farthest)
+	check(not is_instance_valid(rammer) or rammer.current_health < rammer_before, "the blast also hurts nearby enemies")
+
+
+func _test_roamers() -> void:
+	print("== Roaming enemies")
+	var ctx: Dictionary = await _fresh_world("res://scenes/world/rooms/MazeRoomA.tscn")
+	var room := ctx.room as BaseRoom
+	place(ctx.player, Vector3(0, 0.3, 200))
+	await frames(150)
+	var roamers: Array[BaseEnemy] = []
+	for child in room.get_children():
+		if child is BaseEnemy:
+			roamers.append(child)
+	check(not roamers.is_empty() and roamers.all(func(e: BaseEnemy) -> bool: return is_equal_approx(e.aggro_range, room.roamer_spawner.spawned_aggro_range)),
+		"maze room rolls %d roaming enemies with a short aggro range" % roamers.size())
+	var spawner := room.roamer_spawner
+	var line_ups := {}
+	var plain := 0
+	var near_exit := 0
+	for _i in 40:
+		spawner.budget_bonus = 0.0
+		var wave: WaveData = spawner.generate_waves(0)[0]
+		plain += wave.get_total_enemies()
+		line_ups[str(wave.groups.map(func(g: SpawnGroup) -> String: return "%s x%d" % [g.enemy_scene.resource_path.get_file(), g.count]))] = true
+		spawner.budget_bonus = 6.0
+		near_exit += spawner.generate_waves(0)[0].get_total_enemies()
+	check(line_ups.size() >= 3, "roamer line-ups change between runs (%d different in 40 rolls)" % line_ups.size())
+	check(near_exit > plain, "rooms near the exit roll more roamers (%d vs %d over 40 rolls)" % [near_exit, plain])
+
+
+func _test_repair_kit() -> void:
+	print("== Repair kits")
+	var ctx: Dictionary = await _fresh_world("res://scenes/world/rooms/StartRoom.tscn")
+	var p: PlayerVehicle = ctx.player
+	p.controls_locked = true
+	var crate := (load("res://scenes/hazards/LootCrate.tscn") as PackedScene).instantiate() as LootCrate
+	check(crate.bonus_drop_scene != null and crate.bonus_drop_chance > 0.0, "plain crates can drop a repair kit (%.0f%%)" % (crate.bonus_drop_chance * 100.0))
+	crate.bonus_drop_chance = 1.0
+	(ctx.world as Node).add_child(crate)
+	crate.global_position = Vector3(10, 0.7, 10)
+	await frames(2)
+	crate.break_crate()
+	await frames(90)
+	var kit: RepairKit = null
+	for node in (ctx.world as Node).get_children():
+		if node is RepairKit:
+			kit = node
+	check(kit != null, "the crate drops a repair kit")
+	if kit == null:
+		return
+	var heal := kit.heal_amount
+	place(p, kit.global_position + Vector3(0, -0.1, 0))
+	await frames(20)
+	check(is_instance_valid(kit), "a full hull leaves the kit on the floor")
+	PlayerData.take_damage(30.0)
+	var hurt := PlayerData.current_health
+	await frames(20)
+	check(not is_instance_valid(kit) and is_equal_approx(PlayerData.current_health, hurt + heal), "driving over the kit repairs %d hull" % roundi(heal))
 
 
 func _test_wall_hop() -> void:
@@ -433,6 +648,14 @@ func _test_generator_variety() -> void:
 	var bad_gauntlets := 0
 	var bosses := {}
 	var runs_with_treasure := 0
+	var runs_with_ambush := 0
+	var dead_ends := 0
+	var dead_ends_without_gold := 0
+	var runs_with_loops := 0
+	var runs_with_merchant := 0
+	var misplaced_merchants := 0
+	var total_loops := 0
+	var bad_loop_rooms := 0
 	for seed_value in range(1, 41):
 		generator.generation_seed = seed_value
 		generator.generate()
@@ -440,6 +663,44 @@ func _test_generator_variety() -> void:
 			if room.scene_file_path.ends_with("TreasureRoom.tscn"):
 				runs_with_treasure += 1
 				break
+		for room in generator.rooms:
+			if room.scene_file_path.ends_with("AmbushRoom.tscn"):
+				runs_with_ambush += 1
+				break
+		var merchants := 0
+		for room in generator.rooms:
+			if room is MerchantRoom:
+				merchants += 1
+				if generator._path_progress.get(room.grid_position, 0.0) < 0.4:
+					misplaced_merchants += 1
+		if merchants > 0:
+			runs_with_merchant += 1
+		if merchants > 1:
+			misplaced_merchants += 1
+		var link_ends := 0
+		for room in generator.rooms:
+			link_ends += room.neighbors.size()
+			if room.doors.size() != room.neighbors.size() or (room is ExitRoom and room.neighbors.size() != 1):
+				bad_loop_rooms += 1
+		var loops := link_ends / 2 - (generator.rooms.size() - 1)
+		total_loops += loops
+		if loops > 0:
+			runs_with_loops += 1
+		for room in generator.rooms:
+			if room.neighbors.size() != 1 or room.grid_position == Vector2i.ZERO or room is ExitRoom or room.scene_file_path.ends_with("TreasureRoom.tscn"):
+				continue
+			dead_ends += 1
+			var plain_crates := 0
+			var gold_crates := 0
+			for child in room.get_children():
+				if child is LootCrate:
+					if child.scene_file_path.ends_with("GoldCrate.tscn"):
+						gold_crates += 1
+					else:
+						plain_crates += 1
+			var gold_reward := room is ArenaRoom and (room as ArenaRoom).reward_crate_scene == generator.dead_end_crate_scene
+			if plain_crates > 0 or (gold_crates == 0 and not gold_reward):
+				dead_ends_without_gold += 1
 		for room in generator.rooms:
 			if room.scene_file_path.contains("Gauntlet"):
 				gauntlets += 1
@@ -452,8 +713,40 @@ func _test_generator_variety() -> void:
 	check(gauntlets > 5 and bad_gauntlets == 0, "gauntlet rooms appear on straight stretches with 2 doors (%d in 40 runs)" % gauntlets)
 	check(bosses.size() == 3, "all three boss rooms show up (%s)" % ", ".join(bosses.keys()))
 	check(runs_with_treasure >= 4 and runs_with_treasure <= 20, "treasure vaults are a lucky find (%d of 40 runs)" % runs_with_treasure)
+	check(runs_with_merchant >= 12 and runs_with_merchant <= 34 and misplaced_merchants == 0, "a merchant shows up on the later half of most runs (%d of 40)" % runs_with_merchant)
+	check(runs_with_loops >= 10 and bad_loop_rooms == 0, "loops add shortcuts with a door each, never into the boss room (%d loops in %d of 40 runs)" % [total_loops, runs_with_loops])
+	check(dead_ends > 20 and dead_ends_without_gold == 0, "every branch dead end holds gold crates (%d dead ends, %d without)" % [dead_ends, dead_ends_without_gold])
+	check(runs_with_ambush >= 10, "ambush rooms show up in generated dungeons (%d of 40 runs)" % runs_with_ambush)
 	var first_room := generator.rooms[0]
 	check(is_equal_approx(first_room.room_footprint.x, 56.0) and is_equal_approx(generator.cell_size, 56.0), "rooms are 56 m wide")
+
+	check(generator.get_path_length(0) == generator.main_path_length and generator.get_path_length(4) == generator.main_path_length + 2 \
+		and generator.get_path_length(100) == generator.main_path_length + generator.max_extra_path_rooms, "main path grows with depth, capped")
+	check(generator.get_branch_count(0) == generator.branch_count and generator.get_branch_count(100) == generator.branch_count + generator.max_extra_branches, "side branches grow with depth, capped")
+	var saved_runs := PlayerData.runs_completed
+	var shallow_rooms := 0
+	var deep_rooms := 0
+	for seed_value in range(1, 11):
+		generator.generation_seed = seed_value
+		PlayerData.runs_completed = 0
+		generator.generate()
+		shallow_rooms += generator.rooms.size()
+		PlayerData.runs_completed = 8
+		generator.generate()
+		deep_rooms += generator.rooms.size()
+		await frames(1)
+	PlayerData.runs_completed = saved_runs
+	var exit_bonus := -1.0
+	var lowest_bonus := INF
+	for room in generator.rooms:
+		if room is ArenaRoom:
+			var bonus := (room as ArenaRoom).wave_spawner.budget_bonus
+			lowest_bonus = minf(lowest_bonus, bonus)
+			if room is ExitRoom:
+				exit_bonus = bonus
+	check(is_equal_approx(exit_bonus, generator.path_end_budget_bonus) and lowest_bonus < exit_bonus,
+		"combat rooms get tougher toward the exit (+%.1f to +%.1f threat)" % [lowest_bonus, exit_bonus])
+	check(deep_rooms >= shallow_rooms + 10 * generator.max_extra_path_rooms, "depth 9 dungeons are bigger (%.1f rooms vs %.1f)" % [deep_rooms / 10.0, shallow_rooms / 10.0])
 	generator.clear()
 	generator.queue_free()
 
@@ -514,6 +807,9 @@ func _test_random_waves() -> void:
 	check(first_run.elites == 0, "no elite bosses in arenas on the first run")
 	check(deep_run.avg_enemies > first_run.avg_enemies * 1.6, "depth 5 waves are bigger (%.1f enemies per arena vs %.1f)" % [deep_run.avg_enemies, first_run.avg_enemies])
 	check(deep_run.elites > 0, "elite Juggernauts can join arenas at depth 5 (%d in 40 rolls)" % deep_run.elites)
+	spawner.budget_bonus = 6.0
+	var near_exit := _roll_stats(spawner, 0, 40)
+	check(near_exit.avg_enemies > first_run.avg_enemies * 1.3, "arenas near the exit are bigger (%.1f enemies vs %.1f)" % [near_exit.avg_enemies, first_run.avg_enemies])
 	arena.free()
 	for room_name in ["ExitRoom", "ExitRoomArchon", "ExitRoomSiege"]:
 		var room := (load("res://scenes/world/rooms/%s.tscn" % room_name) as PackedScene).instantiate()
@@ -580,14 +876,10 @@ func _test_enemy_pathing() -> void:
 	world.add_child(p)
 	place(p, Vector3(5, 0.3, -21.7))
 	p.controls_locked = true
+	var rammer := (load("res://scenes/enemies/RammerEnemy.tscn") as PackedScene).instantiate() as BaseEnemy
+	world.add_child(rammer)
+	rammer.global_position = Vector3(21.7, 0.3, -21.7)
 	await frames(5)
-	var rammer: BaseEnemy = null
-	for enemy in tree.get_nodes_in_group("enemies"):
-		if enemy is RammerEnemy and (enemy as Node3D).global_position.x > 10.0:
-			rammer = enemy
-	check(rammer != null, "maze rammer present")
-	if rammer == null:
-		return
 	var start_distance := rammer.global_position.distance_to(p.global_position)
 	await frames(100)
 	var end_distance := rammer.global_position.distance_to(p.global_position) if is_instance_valid(rammer) else 0.0

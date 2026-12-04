@@ -14,6 +14,8 @@ extends BaseRoom
 @export var lock_message: String = "The doors slam shut!"
 @export var clear_message: String = "Arena cleared!"
 @export var show_wave_messages: bool = true
+## When set (defaults to the child "AmbushTrigger"), combat starts on reaching this area instead of on entry.
+@export var combat_trigger: Area3D
 
 
 func _ready() -> void:
@@ -26,6 +28,10 @@ func _ready() -> void:
 	if wave_spawner != null:
 		wave_spawner.all_waves_completed.connect(_on_all_waves_completed)
 		wave_spawner.wave_started.connect(_on_wave_started)
+	if combat_trigger == null:
+		combat_trigger = get_node_or_null("AmbushTrigger") as Area3D
+	if combat_trigger != null:
+		combat_trigger.body_entered.connect(_on_combat_trigger_body_entered)
 
 
 func _on_player_entered() -> void:
@@ -36,7 +42,18 @@ func _on_player_entered() -> void:
 	if wave_spawner == null or not wave_spawner.has_waves():
 		_complete_arena()
 		return
-	get_tree().create_timer(lock_delay, false).timeout.connect(_begin_combat)
+	if combat_trigger == null:
+		get_tree().create_timer(lock_delay, false).timeout.connect(_begin_combat)
+
+
+func _on_combat_trigger_body_entered(body: Node3D) -> void:
+	if not body.is_in_group("player"):
+		return
+	# Both triggers can fire in the same frame, in either order.
+	if state == RoomState.UNVISITED:
+		_on_player_entered()
+	if state == RoomState.ACTIVE and wave_spawner.state == WaveSpawner.SpawnerState.IDLE:
+		_begin_combat()
 
 
 func _begin_combat() -> void:

@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/Turret.gd" id="1_turet"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/EnemyFireball.tscn" id="2_y5xxu"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/ScrapPickup.tscn" id="3_npiga"]
+[ext_resource type="PackedScene" path="res://scenes/effects/Explosion.tscn" id="4_03fia"]
+[ext_resource type="AudioStream" path="res://audio/hit.tres" id="5_pmud3"]
+[ext_resource type="PackedScene" path="res://models/itch/turret_pack_01/turretBase.fbx" id="6_tbase"]
+[ext_resource type="PackedScene" path="res://models/itch/turret_pack_01/turret01.fbx" id="7_thead"]
+[ext_resource type="Texture2D" path="res://models/itch/turret_pack_01/Texture.png" id="8_ttex"]
+[ext_resource type="ArrayMesh" path="res://models/telegraph_line.tres" id="9_bnlam"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_turet"]
+height = 2.2
+radius = 1.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_turet"]
+albedo_texture = ExtResource("8_ttex")
+texture_filter = 0
+
+[node name="Turret" type="CharacterBody3D" node_paths=PackedStringArray("muzzle", "telegraph_pivot")]
+collision_layer = 4
+collision_mask = 71
+script = ExtResource("1_turet")
+projectile_scene = ExtResource("2_y5xxu")
+projectile_damage = 9.0
+projectile_speed = 22.0
+attack_range = 26.0
+fire_cooldown = 1.8
+telegraph_time = 0.6
+muzzle = NodePath("Visual/Muzzle")
+telegraph_pivot = NodePath("Telegraph")
+max_health = 45.0
+armor = 2.0
+move_speed = 0.0
+turn_speed = 4.0
+scrap_reward = 4
+scrap_pickup_scene = ExtResource("3_npiga")
+death_effect = ExtResource("4_03fia")
+hit_sound = ExtResource("5_pmud3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("CylinderShape3D_turet")
+
+[node name="Base" parent="." instance=ExtResource("6_tbase")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.4)
+
+[node name="turretBase" parent="Base" index="0"]
+material_override = SubResource("StandardMaterial3D_turet")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Head" parent="Visual" instance=ExtResource("7_thead")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.075, 0, 8.38)
+
+[node name="turret01" parent="Visual/Head" index="0"]
+material_override = SubResource("StandardMaterial3D_turet")
+
+[node name="Muzzle" type="Marker3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, -3.6)
+
+[node name="Light" type="OmniLight3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+light_color = Color(1, 0.25, 0.2, 1)
+light_energy = 1.5
+omni_range = 5.0
+omni_attenuation = 1.2
+
+[node name="Telegraph" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+
+[node name="Line" type="MeshInstance3D" parent="Telegraph"]
+mesh = ExtResource("9_bnlam")
