@@ -63,6 +63,8 @@ var unlocked_flags: Dictionary = {}
 
 var _flat_modifiers: Dictionary = {}
 var _percent_modifiers: Dictionary = {}
+## Bought during a run (merchant). Never saved, so quitting mid-run can't keep them.
+var _run_percent_modifiers: Dictionary = {}
 
 
 func _ready() -> void:
@@ -79,7 +81,7 @@ func recalculate_stats() -> void:
 	for stat_name in BASE_STATS:
 		var base_value: float = BASE_STATS[stat_name]
 		var flat: float = _flat_modifiers.get(stat_name, 0.0)
-		var percent: float = _percent_modifiers.get(stat_name, 0.0)
+		var percent: float = _percent_modifiers.get(stat_name, 0.0) + _run_percent_modifiers.get(stat_name, 0.0)
 		set(stat_name, (base_value + flat) * (1.0 + percent))
 	drift_factor = clampf(drift_factor, 0.0, 0.98)
 	current_health = minf(current_health, max_health)
@@ -98,6 +100,17 @@ func add_stat_modifier(stat_name: String, value: float, is_percent: bool) -> voi
 	var target: Dictionary = _percent_modifiers if is_percent else _flat_modifiers
 	target[stat_name] = float(target.get(stat_name, 0.0)) + value
 	recalculate_stats()
+
+
+func add_run_modifier(stat_name: String, percent: float) -> void:
+	_run_percent_modifiers[stat_name] = float(_run_percent_modifiers.get(stat_name, 0.0)) + percent
+	recalculate_stats()
+
+
+func clear_run_modifiers() -> void:
+	if not _run_percent_modifiers.is_empty():
+		_run_percent_modifiers.clear()
+		recalculate_stats()
 
 
 # --------------------------------------------------------------------------
@@ -133,6 +146,7 @@ func is_dead() -> bool:
 
 
 func reset_for_run() -> void:
+	clear_run_modifiers()
 	heal_full()
 
 

@@ -42,6 +42,7 @@ func _run() -> void:
 	await _test_crate_touch()
 	await _test_wall_hop()
 	await _test_ambush()
+	await _test_merchant()
 	await _test_gauntlets()
 	await _test_generator_variety()
 	await _test_bosses()
@@ -403,6 +404,35 @@ func _test_ambush() -> void:
 	check(await _clear_waves(room), "beating the ambush clears the room")
 
 
+func _test_merchant() -> void:
+	print("== Merchant")
+	var ctx: Dictionary = await _fresh_world("res://scenes/world/rooms/MerchantRoom.tscn")
+	var p: PlayerVehicle = ctx.player
+	var room := ctx.room as MerchantRoom
+	place(p, Vector3(0, 0.3, 0))
+	p.controls_locked = true
+	await frames(90)
+	check(room.is_open and tree.paused, "parking on the merchant pad opens the shop")
+	room.close()
+
+	PlayerData.add_scrap(200 - PlayerData.scrap_currency)
+	PlayerData.take_damage(60.0)
+	var hurt := PlayerData.current_health
+	check(room.buy_repair() and is_equal_approx(PlayerData.current_health, minf(hurt + room.repair_amount, PlayerData.max_health)) \
+		and PlayerData.scrap_currency == 200 - room.repair_cost, "repair heals %d hull for %d scrap" % [roundi(room.repair_amount), room.repair_cost])
+	PlayerData.heal_full()
+	check(not room.buy_repair(), "no repairs on a full hull")
+	var base_damage := PlayerData.weapon_damage_multiplier
+	check(room.buy_overcharge() and not room.buy_overcharge() and is_equal_approx(PlayerData.weapon_damage_multiplier, base_damage * (1.0 + room.overcharge_percent)),
+		"overcharge boosts damage once (x%.2f)" % PlayerData.weapon_damage_multiplier)
+	PlayerData.save_game()
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PlayerData.SAVE_PATH))
+	var saved_percent := float((saved.percent_modifiers as Dictionary).get("weapon_damage_multiplier", 0.0))
+	PlayerData.reset_for_run()
+	check(is_equal_approx(saved_percent, float(PlayerData._percent_modifiers.get("weapon_damage_multiplier", 0.0))) \
+		and is_equal_approx(PlayerData.weapon_damage_multiplier, base_damage), "overcharge is never saved and ends with the run")
+
+
 func _test_wall_hop() -> void:
 	print("== Wall hopping")
 	var ctx: Dictionary = await _fresh_world("res://scenes/world/rooms/PlatformRoom.tscn")
@@ -469,6 +499,8 @@ func _test_generator_variety() -> void:
 	var dead_ends := 0
 	var dead_ends_without_gold := 0
 	var runs_with_loops := 0
+	var runs_with_merchant := 0
+	var misplaced_merchants := 0
 	var total_loops := 0
 	var bad_loop_rooms := 0
 	for seed_value in range(1, 41):
@@ -482,6 +514,16 @@ func _test_generator_variety() -> void:
 			if room.scene_file_path.ends_with("AmbushRoom.tscn"):
 				runs_with_ambush += 1
 				break
+		var merchants := 0
+		for room in generator.rooms:
+			if room is MerchantRoom:
+				merchants += 1
+				if generator._path_progress.get(room.grid_position, 0.0) < 0.4:
+					misplaced_merchants += 1
+		if merchants > 0:
+			runs_with_merchant += 1
+		if merchants > 1:
+			misplaced_merchants += 1
 		var link_ends := 0
 		for room in generator.rooms:
 			link_ends += room.neighbors.size()
@@ -518,6 +560,7 @@ func _test_generator_variety() -> void:
 	check(gauntlets > 5 and bad_gauntlets == 0, "gauntlet rooms appear on straight stretches with 2 doors (%d in 40 runs)" % gauntlets)
 	check(bosses.size() == 3, "all three boss rooms show up (%s)" % ", ".join(bosses.keys()))
 	check(runs_with_treasure >= 4 and runs_with_treasure <= 20, "treasure vaults are a lucky find (%d of 40 runs)" % runs_with_treasure)
+	check(runs_with_merchant >= 12 and runs_with_merchant <= 34 and misplaced_merchants == 0, "a merchant shows up on the later half of most runs (%d of 40)" % runs_with_merchant)
 	check(runs_with_loops >= 10 and bad_loop_rooms == 0, "loops add shortcuts with a door each, never into the boss room (%d loops in %d of 40 runs)" % [total_loops, runs_with_loops])
 	check(dead_ends > 20 and dead_ends_without_gold == 0, "every branch dead end holds gold crates (%d dead ends, %d without)" % [dead_ends, dead_ends_without_gold])
 	check(runs_with_ambush >= 10, "ambush rooms show up in generated dungeons (%d of 40 runs)" % runs_with_ambush)

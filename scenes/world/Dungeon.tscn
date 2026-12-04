@@ -28,6 +28,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/rooms/AmbushRoom.tscn" id="26_ambsh"]
 [ext_resource type="Script" path="res://scripts/ui/Minimap.gd" id="27_minim"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/GoldCrate.tscn" id="28_gold"]
+[ext_resource type="PackedScene" path="res://scenes/world/rooms/MerchantRoom.tscn" id="29_merch"]
 
 [sub_resource type="Environment" id="Environment_5dg1k"]
 background_mode = 1
@@ -73,6 +74,7 @@ gauntlet_east_scenes = Array[PackedScene]([ExtResource("15_l6ywx"), ExtResource(
 gauntlet_west_scenes = Array[PackedScene]([ExtResource("17_ruwam"), ExtResource("18_qp76i")])
 door_scene = ExtResource("19_mgkt6")
 dead_end_crate_scene = ExtResource("28_gold")
+merchant_room_scenes = Array[PackedScene]([ExtResource("29_merch")])
 cell_size = 56.0
 branch_length = 1
 treasure_chance = 0.2

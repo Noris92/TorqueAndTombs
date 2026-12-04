@@ -9,7 +9,7 @@ extends Node3D
 
 signal generation_finished(rooms: Array)
 
-enum RoomKind { START, MAZE, PLATFORM, ARENA, TREASURE, EXIT, GAUNTLET }
+enum RoomKind { START, MAZE, PLATFORM, ARENA, TREASURE, EXIT, GAUNTLET, MERCHANT }
 
 const NO_CELL: Vector2i = Vector2i(1 << 30, 1 << 30)
 
@@ -34,6 +34,8 @@ const NO_CELL: Vector2i = Vector2i(1 << 30, 1 << 30)
 @export var door_scene: PackedScene
 ## Replaces the loot crates of branch dead ends that aren't treasure vaults.
 @export var dead_end_crate_scene: PackedScene
+## Rest stop with repairs, placed on the second half of the main path.
+@export var merchant_room_scenes: Array[PackedScene] = []
 
 @export_group("Layout")
 ## Distance between room centers. Rooms should be designed to fit inside one cell.
@@ -55,6 +57,7 @@ const NO_CELL: Vector2i = Vector2i(1 << 30, 1 << 30)
 @export_range(0, 5) var loop_count: int = 1
 ## Extra wave threat points in combat rooms, growing from 0 at the start to this at the exit.
 @export var path_end_budget_bonus: float = 6.0
+@export_range(0.0, 1.0) var merchant_chance: float = 0.6
 ## 0 = random every run.
 @export var generation_seed: int = 0
 @export var generate_on_ready: bool = true
@@ -208,6 +211,15 @@ func _build_layout() -> bool:
 		if not _gauntlet_pool(heading).is_empty() and _rng.randf() < gauntlet_chance:
 			_layout[path[i]] = RoomKind.GAUNTLET
 			_gauntlet_heading[path[i]] = heading
+
+	# Merchant on the second half of the main path
+	if not merchant_room_scenes.is_empty() and _rng.randf() < merchant_chance:
+		var spots: Array[Vector2i] = []
+		for i in range(path.size() / 2, path.size() - 1):
+			if _layout[path[i]] != RoomKind.ARENA and _layout[path[i]] != RoomKind.GAUNTLET:
+				spots.append(path[i])
+		if not spots.is_empty():
+			_layout[spots[_rng.randi_range(0, spots.size() - 1)]] = RoomKind.MERCHANT
 
 	# Branches (never from the start, exit or a gauntlet room, which only has two exits)
 	if path.size() > 2:
@@ -375,6 +387,8 @@ func _pick_scene(kind: RoomKind, cell: Vector2i) -> PackedScene:
 			return _pick_from(arena_room_scenes, maze_room_scenes)
 		RoomKind.PLATFORM:
 			return _pick_from(platform_room_scenes, maze_room_scenes)
+		RoomKind.MERCHANT:
+			return _pick_from(merchant_room_scenes, maze_room_scenes)
 		RoomKind.TREASURE:
 			return _pick_from(treasure_room_scenes, maze_room_scenes)
 		_:

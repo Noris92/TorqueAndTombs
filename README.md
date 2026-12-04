@@ -34,6 +34,9 @@ then spend it in the Garage on weapons, engines, armor and tires.
   - treasure vaults
   - the boss room, where a Juggernaut guards the exit teleporter
 
+  About half the runs have a wandering merchant on the second half of the path: park on the TRADE pad (or press F
+  there) to repair 40 hull for 25 scrap, or buy Overcharge (+30% damage until the run ends) for 60 scrap.
+
   Most runs also have a loop: a two-room detour that leaves the main path and rejoins it, so there's more than one
   way through.
 - **Rooms** are 56 m square. In the lava platform room, the jump lanes sit beside the doorways rather than in front

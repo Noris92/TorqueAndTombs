@@ -1,0 +1,241 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/MerchantRoom.gd" id="1_3x15x"]
+[ext_resource type="Theme" path="res://ui/ui_theme.tres" id="2_6wdmu"]
+[ext_resource type="ArrayMesh" path="res://models/rooms/TreasureRoom.tres" id="3_p22qt"]
+[ext_resource type="ArrayMesh" path="res://models/blocker.tres" id="4_25r11"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/SpikeTrap.tscn" id="5_kxow0"]
+[ext_resource type="Script" path="res://scripts/hazards/SpikeTrap.gd" id="6_8tdhu"]
+[ext_resource type="AudioStream" path="res://audio/spike.tres" id="7_1l56b"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/Torch.tscn" id="8_8aghv"]
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_2chp7"]
+vertices = PackedVector3Array(-3.5, 0.5, 26, -2.75, 0.5, 27, 3, 0.5, 27, 3.75, 0.5, 26, 26, 0.5, 3.75, 27, 0.5, 3, 27, 0.5, -2.75, -27, 0.5, -2.75, -27, 0.5, 3, -25.75, 0.5, 3.75, -25.75, 0.5, -3.75, 3.75, 0.5, -25.75, 3, 0.5, -27, -2.75, 0.5, -27, -3.75, 0.5, -25.75, 26, 0.5, -3.5, 26, 0.5, -25.75, -25.75, 0.5, -25.75, -25.75, 0.5, 26, 26, 0.5, 26)
+polygons = [PackedInt32Array(1, 0, 2), PackedInt32Array(2, 0, 3), PackedInt32Array(6, 5, 4), PackedInt32Array(8, 7, 9), PackedInt32Array(9, 7, 10), PackedInt32Array(12, 11, 13), PackedInt32Array(13, 11, 14), PackedInt32Array(11, 16, 15), PackedInt32Array(6, 4, 15), PackedInt32Array(15, 4, 3), PackedInt32Array(10, 14, 11), PackedInt32Array(0, 9, 3), PackedInt32Array(3, 9, 10), PackedInt32Array(3, 10, 11), PackedInt32Array(3, 11, 15), PackedInt32Array(10, 17, 14), PackedInt32Array(0, 18, 9), PackedInt32Array(4, 19, 3)]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 1
+agent_radius = 1.0
+agent_max_climb = 0.5
+agent_max_slope = 30.0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ul5bk"]
+size = Vector3(56, 1, 56)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4xdxv"]
+size = Vector3(24, 16, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_36eju"]
+size = Vector3(1, 16, 24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_q6scy"]
+size = Vector3(24, 16, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mx8fj"]
+size = Vector3(1, 16, 24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3xc6x"]
+size = Vector3(24, 14, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cipuc"]
+size = Vector3(1, 16, 24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4fost"]
+size = Vector3(24, 14, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mgumx"]
+size = Vector3(1, 16, 24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8mp3q"]
+size = Vector3(8.2, 16, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f1lgb"]
+size = Vector3(8.2, 16, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_u2hpr"]
+size = Vector3(8.2, 16, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_eeaq7"]
+size = Vector3(8.2, 16, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l763q"]
+size = Vector3(48, 4, 48)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_e0mb2"]
+size = Vector3(6, 3, 6)
+
+[node name="MerchantRoom" type="Node3D" unique_id=199831269]
+script = ExtResource("1_3x15x")
+ui_theme = ExtResource("2_6wdmu")
+room_footprint = Vector2(56, 56)
+enter_message = "A wandering merchant! Park on the glowing pad to trade."
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=90271053]
+navigation_mesh = SubResource("NavigationMesh_2chp7")
+
+[node name="Geometry" type="StaticBody3D" parent="NavigationRegion3D" unique_id=1721664274]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/Geometry" unique_id=1946430412]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("BoxShape3D_ul5bk")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="NavigationRegion3D/Geometry" unique_id=1940770726]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 8, -27.5)
+shape = SubResource("BoxShape3D_4xdxv")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="NavigationRegion3D/Geometry" unique_id=164702588]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.5, 8, -16)
+shape = SubResource("BoxShape3D_36eju")
+
+[node name="CollisionShape3D4" type="CollisionShape3D" parent="NavigationRegion3D/Geometry" unique_id=1816823197]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 8, -27.5)
+shape = SubResource("BoxShape3D_q6scy")
+
+[node name="CollisionShape3D5" type="CollisionShape3D" parent="NavigationRegion3D/Geometry" unique_id=178936768]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.5, 8, 16)
+shape = SubResource("BoxShape3D_mx8fj")
+
+[node name="CollisionShape3D6" type="CollisionShape3D" parent="NavigationRegion3D/Geometry" unique_id=1136807324]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 7, 27.5)
+shape = SubResource("BoxShape3D_3xc6x")
+
+[node name="CollisionShape3D7" type="CollisionShape3D" parent="NavigationRegion3D/Geometry" unique_id=1498002646]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 8, -16)
+shape = SubResource("BoxShape3D_cipuc")
+
+[node name="CollisionShape3D8" type="CollisionShape3D" parent="NavigationRegion3D/Geometry" unique_id=933320138]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 7, 27.5)
+shape = SubResource("BoxShape3D_4fost")
+
+[node name="CollisionShape3D9" type="CollisionShape3D" parent="NavigationRegion3D/Geometry" unique_id=443062953]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 8, 16)
+shape = SubResource("BoxShape3D_mgumx")
+
+[node name="GeometryMesh" type="MeshInstance3D" parent="NavigationRegion3D" unique_id=567567639]
+mesh = ExtResource("3_p22qt")
+
+[node name="Sockets" type="Node3D" parent="." unique_id=1653587427]
+
+[node name="North" type="Marker3D" parent="Sockets" unique_id=590404185]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -28)
+
+[node name="Blocker" type="StaticBody3D" parent="Sockets/North" unique_id=84744311]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Sockets/North/Blocker" unique_id=866548653]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0.5)
+shape = SubResource("BoxShape3D_8mp3q")
+
+[node name="Mesh" type="MeshInstance3D" parent="Sockets/North/Blocker" unique_id=1117533438]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
+mesh = ExtResource("4_25r11")
+
+[node name="East" type="Marker3D" parent="Sockets" unique_id=1756083396]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 28, 0, 0)
+
+[node name="Blocker" type="StaticBody3D" parent="Sockets/East" unique_id=48125074]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Sockets/East/Blocker" unique_id=1265322498]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0.5)
+shape = SubResource("BoxShape3D_f1lgb")
+
+[node name="Mesh" type="MeshInstance3D" parent="Sockets/East/Blocker" unique_id=195500164]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
+mesh = ExtResource("4_25r11")
+
+[node name="South" type="Marker3D" parent="Sockets" unique_id=1246838535]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 28)
+
+[node name="Blocker" type="StaticBody3D" parent="Sockets/South" unique_id=82414133]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Sockets/South/Blocker" unique_id=1674113270]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0.5)
+shape = SubResource("BoxShape3D_u2hpr")
+
+[node name="Mesh" type="MeshInstance3D" parent="Sockets/South/Blocker" unique_id=1119121189]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
+mesh = ExtResource("4_25r11")
+
+[node name="West" type="Marker3D" parent="Sockets" unique_id=1356722188]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -28, 0, 0)
+
+[node name="Blocker" type="StaticBody3D" parent="Sockets/West" unique_id=877760181]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Sockets/West/Blocker" unique_id=1189817273]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0.5)
+shape = SubResource("BoxShape3D_eeaq7")
+
+[node name="Mesh" type="MeshInstance3D" parent="Sockets/West/Blocker" unique_id=381688800]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
+mesh = ExtResource("4_25r11")
+
+[node name="EntranceTrigger" type="Area3D" parent="." unique_id=820500481]
+collision_layer = 32
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EntranceTrigger" unique_id=280619096]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("BoxShape3D_l763q")
+
+[node name="SpikeTrap" type="Node3D" parent="." unique_id=917073500 node_paths=PackedStringArray("audio_player") instance=ExtResource("5_kxow0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6, 0, 0)
+script = ExtResource("6_8tdhu")
+retracted_offset = Vector3(0, -0.85, 0)
+warning_offset = Vector3(0, -0.62, 0)
+audio_player = NodePath("Audio")
+extend_sound = ExtResource("7_1l56b")
+
+[node name="SpikeTrap2" type="Node3D" parent="." unique_id=2094746321 node_paths=PackedStringArray("audio_player") instance=ExtResource("5_kxow0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 0, 0)
+script = ExtResource("6_8tdhu")
+start_delay = 1.0
+retracted_offset = Vector3(0, -0.85, 0)
+warning_offset = Vector3(0, -0.62, 0)
+audio_player = NodePath("Audio")
+extend_sound = ExtResource("7_1l56b")
+
+[node name="Torch" type="Node3D" parent="." unique_id=157471216 instance=ExtResource("8_8aghv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 2.6, -26.95)
+
+[node name="Torch2" type="Node3D" parent="." unique_id=379957624 instance=ExtResource("8_8aghv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 2.6, -26.95)
+
+[node name="Torch3" type="Node3D" parent="." unique_id=1582643060 instance=ExtResource("8_8aghv")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -14, 1.3, 26.95)
+
+[node name="Torch4" type="Node3D" parent="." unique_id=1591916089 instance=ExtResource("8_8aghv")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 14, 1.3, 26.95)
+
+[node name="MerchantZone" type="Area3D" parent="." unique_id=9356993]
+collision_layer = 32
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MerchantZone" unique_id=1416088427]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_e0mb2")
+
+[node name="MerchantLight" type="OmniLight3D" parent="." unique_id=2122663084]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+light_color = Color(1, 0.7, 0.3, 1)
+light_energy = 2.5
+omni_range = 9.0
+
+[node name="Sign" type="Label3D" parent="." unique_id=377982641]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+pixel_size = 0.01
+billboard = 1
+modulate = Color(1, 0.75, 0.3, 1)
+outline_modulate = Color(0, 0, 0, 0.85)
+text = "MERCHANT"
+font_size = 140
+
+[node name="PadLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.04, 0)
+pixel_size = 0.01
+modulate = Color(1, 0.8, 0.2, 0.85)
+outline_modulate = Color(0, 0, 0, 0.85)
+text = "TRADE"
+font_size = 220
