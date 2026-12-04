@@ -75,7 +75,7 @@ then spend it in the Garage on weapons, engines, armor and tires.
   Combos only count during runs and the tutorial.
 - **Crates** smash on contact without slowing you down. Each room fills a random 1–3 of its 6 crate spots every run
   (2–4 in the start room), so the crate layout changes from run to run.
-  Plain crates have a 12% chance to drop a green repair kit (+20 hull). Kits stay on the floor until your hull
+  Plain crates have a 5% chance to drop a green repair kit (+20 hull). Kits stay on the floor until your hull
   is damaged, so the scrap magnet never wastes one.
 - **Utility tab:** Scrap Magnet (2 tiers, pull range 7 → 19 → 31 m) and Scrap Vacuum (auto-collects every piece of
   scrap in the room you're in).
