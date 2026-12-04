@@ -1,11 +1,8 @@
 extends RefCounted
-## Which imported model each vehicle in the game wears. The builders read this, fit each model to
+## Which imported model each enemy wears. The builder reads this, fits each model to
 ## the game's collision box and turn it to face -Z (every pack models its front toward +Z).
 
 const ROOT := "res://assets/"
-
-const PLAYER := ROOT + "sami_truck/Truck 2.0.fbx"
-const PLAYER_ALTERNATIVE := ROOT + "rgs_vehicles/monster_truck/Monster Truck.fbx"
 
 ## Enemy and boss scene name -> model path. Picked so each silhouette reads differently.
 const ENEMIES := {

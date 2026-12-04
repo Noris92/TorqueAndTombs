@@ -73,12 +73,12 @@ then spend it in the Garage on weapons, engines, armor and tires.
 
 ```
 scripts/      All gameplay code (see docs/SETUP.md for what each script does)
-scenes/       Generated scenes: player, enemies, projectiles, hazards, rooms, levels, UI
-assets/       Imported model packs (sources and licences in assets/LICENSES.md); derived/ is generated
+scenes/       Player, projectiles, hazards, UI and levels (hand-authored); enemies, rooms and Dungeon (generated)
+assets/       Imported model packs (sources and licences in assets/LICENSES.md) and meshes derived from them
 materials/    Shared materials (lava, glow, warning, particles)
 data/         WeaponResource and UpgradeResource files (shop items live in data/upgrades/)
 ui/           UI theme
-tools/        The generator that built all of the above, plus playtest scripts
+tools/        The enemy and room generator, plus playtest scripts
 docs/         SETUP.md: script reference, node hierarchies, physics layers
 ```
 
@@ -94,16 +94,22 @@ Everything is ordinary Godot content, so you can open any scene and change it in
   `Blocker` children at the edges of a 40 x 40 m footprint. Then add the scene to the `DungeonGenerator`
   in `Dungeon.tscn`.
 
-## Regenerating (optional)
+## Regenerating enemies and rooms (optional)
 
-`tools/build.gd` recreates every model, scene and data file from code:
+Scenes and resources are edited in Godot. The one exception is the enemy scenes, the dungeon rooms
+and `Dungeon.tscn`, which `tools/build.gd` can still recreate from code:
 
 ```
 Godot_v4.7.2-stable_win64_console.exe --headless --path . -s res://tools/build.gd
 ```
 
-**This overwrites** `scenes/`, `assets/derived/`, `materials/`, `data/` and `ui/`. Only use it if you'd
-rather change the generator than the scenes. The headless playtest (118 checks) covers:
+**This overwrites** `scenes/enemies/`, `scenes/world/rooms/` and `scenes/world/Dungeon.tscn`, including
+any edits made to them in the editor. It places the hand-authored hazards, props and doors but never
+writes them.
+
+## Tests
+
+The headless playtest covers:
 - a full dungeon run, the shop, death and the tutorial
 - lava jumps and the gauntlets, wall-hopping and crate smashing
 - combos, aimed rockets, the bosses and enemy pathfinding

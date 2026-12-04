@@ -1,10 +1,9 @@
 extends SceneTree
-## Regenerates every model, scene and data file in this project.
+## Regenerates the enemy scenes, the dungeon rooms and Dungeon.tscn.
 ## Run from the project folder:
 ##   Godot_v4.x_console.exe --headless --path . -s res://tools/build.gd
-## WARNING: this overwrites scenes/, models/, materials/, audio/, data/ and ui/.
-## Exception: the car's mount and muzzle transforms and each weapon model's root transform
-## are read from the saved scenes and kept.
+## WARNING: this overwrites scenes/enemies/, scenes/world/rooms/ and scenes/world/Dungeon.tscn,
+## including any edits made to them in the editor. Every other scene and resource is hand-authored.
 
 func _init() -> void:
 	# Wait one frame so the PlayerData / GameManager autoloads exist before game scripts compile.

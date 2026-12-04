@@ -1,6 +1,6 @@
 extends Node
-## Shared helpers for the Torque & Tombs project generator.
-## Run it with tools/build.gd (see README.md). It (re)creates every model, scene and data file.
+## Shared helpers for the enemy, room and Dungeon generator.
+## Run it with tools/build.gd (see README.md).
 
 const SCRIPTS := "res://scripts/"
 
@@ -8,8 +8,6 @@ const SCRIPTS := "res://scripts/"
 const L_WORLD := 1
 const L_PLAYER := 2
 const L_ENEMY := 4
-const L_PLAYER_PROJ := 8
-const L_ENEMY_PROJ := 16
 const L_TRIGGER := 32
 const L_BREAKABLE := 64
 
@@ -46,22 +44,6 @@ func ensure_dir(dir_path: String) -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir_path))
 
 
-## Saves `res` and returns the copy loaded back from disk. Always use the returned resource:
-## it has a real file path, so anything that references it links to the file instead of
-## embedding its own copy (an embedded weapon can't be found again after a scene change).
-func save_res(res: Resource, path: String) -> Resource:
-	ensure_dir(path.get_base_dir())
-	var err := ResourceSaver.save(res, path)
-	if err != OK:
-		fail("Could not save %s (%s)" % [path, error_string(err)])
-		return res
-	var loaded := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_REPLACE)
-	if loaded == null:
-		fail("Could not reload %s" % path)
-		return res
-	return loaded
-
-
 ## Packs `root` into a .tscn, frees the in-memory tree and returns the loaded PackedScene.
 func save_scene(root: Node, path: String, key: String = "") -> PackedScene:
 	_assign_owners(root, root)
@@ -83,41 +65,11 @@ func save_scene(root: Node, path: String, key: String = "") -> PackedScene:
 	return loaded
 
 
-## Copies hand-placed transforms from the scene already saved at `path` onto the freshly built
-## `root`, so tweaks made in the editor survive a rebuild. `node_paths` are relative to the
-## root ("." is the root itself). Nodes the saved scene lacks keep the builder's values.
-func keep_transforms(root: Node, path: String, node_paths: Array) -> void:
-	if not ResourceLoader.exists(path):
-		return
-	var packed := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as PackedScene
-	if packed == null:
-		fail("Could not read placements from %s" % path)
-		return
-	var saved := packed.instantiate()
-	for node_path in node_paths:
-		var from := saved.get_node_or_null(node_path) as Node3D
-		var to := root.get_node_or_null(node_path) as Node3D
-		if from != null and to != null:
-			to.transform = from.transform
-	saved.free()
-
-
 func _assign_owners(node: Node, owner_node: Node) -> void:
 	for child in node.get_children():
 		child.owner = owner_node
 		if child.scene_file_path == "":
 			_assign_owners(child, owner_node)
-
-
-## A box with a plain coloured material, for painted floor markings.
-func flat_box(parent: Node, center: Vector3, size: Vector3, color: Color, yaw_degrees: float = 0.0) -> MeshInstance3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.9
-	var box := BoxMesh.new()
-	box.size = size
-	box.material = material
-	return mesh_node("Marking", box, parent, center, Vector3(0, yaw_degrees, 0))
 
 
 func attach(parent: Node, child: Node, node_name: String = "") -> Node:
@@ -191,12 +143,6 @@ func box_shape(size: Vector3) -> BoxShape3D:
 	return shape
 
 
-func sphere_shape(radius: float) -> SphereShape3D:
-	var shape := SphereShape3D.new()
-	shape.radius = radius
-	return shape
-
-
 func collision(parent: Node, shape: Shape3D, position: Vector3 = Vector3.ZERO, rotation_degrees: Vector3 = Vector3.ZERO, node_name: String = "CollisionShape3D") -> CollisionShape3D:
 	var cs := CollisionShape3D.new()
 	cs.shape = shape
@@ -233,17 +179,6 @@ func omni(parent: Node, position: Vector3, color: Color, energy: float, light_ra
 	light.omni_attenuation = 1.2
 	attach(parent, light, node_name)
 	return light
-
-
-func audio3d(parent: Node, node_name: String, stream: AudioStream = null, volume_db: float = 0.0) -> AudioStreamPlayer3D:
-	var player := AudioStreamPlayer3D.new()
-	player.stream = stream
-	player.volume_db = volume_db
-	player.bus = &"SFX"
-	player.unit_size = 12.0
-	player.max_distance = 70.0
-	attach(parent, player, node_name)
-	return player
 
 
 func label3d(parent: Node, text: String, position: Vector3, rotation_degrees: Vector3, font_size: int, color: Color, node_name: String = "Label3D") -> Label3D:
@@ -373,37 +308,3 @@ func new_navmesh() -> NavigationMesh:
 	nm.cell_size = 0.25
 	nm.cell_height = 0.25
 	return nm
-
-
-## Control anchors/offsets helper: anchors (l, t, r, b) and offsets (l, t, r, b).
-func place(control: Control, anchors: Vector4, offsets: Vector4) -> Control:
-	control.anchor_left = anchors.x
-	control.anchor_top = anchors.y
-	control.anchor_right = anchors.z
-	control.anchor_bottom = anchors.w
-	control.offset_left = offsets.x
-	control.offset_top = offsets.y
-	control.offset_right = offsets.z
-	control.offset_bottom = offsets.w
-	return control
-
-
-func full_rect(control: Control) -> Control:
-	return place(control, Vector4(0, 0, 1, 1), Vector4.ZERO)
-
-
-func label(parent: Node, text: String, font_size: int = 20, node_name: String = "Label") -> Label:
-	var l := Label.new()
-	l.text = text
-	if font_size != 20:
-		l.add_theme_font_size_override("font_size", font_size)
-	attach(parent, l, node_name)
-	return l
-
-
-func button(parent: Node, text: String, node_name: String) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(280, 52)
-	attach(parent, b, node_name)
-	return b
