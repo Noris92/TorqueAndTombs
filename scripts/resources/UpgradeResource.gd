@@ -1,3 +1,4 @@
+@tool
 class_name UpgradeResource
 extends Resource
 ## One item in the Garage shop. Save .tres files in the ShopUI's upgrades_folder
@@ -14,7 +15,8 @@ enum ModifierMode { FLAT, PERCENT }
 @export var category: Category = Category.ENGINES
 
 @export_group("Stat Modifier")
-@export_enum("none", "max_health", "armor", "acceleration", "top_speed", "friction", "grip", "drift_factor", "boost_capacity", "weapon_damage_multiplier", "fire_rate_multiplier", "magnet_range") var target_stat: String = "top_speed"
+## Stat the modifier changes, or "none". The Inspector's choices come from PlayerStats.
+@export var target_stat: String = "top_speed"
 ## FLAT adds this value per tier. PERCENT adds this fraction per tier (0.1 = +10%).
 @export var modifier_value: float = 2.0
 @export var modifier_mode: ModifierMode = ModifierMode.FLAT
@@ -37,6 +39,31 @@ enum ModifierMode { FLAT, PERCENT }
 @export var unlock_flag: String = ""
 ## Shown in the shop for flag unlocks, e.g. "Manual aim".
 @export var unlock_label: String = ""
+
+
+func _validate_property(property: Dictionary) -> void:
+	if property["name"] == "target_stat":
+		var choices := PackedStringArray(["none"])
+		choices.append_array(PlayerStats.new().get_stat_names())
+		property["hint"] = PROPERTY_HINT_ENUM
+		property["hint_string"] = ",".join(choices)
+
+
+## Every upgrade saved directly in `path`, in file name order.
+static func load_folder(path: String) -> Array[UpgradeResource]:
+	var items: Array[UpgradeResource] = []
+	var dir := DirAccess.open(path)
+	if dir == null:
+		return items
+	for file_name in dir.get_files():
+		# Exported builds list "name.tres.remap".
+		var clean_name := file_name.trim_suffix(".remap")
+		if not (clean_name.ends_with(".tres") or clean_name.ends_with(".res")):
+			continue
+		var item := load(path.path_join(clean_name)) as UpgradeResource
+		if item != null:
+			items.append(item)
+	return items
 
 
 func get_id() -> String:

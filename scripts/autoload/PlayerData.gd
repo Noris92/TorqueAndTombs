@@ -12,39 +12,22 @@ signal upgrade_purchased(item: UpgradeResource)
 const SAVE_PATH: String = "user://torque_tombs_save.json"
 const SAVE_VERSION: int = 1
 
-## Base values before upgrades. Every key must match a stat variable below.
-const BASE_STATS: Dictionary = {
-	"max_health": 100.0,
-	"armor": 0.0,
-	"acceleration": 21.5,
-	"top_speed": 20.0,
-	"friction": 10.0,
-	"grip": 12.0,
-	"drift_factor": 0.7,
-	"boost_capacity": 100.0,
-	"weapon_damage_multiplier": 1.0,
-	"fire_rate_multiplier": 1.0,
-	"magnet_range": 7.0,
-}
+## Stats before upgrades.
+@export var base_stats: PlayerStats
 
-# --- Runtime stats: (base + flat modifiers) * (1 + percent modifiers) ---
-var max_health: float = 100.0
-var current_health: float = 100.0
-## Damage taken is multiplied by 100 / (100 + armor).
-var armor: float = 0.0
-var acceleration: float = 21.5
-var top_speed: float = 20.0
-## Rolling deceleration when not on the throttle.
-var friction: float = 10.0
-## How fast sideways sliding is cancelled while driving normally.
-var grip: float = 12.0
-## Fraction of grip removed while drifting (0 = no slide, 0.98 = ice).
-var drift_factor: float = 0.7
-var boost_capacity: float = 100.0
-var weapon_damage_multiplier: float = 1.0
-var fire_rate_multiplier: float = 1.0
-## Scrap within this many metres flies to the buggy (Scrap Magnet upgrade raises it).
-var magnet_range: float = 7.0
+# --- Runtime stats: (base + flat modifiers) * (1 + percent modifiers). See PlayerStats. ---
+var max_health: float
+var current_health: float
+var armor: float
+var acceleration: float
+var top_speed: float
+var friction: float
+var grip: float
+var drift_factor: float
+var boost_capacity: float
+var weapon_damage_multiplier: float
+var fire_rate_multiplier: float
+var magnet_range: float
 
 var scrap_currency: int = 0
 var tutorial_completed: bool = false
@@ -76,8 +59,8 @@ func _ready() -> void:
 # --------------------------------------------------------------------------
 
 func recalculate_stats() -> void:
-	for stat_name in BASE_STATS:
-		var base_value: float = BASE_STATS[stat_name]
+	for stat_name in base_stats.get_stat_names():
+		var base_value: float = base_stats.get(stat_name)
 		var flat: float = _flat_modifiers.get(stat_name, 0.0)
 		var percent: float = _percent_modifiers.get(stat_name, 0.0)
 		set(stat_name, (base_value + flat) * (1.0 + percent))
@@ -92,7 +75,7 @@ func get_stat(stat_name: String) -> float:
 
 
 func add_stat_modifier(stat_name: String, value: float, is_percent: bool) -> void:
-	if not BASE_STATS.has(stat_name):
+	if not base_stats.get_stat_names().has(stat_name):
 		push_warning("PlayerData: unknown stat '%s'." % stat_name)
 		return
 	var target: Dictionary = _percent_modifiers if is_percent else _flat_modifiers

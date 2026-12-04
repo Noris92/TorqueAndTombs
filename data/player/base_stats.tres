@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PlayerStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/PlayerStats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+max_health = 100.0
+armor = 0.0
+acceleration = 21.5
+top_speed = 20.0
+friction = 10.0
+grip = 12.0
+drift_factor = 0.7
+boost_capacity = 100.0
+weapon_damage_multiplier = 1.0
+fire_rate_multiplier = 1.0
+magnet_range = 7.0

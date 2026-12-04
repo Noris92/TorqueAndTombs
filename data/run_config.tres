@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="RunConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/RunConfig.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+death_scrap_penalty = 0.5
+run_success_bonus = 15
+death_return_delay = 2.5
+health_per_depth = 0.2
+damage_per_depth = 0.15
+speed_per_depth = 0.04
+max_speed_bonus = 0.3
+fire_rate_per_depth = 0.06
+min_fire_cooldown_factor = 0.6
+max_extra_enemies_per_wave = 4
+scrap_per_depth = 0.1
+score_per_scrap = 10
+score_per_kill = 25
+score_per_room = 100
+score_per_combo = 150
+score_boss_bonus = 2000
+score_par_seconds = 600.0
+score_per_second_under_par = 3.0
+score_depth_bonus = 0.25

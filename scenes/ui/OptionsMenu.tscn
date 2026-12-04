@@ -8,6 +8,7 @@ layout_mode = 3
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
+process_mode = 3
 theme = ExtResource("1_85c7g")
 script = ExtResource("2_uxfc2")
 master_slider = NodePath("Center/Panel/VBox/Grid/MasterSlider")
@@ -40,10 +41,9 @@ theme_override_constants/separation = 14
 
 [node name="Title" type="Label" parent="Center/Panel/VBox" unique_id=373419953]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.65, 0.2, 1)
-theme_override_font_sizes/font_size = 32
 text = "OPTIONS"
 horizontal_alignment = 1
+theme_type_variation = &"TitleLabel"
 
 [node name="Grid" type="GridContainer" parent="Center/Panel/VBox" unique_id=914663203]
 layout_mode = 2
@@ -59,6 +59,8 @@ text = "Master"
 custom_minimum_size = Vector2(260, 28)
 layout_mode = 2
 size_flags_vertical = 4
+max_value = 1.0
+step = 0.01
 
 [node name="MusicLabel" type="Label" parent="Center/Panel/VBox/Grid" unique_id=1573776110]
 layout_mode = 2
@@ -68,6 +70,8 @@ text = "Music"
 custom_minimum_size = Vector2(260, 28)
 layout_mode = 2
 size_flags_vertical = 4
+max_value = 1.0
+step = 0.01
 
 [node name="SFXLabel" type="Label" parent="Center/Panel/VBox/Grid" unique_id=959346005]
 layout_mode = 2
@@ -77,6 +81,8 @@ text = "SFX"
 custom_minimum_size = Vector2(260, 28)
 layout_mode = 2
 size_flags_vertical = 4
+max_value = 1.0
+step = 0.01
 
 [node name="Fullscreen" type="CheckButton" parent="Center/Panel/VBox" unique_id=1089699423]
 layout_mode = 2

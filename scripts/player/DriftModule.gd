@@ -1,20 +1,20 @@
 class_name DriftModule
 extends RefCounted
 ## Drift state and charge. Pure logic: PlayerVehicle feeds it input and speed,
-## and applies the motion and the burst itself.
+## and applies the motion and the burst itself. All tuning comes from PlayerVehicle's exports.
 
 enum Result { NONE, STARTED, RELEASED, CANCELLED }
 
-var min_speed: float = 8.0
-var steer_threshold: float = 0.35
+var min_speed: float
+var steer_threshold: float
 ## A running drift is lost below this fraction of min_speed.
-var collapse_ratio: float = 0.7
-var small_charge_time: float = 0.6
-var large_charge_time: float = 1.4
-var small_burst: float = 4.0
-var large_burst: float = 8.0
+var collapse_ratio: float
+var small_charge_time: float
+var large_charge_time: float
+var small_burst: float
+var large_burst: float
 ## Multiplies how fast the charge builds (for upgrades).
-var charge_rate: float = 1.0
+var charge_rate: float
 
 var active: bool = false
 ## Seconds spent in the current drift.

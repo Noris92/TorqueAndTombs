@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/autoload/PlayerData.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/player/base_stats.tres" id="2_stats"]
+
+[node name="PlayerData" type="Node"]
+script = ExtResource("1_script")
+base_stats = ExtResource("2_stats")
