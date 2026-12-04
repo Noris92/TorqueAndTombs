@@ -51,6 +51,8 @@ const NO_CELL: Vector2i = Vector2i(1 << 30, 1 << 30)
 @export_range(0.0, 1.0) var gauntlet_chance: float = 0.5
 ## Chance the main path keeps going straight (straight stretches can hold gauntlets).
 @export_range(0.0, 1.0) var straight_bias: float = 0.45
+## Detours per run that leave the main path and rejoin it elsewhere, making a loop.
+@export_range(0, 5) var loop_count: int = 1
 ## Extra wave threat points in combat rooms, growing from 0 at the start to this at the exit.
 @export var path_end_budget_bonus: float = 6.0
 ## 0 = random every run.
@@ -75,6 +77,7 @@ var _room_by_cell: Dictionary = {}  # Vector2i -> BaseRoom
 var _gauntlet_heading: Dictionary = {}  # Vector2i -> travel direction through that gauntlet
 var _path_progress: Dictionary = {}  # Vector2i -> 0 at the start .. 1 at the exit
 var _dead_ends: Dictionary = {}  # Vector2i -> true for branch ends that aren't treasure vaults
+var _loop_links: Array = []         # like _links, between rooms that are already placed
 var _rng := RandomNumberGenerator.new()
 var _rooms_root: Node3D
 var _doors_root: Node3D
@@ -133,6 +136,7 @@ func clear() -> void:
 	rooms.clear()
 	_layout.clear()
 	_links.clear()
+	_loop_links.clear()
 	_room_by_cell.clear()
 
 
@@ -228,7 +232,41 @@ func _build_layout() -> bool:
 				current = next
 			if current != origin and _layout[current] != RoomKind.TREASURE:
 				_dead_ends[current] = true
+
+	# Loops: detours of two new rooms that leave the main path and rejoin it elsewhere
+	_loop_links.clear()
+	for _l in loop_count:
+		var detours: Array = []
+		for a in path:
+			if not _can_loop(a):
+				continue
+			for x in _free_neighbors(a):
+				for y in _free_neighbors(x):
+					for direction in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+						var b: Vector2i = y + direction
+						if b != a and path.has(b) and _can_loop(b):
+							detours.append([a, x, y, b])
+		if detours.is_empty():
+			break
+		var detour: Array = detours[_rng.randi_range(0, detours.size() - 1)]
+		for i in [1, 2]:
+			_layout[detour[i]] = _roll_kind(0)
+			_links.append([detour[i - 1], detour[i]])
+			_path_progress[detour[i]] = _path_progress[detour[0]]
+		_loop_links.append([detour[2], detour[3]])
 	return true
+
+
+func _can_loop(cell: Vector2i) -> bool:
+	return _layout[cell] != RoomKind.EXIT and _layout[cell] != RoomKind.GAUNTLET
+
+
+func _free_neighbors(cell: Vector2i) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	for direction in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+		if not _layout.has(cell + direction):
+			result.append(cell + direction)
+	return result
 
 
 func _roll_kind(arena_streak: int) -> RoomKind:
@@ -354,7 +392,9 @@ func _pick_from(primary: Array[PackedScene], fallback: Array[PackedScene]) -> Pa
 
 func _connect_rooms() -> void:
 	# _links lists parents before children, so each room is aligned after the room it hangs off.
-	for link in _links:
+	var all_links := _links + _loop_links
+	for i in all_links.size():
+		var link: Array = all_links[i]
 		var from_cell: Vector2i = link[0]
 		var to_cell: Vector2i = link[1]
 		var room_a := get_room_at(from_cell)
@@ -364,7 +404,11 @@ func _connect_rooms() -> void:
 		var direction := to_cell - from_cell
 		var socket_a := room_a.get_socket(direction)
 		var socket_b := room_b.get_socket(-direction)
-		if socket_a == null or socket_b == null:
+		if i >= _links.size():
+			# Both rooms of a loop are already placed by their own links, so only join sockets that meet.
+			if socket_a == null or socket_b == null or socket_a.global_position.distance_to(socket_b.global_position) > 0.5:
+				continue
+		elif socket_a == null or socket_b == null:
 			push_warning("DungeonGenerator: %s or %s is missing a socket (North/East/South/West)." % [room_a.name, room_b.name])
 		else:
 			var correction := socket_a.global_position - socket_b.global_position

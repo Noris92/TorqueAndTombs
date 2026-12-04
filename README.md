@@ -33,6 +33,9 @@ then spend it in the Garage on weapons, engines, armor and tires.
   - arenas, where the doors lock and three waves attack
   - treasure vaults
   - the boss room, where a Juggernaut guards the exit teleporter
+
+  Most runs also have a loop: a two-room detour that leaves the main path and rejoins it, so there's more than one
+  way through.
 - **Rooms** are 56 m square. In the lava platform room, the jump lanes sit beside the doorways rather than in front
   of them.
 - **Depth:** every successful run takes you one level deeper. Enemies gain +20% health, +15% damage, a little speed

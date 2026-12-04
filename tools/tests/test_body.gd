@@ -468,6 +468,9 @@ func _test_generator_variety() -> void:
 	var runs_with_ambush := 0
 	var dead_ends := 0
 	var dead_ends_without_gold := 0
+	var runs_with_loops := 0
+	var total_loops := 0
+	var bad_loop_rooms := 0
 	for seed_value in range(1, 41):
 		generator.generation_seed = seed_value
 		generator.generate()
@@ -479,6 +482,15 @@ func _test_generator_variety() -> void:
 			if room.scene_file_path.ends_with("AmbushRoom.tscn"):
 				runs_with_ambush += 1
 				break
+		var link_ends := 0
+		for room in generator.rooms:
+			link_ends += room.neighbors.size()
+			if room.doors.size() != room.neighbors.size() or (room is ExitRoom and room.neighbors.size() != 1):
+				bad_loop_rooms += 1
+		var loops := link_ends / 2 - (generator.rooms.size() - 1)
+		total_loops += loops
+		if loops > 0:
+			runs_with_loops += 1
 		for room in generator.rooms:
 			if room.neighbors.size() != 1 or room.grid_position == Vector2i.ZERO or room is ExitRoom or room.scene_file_path.ends_with("TreasureRoom.tscn"):
 				continue
@@ -506,8 +518,9 @@ func _test_generator_variety() -> void:
 	check(gauntlets > 5 and bad_gauntlets == 0, "gauntlet rooms appear on straight stretches with 2 doors (%d in 40 runs)" % gauntlets)
 	check(bosses.size() == 3, "all three boss rooms show up (%s)" % ", ".join(bosses.keys()))
 	check(runs_with_treasure >= 4 and runs_with_treasure <= 20, "treasure vaults are a lucky find (%d of 40 runs)" % runs_with_treasure)
+	check(runs_with_loops >= 10 and bad_loop_rooms == 0, "loops add shortcuts with a door each, never into the boss room (%d loops in %d of 40 runs)" % [total_loops, runs_with_loops])
 	check(dead_ends > 20 and dead_ends_without_gold == 0, "every branch dead end holds gold crates (%d dead ends, %d without)" % [dead_ends, dead_ends_without_gold])
-	check(runs_with_ambush >= 10,"ambush rooms show up in generated dungeons (%d of 40 runs)" % runs_with_ambush)
+	check(runs_with_ambush >= 10, "ambush rooms show up in generated dungeons (%d of 40 runs)" % runs_with_ambush)
 	var first_room := generator.rooms[0]
 	check(is_equal_approx(first_room.room_footprint.x, 56.0) and is_equal_approx(generator.cell_size, 56.0), "rooms are 56 m wide")
 
