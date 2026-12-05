@@ -91,6 +91,10 @@ func _get_desired_velocity(delta: float) -> Vector3:
 	return Vector3.ZERO
 
 
+func is_winding_up() -> bool:
+	return attack_state == AttackState.AIMING
+
+
 func _get_facing_direction() -> Vector3:
 	if is_instance_valid(target) and (attack_state == AttackState.AIMING or distance_to_target() <= attack_range):
 		return get_flat_direction_to_target()

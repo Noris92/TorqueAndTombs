@@ -1,8 +1,14 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://models/twin_cannon.tres" id="1_c5poa"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/twin_cannon/gun_cannon_turret_1.res" id="1_xh2xx"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/twin_cannon/middle_cannon_turret_1.res" id="2_boyx8"]
 
-[node name="TwinCannonModel" type="Node3D" unique_id=1282461159]
+[node name="TwinCannonModel" type="Node3D" unique_id=1611011998]
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1512535951]
-mesh = ExtResource("1_c5poa")
+[node name="GunCannonTurret1" type="MeshInstance3D" parent="." unique_id=321972452]
+transform = Transform3D(-0.24, 0, 0, 0, 0.24, 0, 0, 0, -0.24, -0.0043791593, 0.4070058, -0.635928)
+mesh = ExtResource("1_xh2xx")
+
+[node name="MiddleCannonTurret1" type="MeshInstance3D" parent="." unique_id=1084633116]
+transform = Transform3D(-0.24, 0, 0, 0, 0.24, 0, 0, 0, -0.24, -0.0072337664, 0.14856535, -0.044485874)
+mesh = ExtResource("2_boyx8")

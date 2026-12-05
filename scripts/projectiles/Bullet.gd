@@ -16,6 +16,8 @@ var velocity: Vector3 = Vector3.ZERO
 var damage: float = 10.0
 var splash_radius: float = 0.0
 var shooter: Node = null
+## Where the first sweep begins, if not where the projectile appeared.
+var sweep_start: Vector3 = Vector3.INF
 
 var _life: float = 2.0
 var _has_hit: bool = false
@@ -49,6 +51,9 @@ func _physics_process(delta: float) -> void:
 	velocity.y -= projectile_gravity * delta
 	var from := global_position
 	var to := from + velocity * delta
+	if sweep_start.is_finite():
+		from = sweep_start
+		sweep_start = Vector3.INF
 	var query := PhysicsRayQueryParameters3D.create(from, to, collision_mask)
 	if is_instance_valid(shooter) and shooter is CollisionObject3D:
 		query.exclude = [(shooter as CollisionObject3D).get_rid()]

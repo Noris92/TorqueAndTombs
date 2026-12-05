@@ -1,17 +1,13 @@
 extends Node
-## Shared helpers for the Torque & Tombs project generator.
-## Run it with tools/build.gd (see README.md). It (re)creates every model, scene and data file.
+## Shared helpers for the enemy, room and Dungeon generator.
+## Run it with tools/build.gd (see README.md).
 
-const LowPolyMesh := preload("res://tools/low_poly_mesh.gd")
-const AudioGen := preload("res://tools/audio_gen.gd")
 const SCRIPTS := "res://scripts/"
 
 # Physics layer bits (see Project Settings > Layer Names).
 const L_WORLD := 1
 const L_PLAYER := 2
 const L_ENEMY := 4
-const L_PLAYER_PROJ := 8
-const L_ENEMY_PROJ := 16
 const L_TRIGGER := 32
 const L_BREAKABLE := 64
 
@@ -29,7 +25,6 @@ const C := {
 }
 
 var mats: Dictionary = {}
-var meshes: Dictionary = {}
 var sounds: Dictionary = {}
 var scenes: Dictionary = {}
 var error_count: int = 0
@@ -47,22 +42,6 @@ func fail(message: String) -> void:
 
 func ensure_dir(dir_path: String) -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir_path))
-
-
-## Saves `res` and returns the copy loaded back from disk. Always use the returned resource:
-## it has a real file path, so anything that references it links to the file instead of
-## embedding its own copy (an embedded weapon can't be found again after a scene change).
-func save_res(res: Resource, path: String) -> Resource:
-	ensure_dir(path.get_base_dir())
-	var err := ResourceSaver.save(res, path)
-	if err != OK:
-		fail("Could not save %s (%s)" % [path, error_string(err)])
-		return res
-	var loaded := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_REPLACE)
-	if loaded == null:
-		fail("Could not reload %s" % path)
-		return res
-	return loaded
 
 
 ## Packs `root` into a .tscn, frees the in-memory tree and returns the loaded PackedScene.
@@ -91,24 +70,6 @@ func _assign_owners(node: Node, owner_node: Node) -> void:
 		child.owner = owner_node
 		if child.scene_file_path == "":
 			_assign_owners(child, owner_node)
-
-
-func save_mesh(builder: LowPolyMesh, key: String) -> ArrayMesh:
-	var mesh := save_res(builder.commit(), "res://models/%s.tres" % key) as ArrayMesh
-	meshes[key] = mesh
-	return mesh
-
-
-# --------------------------------------------------------------------------
-# Node helpers
-# --------------------------------------------------------------------------
-
-func lp(seed_value: int = 7) -> LowPolyMesh:
-	return LowPolyMesh.new(mats, seed_value)
-
-
-func T(position: Vector3, rotation_degrees: Vector3 = Vector3.ZERO, scale: Vector3 = Vector3.ONE) -> Transform3D:
-	return LowPolyMesh.xf(position, rotation_degrees, scale)
 
 
 func attach(parent: Node, child: Node, node_name: String = "") -> Node:
@@ -182,12 +143,6 @@ func box_shape(size: Vector3) -> BoxShape3D:
 	return shape
 
 
-func sphere_shape(radius: float) -> SphereShape3D:
-	var shape := SphereShape3D.new()
-	shape.radius = radius
-	return shape
-
-
 func collision(parent: Node, shape: Shape3D, position: Vector3 = Vector3.ZERO, rotation_degrees: Vector3 = Vector3.ZERO, node_name: String = "CollisionShape3D") -> CollisionShape3D:
 	var cs := CollisionShape3D.new()
 	cs.shape = shape
@@ -226,17 +181,6 @@ func omni(parent: Node, position: Vector3, color: Color, energy: float, light_ra
 	return light
 
 
-func audio3d(parent: Node, node_name: String, stream: AudioStream = null, volume_db: float = 0.0) -> AudioStreamPlayer3D:
-	var player := AudioStreamPlayer3D.new()
-	player.stream = stream
-	player.volume_db = volume_db
-	player.bus = &"SFX"
-	player.unit_size = 12.0
-	player.max_distance = 70.0
-	attach(parent, player, node_name)
-	return player
-
-
 func label3d(parent: Node, text: String, position: Vector3, rotation_degrees: Vector3, font_size: int, color: Color, node_name: String = "Label3D") -> Label3D:
 	var label := Label3D.new()
 	label.text = text
@@ -253,7 +197,7 @@ func label3d(parent: Node, text: String, position: Vector3, rotation_degrees: Ve
 	return label
 
 
-## GPU particles with a small box draw mesh. Keys: amount, lifetime, one_shot, explosiveness,
+## GPU particles drawn as camera-facing sprites. Keys: amount, lifetime, one_shot, explosiveness,
 ## emitting, local_coords, direction, spread, vel_min, vel_max, gravity, scale_min, scale_max,
 ## color, color_end, radius, size, mat, damping.
 func particles(node_name: String, parent: Node, cfg: Dictionary, position: Vector3 = Vector3.ZERO) -> GPUParticles3D:
@@ -295,9 +239,10 @@ func particles(node_name: String, parent: Node, cfg: Dictionary, position: Vecto
 		curve_texture.curve = curve
 		pm.scale_curve = curve_texture
 	p.process_material = pm
-	var draw := BoxMesh.new()
+	var draw := QuadMesh.new()
 	var s: float = cfg.get("size", 0.25)
-	draw.size = Vector3(s, s, s)
+	# Sprites have soft transparent edges, so they are drawn larger than the particle they stand for.
+	draw.size = Vector2.ONE * s * 2.4
 	draw.material = mats[cfg.get("mat", "particle")]
 	p.draw_pass_1 = draw
 	attach(parent, p, node_name)
@@ -363,37 +308,3 @@ func new_navmesh() -> NavigationMesh:
 	nm.cell_size = 0.25
 	nm.cell_height = 0.25
 	return nm
-
-
-## Control anchors/offsets helper: anchors (l, t, r, b) and offsets (l, t, r, b).
-func place(control: Control, anchors: Vector4, offsets: Vector4) -> Control:
-	control.anchor_left = anchors.x
-	control.anchor_top = anchors.y
-	control.anchor_right = anchors.z
-	control.anchor_bottom = anchors.w
-	control.offset_left = offsets.x
-	control.offset_top = offsets.y
-	control.offset_right = offsets.z
-	control.offset_bottom = offsets.w
-	return control
-
-
-func full_rect(control: Control) -> Control:
-	return place(control, Vector4(0, 0, 1, 1), Vector4.ZERO)
-
-
-func label(parent: Node, text: String, font_size: int = 20, node_name: String = "Label") -> Label:
-	var l := Label.new()
-	l.text = text
-	if font_size != 20:
-		l.add_theme_font_size_override("font_size", font_size)
-	attach(parent, l, node_name)
-	return l
-
-
-func button(parent: Node, text: String, node_name: String) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(280, 52)
-	attach(parent, b, node_name)
-	return b

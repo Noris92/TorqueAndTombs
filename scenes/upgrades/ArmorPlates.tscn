@@ -1,8 +1,17 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://models/armor_plates.tres" id="1_ygwnu"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/kaykit/barrier_barrier.res" id="1_ygwnu"]
 
-[node name="ArmorPlates" type="Node3D" unique_id=156626239]
+[node name="ArmorPlates" type="Node3D" unique_id=1824413774]
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1120748696]
+[node name="Plate" type="Node3D" parent="." unique_id=2112665897]
+
+[node name="Piece" type="MeshInstance3D" parent="Plate" unique_id=1248387581]
+transform = Transform3D(-2.4041263e-08, 0, 0.28, 0, 0.40909088, 0, -0.55, 0, -1.2239188e-08, -0.9, -0.175, 0.2)
+mesh = ExtResource("1_ygwnu")
+
+[node name="Plate2" type="Node3D" parent="." unique_id=100789128]
+
+[node name="Piece" type="MeshInstance3D" parent="Plate2" unique_id=1911425718]
+transform = Transform3D(-2.4041263e-08, 0, 0.28, 0, 0.40909088, 0, -0.55, 0, -1.2239188e-08, 0.9, -0.175, 0.2)
 mesh = ExtResource("1_ygwnu")

@@ -7,7 +7,7 @@ extends Area3D
 ## Upward kick, for pads placed right before a ramp or gap.
 @export var vertical_speed: float = 0.0
 ## Boost meter refilled on use.
-@export var refill_boost: float = 15.0
+@export var refill_boost: float = 25.0
 @export var cooldown: float = 0.3
 @export var nitro_sound: AudioStream
 @export var audio_player: AudioStreamPlayer3D

@@ -1,31 +1,32 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/world/Teleporter.gd" id="1_ihah7"]
-[ext_resource type="AudioStream" path="res://audio/teleport.tres" id="2_gf43x"]
-[ext_resource type="ArrayMesh" path="res://models/teleporter_base.tres" id="3_mcpqa"]
-[ext_resource type="ArrayMesh" path="res://models/teleporter_active.tres" id="4_e4yv4"]
-[ext_resource type="Script" path="res://scripts/effects/Spin.gd" id="5_76vm7"]
-[ext_resource type="ArrayMesh" path="res://models/teleporter_ring.tres" id="6_7lhgh"]
-[ext_resource type="Material" path="res://materials/particle_glow.tres" id="7_7d1uo"]
-[ext_resource type="ArrayMesh" path="res://models/teleporter_inactive.tres" id="8_orjlo"]
+[ext_resource type="Script" path="res://scripts/world/Teleporter.gd" id="1_gf43x"]
+[ext_resource type="AudioStream" path="res://assets/kenney_audio/forceField_000.ogg" id="2_mcpqa"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/kaykit/floor_tile_big_grate_floor_tile_big_grate.res" id="3_e4yv4"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/kaykit/column_column.res" id="4_76vm7"]
+[ext_resource type="Texture2D" path="res://assets/kenney_particles/magic_05.png" id="5_7lhgh"]
+[ext_resource type="Texture2D" path="res://assets/kenney_particles/circle_05.png" id="6_7d1uo"]
+[ext_resource type="Script" path="res://scripts/effects/Spin.gd" id="7_orjlo"]
+[ext_resource type="Texture2D" path="res://assets/kenney_particles/circle_02.png" id="8_q7j0p"]
+[ext_resource type="Material" path="res://materials/particle_glow.tres" id="9_nhjnp"]
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_q7j0p"]
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_fi1a2"]
 radius = 1.7
 
-[sub_resource type="Gradient" id="Gradient_nhjnp"]
+[sub_resource type="Gradient" id="Gradient_jodql"]
 colors = PackedColorArray(0.4, 0.95, 1, 1, 0.3, 0.7, 1, 0)
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_fi1a2"]
-gradient = SubResource("Gradient_nhjnp")
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_lepo3"]
+gradient = SubResource("Gradient_jodql")
 
-[sub_resource type="Curve" id="Curve_jodql"]
+[sub_resource type="Curve" id="Curve_2yblo"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.05), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="CurveTexture" id="CurveTexture_lepo3"]
-curve = SubResource("Curve_jodql")
+[sub_resource type="CurveTexture" id="CurveTexture_4buk5"]
+curve = SubResource("Curve_2yblo")
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_2yblo"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_q5d8q"]
 emission_shape = 1
 emission_sphere_radius = 1.3
 direction = Vector3(0, 1, 0)
@@ -35,57 +36,112 @@ initial_velocity_max = 2.5
 gravity = Vector3(0, 0, 0)
 scale_min = 0.6
 scale_max = 1.2
-scale_curve = SubResource("CurveTexture_lepo3")
-color_ramp = SubResource("GradientTexture1D_fi1a2")
+scale_curve = SubResource("CurveTexture_4buk5")
+color_ramp = SubResource("GradientTexture1D_lepo3")
 
-[sub_resource type="BoxMesh" id="BoxMesh_4buk5"]
-material = ExtResource("7_7d1uo")
-size = Vector3(0.12, 0.12, 0.12)
+[sub_resource type="QuadMesh" id="QuadMesh_5yb3f"]
+material = ExtResource("9_nhjnp")
+size = Vector2(0.28800002, 0.28800002)
 
-[node name="Teleporter" type="Area3D" unique_id=596090691]
+[node name="Teleporter" type="Area3D" unique_id=339922924]
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("1_ihah7")
-activate_sound = ExtResource("2_gf43x")
-teleport_sound = ExtResource("2_gf43x")
+script = ExtResource("1_gf43x")
+activate_sound = ExtResource("2_mcpqa")
+teleport_sound = ExtResource("2_mcpqa")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=499598758]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=764414178]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
-shape = SubResource("CylinderShape3D_q7j0p")
+shape = SubResource("CylinderShape3D_fi1a2")
 
-[node name="Base" type="MeshInstance3D" parent="." unique_id=2139561938]
-mesh = ExtResource("3_mcpqa")
+[node name="Base" type="Node3D" parent="." unique_id=1574237279]
 
-[node name="ActiveVisual" type="Node3D" parent="." unique_id=569534500]
+[node name="Plate" type="Node3D" parent="Base" unique_id=293420222]
 
-[node name="Glow" type="MeshInstance3D" parent="ActiveVisual" unique_id=1422027127]
-mesh = ExtResource("4_e4yv4")
+[node name="Piece" type="MeshInstance3D" parent="Base/Plate" unique_id=1913154960]
+transform = Transform3D(0.9, 0, 0, 0, 0.19047621, 0, 0, 0, 0.9, 0, 0.19047621, 0)
+mesh = ExtResource("3_e4yv4")
 
-[node name="Ring" type="Node3D" parent="ActiveVisual" unique_id=906197502]
+[node name="Post" type="Node3D" parent="Base" unique_id=155378863]
+
+[node name="Piece" type="MeshInstance3D" parent="Base/Post" unique_id=419155999]
+transform = Transform3D(0.6428571, 0, 0, 0, 1.2142856, 0, 0, 0, 0.6428571, 1.2246064e-16, 5.9604645e-08, 2)
+mesh = ExtResource("4_76vm7")
+
+[node name="Post2" type="Node3D" parent="Base" unique_id=1994612980]
+
+[node name="Piece" type="MeshInstance3D" parent="Base/Post2" unique_id=2066745501]
+transform = Transform3D(0.6428571, 0, 0, 0, 1.2142856, 0, 0, 0, 0.6428571, -1.7320508, 5.9604645e-08, -1)
+mesh = ExtResource("4_76vm7")
+
+[node name="Post3" type="Node3D" parent="Base" unique_id=206820700]
+
+[node name="Piece" type="MeshInstance3D" parent="Base/Post3" unique_id=1690741673]
+transform = Transform3D(0.6428571, 0, 0, 0, 1.2142856, 0, 0, 0, 0.6428571, 1.7320508, 5.9604645e-08, -1)
+mesh = ExtResource("4_76vm7")
+
+[node name="ActiveVisual" type="Node3D" parent="." unique_id=2065604557]
+
+[node name="Glow" type="Sprite3D" parent="ActiveVisual" unique_id=852006206]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
+modulate = Color(0.5, 1.8, 2.2, 1)
+pixel_size = 0.007421875
+axis = 1
+texture = ExtResource("5_7lhgh")
+
+[node name="Tip" type="Sprite3D" parent="ActiveVisual" unique_id=353814077]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2246064e-16, 1.95, 2)
+modulate = Color(0.5, 1.8, 2.2, 1)
+pixel_size = 0.001953125
+billboard = 1
+texture = ExtResource("6_7d1uo")
+
+[node name="Tip2" type="Sprite3D" parent="ActiveVisual" unique_id=529290265]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7320508, 1.95, -1)
+modulate = Color(0.5, 1.8, 2.2, 1)
+pixel_size = 0.001953125
+billboard = 1
+texture = ExtResource("6_7d1uo")
+
+[node name="Tip3" type="Sprite3D" parent="ActiveVisual" unique_id=1731457496]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7320508, 1.95, -1)
+modulate = Color(0.5, 1.8, 2.2, 1)
+pixel_size = 0.001953125
+billboard = 1
+texture = ExtResource("6_7d1uo")
+
+[node name="Ring" type="Node3D" parent="ActiveVisual" unique_id=1935420448]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
-script = ExtResource("5_76vm7")
+script = ExtResource("7_orjlo")
 speed = Vector3(0, 1.6, 0)
 bob_height = 0.2
 
-[node name="Mesh" type="MeshInstance3D" parent="ActiveVisual/Ring" unique_id=1124607231]
-mesh = ExtResource("6_7lhgh")
+[node name="Mesh" type="Sprite3D" parent="ActiveVisual/Ring" unique_id=573116950]
+modulate = Color(0.5, 1.8, 2.2, 1)
+pixel_size = 0.00625
+axis = 1
+texture = ExtResource("8_q7j0p")
 
-[node name="Light" type="OmniLight3D" parent="ActiveVisual" unique_id=1735309794]
+[node name="Light" type="OmniLight3D" parent="ActiveVisual" unique_id=1976177061]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 light_color = Color(0.3, 0.85, 1, 1)
 light_energy = 3.0
 omni_range = 10.0
 omni_attenuation = 1.2
 
-[node name="Motes" type="GPUParticles3D" parent="ActiveVisual" unique_id=1904688358]
+[node name="Motes" type="GPUParticles3D" parent="ActiveVisual" unique_id=94916642]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 amount = 24
 lifetime = 1.4
 visibility_aabb = AABB(-10, -10, -10, 20, 20, 20)
-process_material = SubResource("ParticleProcessMaterial_2yblo")
-draw_pass_1 = SubResource("BoxMesh_4buk5")
+process_material = SubResource("ParticleProcessMaterial_q5d8q")
+draw_pass_1 = SubResource("QuadMesh_5yb3f")
 
-[node name="InactiveVisual" type="Node3D" parent="." unique_id=1802466666]
+[node name="InactiveVisual" type="Node3D" parent="." unique_id=1471729863]
 
-[node name="Dim" type="MeshInstance3D" parent="InactiveVisual" unique_id=1420600351]
-mesh = ExtResource("8_orjlo")
+[node name="Dim" type="Sprite3D" parent="InactiveVisual" unique_id=2092655550]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
+modulate = Color(0.15, 0.4, 0.45, 0.7)
+pixel_size = 0.007421875
+axis = 1
+texture = ExtResource("5_7lhgh")

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="UpgradeResource" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/kenney_icons/joystick.png" id="1_ixmxs"]
+[ext_resource type="Script" path="res://scripts/resources/UpgradeResource.gd" id="2_np3p3"]
+
+[resource]
+script = ExtResource("2_np3p3")
+id = "gunner_rig"
+display_name = "Gunner Rig"
+description = "Aim the main gun and rockets freely with the mouse, or the right stick on a gamepad."
+icon = ExtResource("1_ixmxs")
+category = 0
+target_stat = "none"
+modifier_value = 0.0
+base_cost = 160
+max_tier = 1
+unlock_flag = "gunner_rig"
+unlock_label = "Manual aim"

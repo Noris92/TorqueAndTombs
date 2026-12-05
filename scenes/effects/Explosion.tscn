@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/effects/OneShotEffect.gd" id="1_fvnoi"]
-[ext_resource type="AudioStream" path="res://audio/explosion.tres" id="2_knwlc"]
+[ext_resource type="AudioStream" path="res://assets/kenney_audio/explosionCrunch_000.ogg" id="2_knwlc"]
 [ext_resource type="Material" path="res://materials/particle_glow.tres" id="3_spy43"]
 [ext_resource type="Material" path="res://materials/particle.tres" id="4_l7ao2"]
 [ext_resource type="Material" path="res://materials/particle_solid.tres" id="5_6wlj2"]
@@ -35,9 +35,9 @@ scale_max = 1.2
 scale_curve = SubResource("CurveTexture_in3nu")
 color_ramp = SubResource("GradientTexture1D_jflho")
 
-[sub_resource type="BoxMesh" id="BoxMesh_bg5qn"]
+[sub_resource type="QuadMesh" id="QuadMesh_bg5qn"]
 material = ExtResource("3_spy43")
-size = Vector3(0.45, 0.45, 0.45)
+size = Vector2(1.08, 1.08)
 
 [sub_resource type="Gradient" id="Gradient_7glko"]
 colors = PackedColorArray(0.25, 0.22, 0.2, 0.85, 0.15, 0.15, 0.15, 0)
@@ -67,9 +67,9 @@ scale_max = 1.2
 scale_curve = SubResource("CurveTexture_l2y06")
 color_ramp = SubResource("GradientTexture1D_ee3cs")
 
-[sub_resource type="BoxMesh" id="BoxMesh_mvbw6"]
+[sub_resource type="QuadMesh" id="QuadMesh_mvbw6"]
 material = ExtResource("4_l7ao2")
-size = Vector3(0.7, 0.7, 0.7)
+size = Vector2(1.6800001, 1.6800001)
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_aaaqm"]
 emission_shape = 1
@@ -83,16 +83,16 @@ scale_min = 0.6
 scale_max = 1.2
 color = Color(0.16, 0.16, 0.18, 1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_rmgvf"]
+[sub_resource type="QuadMesh" id="QuadMesh_rmgvf"]
 material = ExtResource("5_6wlj2")
-size = Vector3(0.18, 0.18, 0.18)
+size = Vector2(0.43200004, 0.43200004)
 
-[node name="Explosion" type="Node3D" unique_id=858763249]
+[node name="Explosion" type="Node3D" unique_id=63990881]
 script = ExtResource("1_fvnoi")
 lifetime = 1.6
 sound = ExtResource("2_knwlc")
 
-[node name="Fire" type="GPUParticles3D" parent="." unique_id=968216327]
+[node name="Fire" type="GPUParticles3D" parent="." unique_id=250424012]
 emitting = false
 amount = 28
 lifetime = 0.55
@@ -100,9 +100,9 @@ one_shot = true
 explosiveness = 0.95
 visibility_aabb = AABB(-10, -10, -10, 20, 20, 20)
 process_material = SubResource("ParticleProcessMaterial_x5jcg")
-draw_pass_1 = SubResource("BoxMesh_bg5qn")
+draw_pass_1 = SubResource("QuadMesh_bg5qn")
 
-[node name="Smoke" type="GPUParticles3D" parent="." unique_id=1467722456]
+[node name="Smoke" type="GPUParticles3D" parent="." unique_id=160239214]
 emitting = false
 amount = 16
 lifetime = 1.3
@@ -110,18 +110,18 @@ one_shot = true
 explosiveness = 0.9
 visibility_aabb = AABB(-10, -10, -10, 20, 20, 20)
 process_material = SubResource("ParticleProcessMaterial_t3tco")
-draw_pass_1 = SubResource("BoxMesh_mvbw6")
+draw_pass_1 = SubResource("QuadMesh_mvbw6")
 
-[node name="Debris" type="GPUParticles3D" parent="." unique_id=2067271446]
+[node name="Debris" type="GPUParticles3D" parent="." unique_id=395379610]
 emitting = false
 amount = 10
 one_shot = true
 explosiveness = 1.0
 visibility_aabb = AABB(-10, -10, -10, 20, 20, 20)
 process_material = SubResource("ParticleProcessMaterial_aaaqm")
-draw_pass_1 = SubResource("BoxMesh_rmgvf")
+draw_pass_1 = SubResource("QuadMesh_rmgvf")
 
-[node name="Flash" type="OmniLight3D" parent="." unique_id=1598489238]
+[node name="Flash" type="OmniLight3D" parent="." unique_id=1893989851]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 light_color = Color(1, 0.55, 0.2, 1)
 light_energy = 5.0

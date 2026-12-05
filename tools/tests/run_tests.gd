@@ -6,5 +6,9 @@ func _init() -> void:
 
 
 func _boot() -> void:
+	var contract_failures: int = load("res://tools/tests/scene_contract_test.gd").new().run()
+	if contract_failures > 0:
+		quit(contract_failures)
+		return
 	var tests: Node = load("res://tools/tests/test_body.gd").new()
 	root.add_child(tests)

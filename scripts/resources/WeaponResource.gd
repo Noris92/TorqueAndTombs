@@ -1,7 +1,7 @@
 class_name WeaponResource
 extends Resource
 ## Data for one weapon. Create .tres files from this (right-click FileSystem > New Resource)
-## and assign them to a TurretController / RocketLauncher, or to an UpgradeResource's weapon_unlock.
+## and assign them to a MainGun / RocketLauncher / TurretController, or to an UpgradeResource's weapon_unlock.
 
 @export var weapon_name: String = "Autocannon"
 @export var icon: Texture2D
@@ -18,8 +18,8 @@ extends Resource
 @export var splash_radius: float = 0.0
 ## Turrets resize their DetectionArea sphere to this radius.
 @export var detection_range: float = 16.0
-## Turret yaw speed when tracking a target.
-@export var turn_speed: float = 10.0
+## Auto turret yaw speed when tracking a target, radians/second.
+@export var turn_speed: float = 4.0
 @export var fire_sound: AudioStream
 ## Optional model instanced under the mount when this weapon is equipped (upgraded guns).
 @export var model_scene: PackedScene

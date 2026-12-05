@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="UpgradeResource" format=3]
 
-[ext_resource type="Texture2D" path="res://data/upgrade_icons/scrap_vacuum.tres" id="1_tbuo4"]
+[ext_resource type="Texture2D" path="res://assets/kenney_icons/shoppingBasket.png" id="1_tbuo4"]
 [ext_resource type="Script" path="res://scripts/resources/UpgradeResource.gd" id="2_uf3al"]
 
 [resource]

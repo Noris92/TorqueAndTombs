@@ -4,14 +4,13 @@
 [ext_resource type="PackedScene" path="res://scenes/projectiles/EnemyFireball.tscn" id="2_2nade"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/ScrapPickup.tscn" id="3_i1tov"]
 [ext_resource type="PackedScene" path="res://scenes/effects/Explosion.tscn" id="4_mdde5"]
-[ext_resource type="AudioStream" path="res://audio/hit.tres" id="5_dqoru"]
-[ext_resource type="ArrayMesh" path="res://models/caster.tres" id="6_1re7t"]
+[ext_resource type="AudioStream" path="res://assets/kenney_audio/impactMetal_light_000.ogg" id="5_dqoru"]
+[ext_resource type="PackedScene" path="res://assets/cosmo_cars/lamb.glb" id="6_1re7t"]
 [ext_resource type="Material" path="res://materials/particle_glow.tres" id="7_w72ov"]
-[ext_resource type="ArrayMesh" path="res://models/telegraph_line.tres" id="8_23nk6"]
+[ext_resource type="Material" path="res://materials/telegraph.tres" id="8_23nk6"]
 
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1c3hj"]
-radius = 1.2
-height = 4.4
+[sub_resource type="BoxShape3D" id="BoxShape3D_1c3hj"]
+size = Vector3(3.8, 2.8, 5.8)
 
 [sub_resource type="Gradient" id="Gradient_km3ot"]
 colors = PackedColorArray(1, 0.6, 0.15, 1, 0.7, 0.1, 0.02, 0)
@@ -39,11 +38,15 @@ scale_max = 1.2
 scale_curve = SubResource("CurveTexture_wchdd")
 color_ramp = SubResource("GradientTexture1D_6bdl7")
 
-[sub_resource type="BoxMesh" id="BoxMesh_3m4n3"]
+[sub_resource type="QuadMesh" id="QuadMesh_3m4n3"]
 material = ExtResource("7_w72ov")
-size = Vector3(0.25, 0.25, 0.25)
+size = Vector2(0.6, 0.6)
 
-[node name="PyreArchon" type="CharacterBody3D" unique_id=1848774441 node_paths=PackedStringArray("muzzle", "telegraph_pivot")]
+[sub_resource type="BoxMesh" id="BoxMesh_d6sb6"]
+material = ExtResource("8_23nk6")
+size = Vector3(0.48, 0.04, 1)
+
+[node name="PyreArchon" type="CharacterBody3D" unique_id=985954430 node_paths=PackedStringArray("muzzle", "telegraph_pivot")]
 collision_layer = 4
 collision_mask = 71
 script = ExtResource("1_leuo7")
@@ -64,41 +67,41 @@ scrap_pickup_scene = ExtResource("3_i1tov")
 death_effect = ExtResource("4_mdde5")
 hit_sound = ExtResource("5_dqoru")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1749125002]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
-shape = SubResource("CapsuleShape3D_1c3hj")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=35267299]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+shape = SubResource("BoxShape3D_1c3hj")
 
-[node name="Visual" type="Node3D" parent="." unique_id=23547845]
+[node name="Visual" type="Node3D" parent="." unique_id=1062175615]
 transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, 0, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Visual" unique_id=280301503]
-mesh = ExtResource("6_1re7t")
+[node name="Model" type="Node3D" parent="Visual" unique_id=411724767 instance=ExtResource("6_1re7t")]
+transform = Transform3D(-0.6457565, 0, 0, 0, 0.6457565, 0, 0, 0, -0.6457565, 7.698017e-08, -0.0022770541, -0.026685176)
 
-[node name="Muzzle" type="Marker3D" parent="Visual" unique_id=1913040876]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 2.25, -0.45)
+[node name="Muzzle" type="Marker3D" parent="Visual" unique_id=186760706]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -0.5)
 
-[node name="Flames" type="GPUParticles3D" parent="Visual" unique_id=927485829]
+[node name="Flames" type="GPUParticles3D" parent="Visual" unique_id=439833260]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 amount = 30
 lifetime = 0.9
 visibility_aabb = AABB(-10, -10, -10, 20, 20, 20)
 process_material = SubResource("ParticleProcessMaterial_lnf7u")
-draw_pass_1 = SubResource("BoxMesh_3m4n3")
+draw_pass_1 = SubResource("QuadMesh_3m4n3")
 
-[node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=1773648532]
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=421362539]
 target_desired_distance = 1.5
 height = 1.5
 radius = 1.0
 
-[node name="Telegraph" type="Node3D" parent="." unique_id=804221864]
+[node name="Telegraph" type="Node3D" parent="." unique_id=709014998]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
 
-[node name="Line" type="MeshInstance3D" parent="Telegraph" unique_id=131737846]
-transform = Transform3D(3, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = ExtResource("8_23nk6")
+[node name="Line" type="MeshInstance3D" parent="Telegraph" unique_id=2049108218]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5)
+mesh = SubResource("BoxMesh_d6sb6")
 
-[node name="Light" type="OmniLight3D" parent="." unique_id=2024925728]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 4.8, -0.5)
+[node name="Light" type="OmniLight3D" parent="." unique_id=1056231624]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -0.5)
 light_color = Color(1, 0.45, 0.1, 1)
 light_energy = 3.5
 omni_range = 12.0

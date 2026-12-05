@@ -1,0 +1,103 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/truck_body.res" id="3_smot3"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/snorkel.res" id="4_ff0jf"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/bumper.res" id="5_bpm1f"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/spot_lights.res" id="6_asxq0"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/spot_light.res" id="7_e3wah"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/spot_lights_001.res" id="8_6g1wo"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/rear_bar.res" id="9_w1yls"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/spot_light_002.res" id="10_vqmao"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/spot_light_003.res" id="11_iblu0"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/spot_light_004.res" id="12_x21n5"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/spot_light_005.res" id="13_rtnbh"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/side_mirror_002.res" id="14_yj55i"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/front_tire.res" id="15_x3rsq"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/rear_tire.res" id="16_4ikx6"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/front_tire_001.res" id="17_y8qcc"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/player/rear_tire_001.res" id="18_a8352"]
+[ext_resource type="Script" path="res://scripts/player/VehicleModel.gd" id="1_vmodel"]
+
+[node name="TruckModel" type="Node3D" node_paths=PackedStringArray("front_wheels", "rear_wheels")]
+script = ExtResource("1_vmodel")
+front_wheels = [NodePath("WheelF0"), NodePath("WheelF2")]
+rear_wheels = [NodePath("WheelR1"), NodePath("WheelR3")]
+wheel_radius = 0.36
+
+[node name="Body" type="Node3D" parent="." unique_id=810904172]
+
+[node name="Truck Body" type="MeshInstance3D" parent="Body" unique_id=1441745940]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, 0, 0.8761759, 0.08841483)
+mesh = ExtResource("3_smot3")
+
+[node name="Snorkel" type="MeshInstance3D" parent="Body" unique_id=1283418991]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, 0.57614195, 0.8693717, -0.7599087)
+mesh = ExtResource("4_ff0jf")
+
+[node name="Bumper" type="MeshInstance3D" parent="Body" unique_id=153214507]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, 1.1689956e-16, 0.33499736, -1.4303682)
+mesh = ExtResource("5_bpm1f")
+
+[node name="Spot Lights" type="MeshInstance3D" parent="Body" unique_id=865013897]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, -0.16345556, 0.8452556, -1.6763966)
+mesh = ExtResource("6_asxq0")
+
+[node name="Spot Light" type="MeshInstance3D" parent="Body" unique_id=397022442]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, 0.0012116997, 0.8452556, -1.6763966)
+mesh = ExtResource("7_e3wah")
+
+[node name="Spot Lights_001" type="MeshInstance3D" parent="Body" unique_id=1312492378]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, 0.1634555, 0.8365506, -1.6786262)
+mesh = ExtResource("8_6g1wo")
+
+[node name="Rear Bar" type="MeshInstance3D" parent="Body" unique_id=137298098]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, -2.1962952e-17, 0.9750882, 0.50001764)
+mesh = ExtResource("9_w1yls")
+
+[node name="Spot Light_002" type="MeshInstance3D" parent="Body" unique_id=1044262689]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, -0.11641984, 1.5355914, 0.3555464)
+mesh = ExtResource("10_vqmao")
+
+[node name="Spot Light_003" type="MeshInstance3D" parent="Body" unique_id=1798132923]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, -0.32800457, 1.5319432, 0.3555464)
+mesh = ExtResource("11_iblu0")
+
+[node name="Spot Light_004" type="MeshInstance3D" parent="Body" unique_id=1097176130]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, 0.3280045, 1.5232383, 0.3533169)
+mesh = ExtResource("12_x21n5")
+
+[node name="Spot Light_005" type="MeshInstance3D" parent="Body" unique_id=51432138]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, 0.1164198, 1.5268862, 0.3533169)
+mesh = ExtResource("13_rtnbh")
+
+[node name="Side Mirror_002" type="MeshInstance3D" parent="Body" unique_id=818258123]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, -0.5811601, 0.86653334, -0.34845877)
+mesh = ExtResource("14_yj55i")
+
+[node name="WheelF0" type="Node3D" parent="." unique_id=1694720950]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.54198265, 0.33434907, -1.0235344)
+
+[node name="Mesh" type="MeshInstance3D" parent="WheelF0" unique_id=364201267]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, 0, -5.9604645e-08, 0)
+mesh = ExtResource("15_x3rsq")
+
+[node name="WheelR1" type="Node3D" parent="." unique_id=1504733629]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.54198265, 0.3343491, 0.967405)
+
+[node name="Mesh" type="MeshInstance3D" parent="WheelR1" unique_id=752758631]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, 0, -5.9604645e-08, 0)
+mesh = ExtResource("16_4ikx6")
+
+[node name="WheelF2" type="Node3D" parent="." unique_id=560093175]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54198265, 0.33434904, -1.0235344)
+
+[node name="Mesh" type="MeshInstance3D" parent="WheelF2" unique_id=664300902]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, -2.3841858e-07, -2.9802322e-08, 0)
+mesh = ExtResource("17_y8qcc")
+
+[node name="WheelR3" type="Node3D" parent="." unique_id=107893861]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54198265, 0.33434907, 0.967405)
+
+[node name="Mesh" type="MeshInstance3D" parent="WheelR3" unique_id=1851361365]
+transform = Transform3D(-0.4170213, 0, 0, 0, 0.4170213, -1.822858e-08, 0, -1.822858e-08, -0.4170213, -2.3841858e-07, -2.9802322e-08, 0)
+mesh = ExtResource("18_a8352")

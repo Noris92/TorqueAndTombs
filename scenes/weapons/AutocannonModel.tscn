@@ -1,8 +1,29 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://models/autocannon.tres" id="1_scrlk"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/autocannon/laser_sight_gateling_gun_turret.res" id="1_0rcbd"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/autocannon/ammo_box_1_gateling_gun.res" id="2_5weo2"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/autocannon/gun_1_gatelng_gun_turret.res" id="3_kvy0m"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/autocannon/middle_gateling_gun_turret.res" id="4_noife"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/autocannon/pipes_gatelng_gun_turret.res" id="5_pasy5"]
 
-[node name="AutocannonModel" type="Node3D" unique_id=1037999228]
+[node name="AutocannonModel" type="Node3D" unique_id=1295434191]
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=271033689]
-mesh = ExtResource("1_scrlk")
+[node name="LaserSightGatelingGunTurret" type="MeshInstance3D" parent="." unique_id=216673273]
+transform = Transform3D(-0.28, 0, 0, 0, 0.28, 0, 0, 0, -0.28, 0, 0.53243756, 0.10012655)
+mesh = ExtResource("1_0rcbd")
+
+[node name="AmmoBox1GatelingGun" type="MeshInstance3D" parent="." unique_id=1312686031]
+transform = Transform3D(-0.28, 0, 0, 0, 0.28, 0, 0, 0, -0.28, 0.00044719788, 0.16458565, 0.10605628)
+mesh = ExtResource("2_5weo2")
+
+[node name="Gun1GatelngGunTurret" type="MeshInstance3D" parent="." unique_id=558283316]
+transform = Transform3D(-0.28, 0, 0, 0, 0.28, 0, 0, 0, -0.28, 0.0002146588, 0.32875037, -0.05898292)
+mesh = ExtResource("3_kvy0m")
+
+[node name="MiddleGatelingGunTurret" type="MeshInstance3D" parent="." unique_id=853274620]
+transform = Transform3D(-0.28, 0, 0, 0, 0.28, 0, 0, 0, -0.28, 0, 0.11177909, 0.0026306058)
+mesh = ExtResource("4_noife")
+
+[node name="PipesGatelngGunTurret" type="MeshInstance3D" parent="." unique_id=2115023455]
+transform = Transform3D(-0.28, 0, 0, 0, 0.28, 0, 0, 0, -0.28, 0.00044710515, 0.32832438, -0.29189536)
+mesh = ExtResource("5_pasy5")

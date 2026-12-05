@@ -10,12 +10,17 @@ extends Control
 @export var main_panel: Control
 @export var options_menu: OptionsMenu
 @export var scrap_label: Label
+@export var showcase_view: ShowcaseView
+@export var showcase_car: ShowcaseCar
+@export var loadout_panel: LoadoutPanel
 
 var _reset_armed: bool = false
 
 
 func _ready() -> void:
 	get_tree().paused = false
+	if loadout_panel != null and showcase_car != null:
+		loadout_panel.setup(showcase_car, showcase_view)
 	_connect(play_button, _on_play_pressed)
 	_connect(tutorial_button, GameManager.start_tutorial)
 	_connect(options_button, _on_options_pressed)
@@ -41,6 +46,8 @@ func _refresh() -> void:
 		scrap_label.text = "Scrap: %d" % PlayerData.scrap_currency
 	if reset_button != null:
 		reset_button.text = "Reset Save"
+	if showcase_car != null:
+		showcase_car.show_saved_loadout()
 
 
 func _on_play_pressed() -> void:
@@ -52,12 +59,16 @@ func _on_options_pressed() -> void:
 		return
 	if main_panel != null:
 		main_panel.hide()
+	if loadout_panel != null:
+		loadout_panel.hide()
 	options_menu.open()
 
 
 func _on_options_closed() -> void:
 	if main_panel != null:
 		main_panel.show()
+	if loadout_panel != null:
+		loadout_panel.show()
 	if options_button != null:
 		options_button.grab_focus()
 
