@@ -25,8 +25,7 @@ costs and input bindings are not repeated here: the scenes and resources are the
 
 The autoloads are scenes, registered in this order: `PlayerData`, `GameManager`, `ComboTracker`.
 
-Enemy scenes, dungeon rooms and `Dungeon.tscn` are still produced by `tools/build.gd` (see the
-README). Everything else is edited in Godot.
+Scenes and resources are edited in Godot. No script writes them.
 
 ## 2. Rules for scenes
 
@@ -92,7 +91,8 @@ Set in scenes: `gameplay_only`, and `unsafe_ground` on pit floors.
 - **ShopUI**: buying checks the cost, then `PlayerData.apply_upgrade()` deducts scrap, adds the stat
   modifier, equips the weapon and saves. **GarageHub** then calls
   `PlayerVehicle.refresh_attachments()`, which reloads the weapons and attaches the new meshes.
-- The save file is `user://torque_tombs_save.json`. Settings are in `user://settings.cfg`.
+- The save file is `user://torque_tombs_save.json`. Settings are in `user://settings.cfg`. The test and screenshot
+  runners point `PlayerData.save_path` at their own files.
 
 ## 7. Adding things
 

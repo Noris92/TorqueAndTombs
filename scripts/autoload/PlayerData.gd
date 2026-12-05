@@ -9,8 +9,10 @@ signal scrap_changed(amount: int)
 signal player_died
 signal upgrade_purchased(item: UpgradeResource)
 
-const SAVE_PATH: String = "user://torque_tombs_save.json"
 const SAVE_VERSION: int = 1
+
+## Test runners point this elsewhere, so they never touch the player's save.
+var save_path: String = "user://torque_tombs_save.json"
 
 ## Stats before upgrades.
 @export var base_stats: PlayerStats
@@ -214,7 +216,7 @@ func save_game() -> void:
 		"runs_completed": runs_completed,
 		"best_score": best_score,
 	}
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	if file == null:
 		push_error("PlayerData: could not save (%s)." % error_string(FileAccess.get_open_error()))
 		return
@@ -222,9 +224,9 @@ func save_game() -> void:
 
 
 func load_game() -> bool:
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not FileAccess.file_exists(save_path):
 		return false
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
 	if typeof(parsed) != TYPE_DICTIONARY:
 		push_warning("PlayerData: save file is corrupt, starting fresh.")
 		return false
@@ -258,8 +260,8 @@ func reset_save() -> void:
 	unlocked_flags.clear()
 	runs_completed = 0
 	best_score = 0
-	if FileAccess.file_exists(SAVE_PATH):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+	if FileAccess.file_exists(save_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
 	recalculate_stats()
 	heal_full()
 	scrap_changed.emit(scrap_currency)

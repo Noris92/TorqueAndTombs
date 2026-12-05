@@ -1,6 +1,6 @@
 # Imported assets
 
-Raw archives live in `assets/_source/` (not committed). `assets/derived/` is written by `tools/build.gd`.
+Raw archives live in `assets/_source/` (not committed). `assets/derived/` holds meshes and sounds derived from these packs.
 
 | Folder | Pack | Author | Licence |
 |---|---|---|---|

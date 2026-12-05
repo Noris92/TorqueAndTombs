@@ -73,12 +73,12 @@ then spend it in the Garage on weapons, engines, armor and tires.
 
 ```
 scripts/      All gameplay code (see docs/SETUP.md for what each script does)
-scenes/       Player, projectiles, hazards, UI and levels (hand-authored); enemies, rooms and Dungeon (generated)
+scenes/       Player, enemies, projectiles, hazards, UI, rooms and levels
 assets/       Imported model packs (sources and licences in assets/LICENSES.md) and meshes derived from them
 materials/    Shared materials (lava, glow, warning, particles)
 data/         Weapons, shop items (data/upgrades/), base stats, run rules and floor surfaces
 ui/           UI theme
-tools/        The enemy and room generator, plus playtest scripts
+tools/        Playtest and screenshot scripts
 docs/         SETUP.md: where things are defined, scene rules, physics layers
 ```
 
@@ -99,19 +99,8 @@ Everything is ordinary Godot content, so you can open any scene and change it in
 - **New room:** duplicate a room scene. Keep the `Sockets/North|East|South|West` markers and their
   `Blocker` children at the edges of a 56 x 56 m footprint. Then add the scene to the `DungeonGenerator`
   in `Dungeon.tscn`.
-
-## Regenerating enemies and rooms (optional)
-
-Scenes and resources are edited in Godot. The one exception is the enemy scenes, the dungeon rooms
-and `Dungeon.tscn`, which `tools/build.gd` can still recreate from code:
-
-```
-Godot_v4.7.2-stable_win64_console.exe --headless --path . -s res://tools/build.gd
-```
-
-**This overwrites** `scenes/enemies/`, `scenes/world/rooms/` and `scenes/world/Dungeon.tscn`, including
-any edits made to them in the editor. It places the hand-authored hazards, props and doors but never
-writes them.
+- **Room floors and walls:** each room draws them as one merged mesh (`KitMesh`, in
+  `assets/derived/levels/`). Moving a collision shape does not move what you see.
 
 ## Tests
 

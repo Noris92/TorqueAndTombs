@@ -30,6 +30,7 @@ func place(p: PlayerVehicle, position: Vector3, yaw_degrees: float = 0.0) -> voi
 
 
 func _run() -> void:
+	PlayerData.save_path = "user://test_save.json"
 	PlayerData.reset_save()
 	await _test_main_menu()
 	await _test_dungeon_run()

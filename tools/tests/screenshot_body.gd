@@ -30,6 +30,7 @@ func player() -> PlayerVehicle:
 
 
 func _run() -> void:
+	PlayerData.save_path = "user://screenshot_save.json"
 	PlayerData.reset_save()
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 1 and args[1] == "new":
