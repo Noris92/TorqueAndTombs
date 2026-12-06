@@ -1,0 +1,150 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/test/TestBase.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/BoostPad.tscn" id="2_pad"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/Ramp.tscn" id="3_ramp"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ramp"]
+albedo_color = Color(0.45, 0.55, 0.7, 1)
+roughness = 0.9
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_slab"]
+size = Vector3(6, 0.5, 8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_slab"]
+material = SubResource("StandardMaterial3D_ramp")
+size = Vector3(6, 0.5, 8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_access"]
+size = Vector3(6, 0.5, 7.7274)
+
+[sub_resource type="BoxMesh" id="BoxMesh_access"]
+material = SubResource("StandardMaterial3D_ramp")
+size = Vector3(6, 0.5, 7.7274)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_platform"]
+size = Vector3(6, 2, 10)
+
+[sub_resource type="BoxMesh" id="BoxMesh_platform"]
+material = SubResource("StandardMaterial3D_ramp")
+size = Vector3(6, 2, 10)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lava"]
+shading_mode = 0
+albedo_color = Color(1, 0.35, 0.1, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lava"]
+material = SubResource("StandardMaterial3D_lava")
+size = Vector3(8, 0.02, 14)
+
+[node name="TestJumps" instance=ExtResource("1_base")]
+
+[node name="PlayerVehicle" parent="." index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 50)
+
+[node name="Ramp10" type="StaticBody3D" parent="." index="9"]
+transform = Transform3D(1, 0, 0, 0, 0.9848078, -0.1736482, 0, 0.1736482, 0.9848078, -40, 0.4483909, 6.0174)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ramp10"]
+shape = SubResource("BoxShape3D_slab")
+
+[node name="Mesh" type="MeshInstance3D" parent="Ramp10"]
+mesh = SubResource("BoxMesh_slab")
+
+[node name="Label10" type="Label3D" parent="." index="10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 1.4, 16)
+pixel_size = 0.02
+billboard = 1
+outline_modulate = Color(0, 0, 0, 0.85)
+text = "10 deg"
+font_size = 96
+
+[node name="Ramp20" type="StaticBody3D" parent="." index="11"]
+transform = Transform3D(1, 0, 0, 0, 0.9396926, -0.3420201, 0, 0.3420201, 0.9396926, -28, 1.1331574, 6.1557)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ramp20"]
+shape = SubResource("BoxShape3D_slab")
+
+[node name="Mesh" type="MeshInstance3D" parent="Ramp20"]
+mesh = SubResource("BoxMesh_slab")
+
+[node name="Label20" type="Label3D" parent="." index="12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 1.4, 16)
+pixel_size = 0.02
+billboard = 1
+outline_modulate = Color(0, 0, 0, 0.85)
+text = "20 deg"
+font_size = 96
+
+[node name="Ramp30" type="StaticBody3D" parent="." index="13"]
+transform = Transform3D(1, 0, 0, 0, 0.8660254, -0.5, 0, 0.5, 0.8660254, -16, 1.7834936, 6.4109)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ramp30"]
+shape = SubResource("BoxShape3D_slab")
+
+[node name="Mesh" type="MeshInstance3D" parent="Ramp30"]
+mesh = SubResource("BoxMesh_slab")
+
+[node name="Label30" type="Label3D" parent="." index="14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 1.4, 16)
+pixel_size = 0.02
+billboard = 1
+outline_modulate = Color(0, 0, 0, 0.85)
+text = "30 deg"
+font_size = 96
+
+[node name="PadJump" type="Node3D" parent="." index="15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 0)
+
+[node name="Label" type="Label3D" parent="PadJump"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 34)
+pixel_size = 0.02
+billboard = 1
+outline_modulate = Color(0, 0, 0, 0.85)
+text = "boost pad + ramp
+over the tutorial's 14 m gap"
+font_size = 72
+
+[node name="BoostPad" parent="PadJump" instance=ExtResource("2_pad")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 26)
+
+[node name="Ramp" parent="PadJump" instance=ExtResource("3_ramp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 18.25)
+
+[node name="PaintedGap" type="MeshInstance3D" parent="PadJump"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 9)
+mesh = SubResource("BoxMesh_lava")
+
+[node name="Drop" type="Node3D" parent="." index="16"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, 0)
+
+[node name="Label" type="Label3D" parent="Drop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 36)
+pixel_size = 0.02
+billboard = 1
+outline_modulate = Color(0, 0, 0, 0.85)
+text = "2 m drop"
+font_size = 96
+
+[node name="Access" type="StaticBody3D" parent="Drop"]
+transform = Transform3D(1, 0, 0, 0, 0.9659258, -0.258819, 0, 0.258819, 0.9659258, 0, 0.7585185, 26.2033)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Drop/Access"]
+shape = SubResource("BoxShape3D_access")
+
+[node name="Mesh" type="MeshInstance3D" parent="Drop/Access"]
+mesh = SubResource("BoxMesh_access")
+
+[node name="Platform" type="StaticBody3D" parent="Drop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 17.536)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Drop/Platform"]
+shape = SubResource("BoxShape3D_platform")
+
+[node name="Mesh" type="MeshInstance3D" parent="Drop/Platform"]
+mesh = SubResource("BoxMesh_platform")

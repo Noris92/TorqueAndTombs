@@ -13,7 +13,8 @@ costs and input bindings are not repeated here: the scenes and resources are the
 | Death penalty, depth scaling, score weights | `data/run_config.tres` |
 | Combo tuning | `scenes/autoload/ComboTracker.tscn` |
 | Buggy stats before upgrades | `data/player/base_stats.tres` |
-| Handling, air, ramming | root of `scenes/player/PlayerVehicle.tscn` |
+| Handling, ramming | root of `scenes/player/PlayerVehicle.tscn` |
+| Gravity, air control, landings | the `AirControl` node in `PlayerVehicle.tscn` |
 | Drift: when it starts and ends, handling, charge, burst, spark colours | the `Drift` node in `PlayerVehicle.tscn` |
 | Nitro: tank, refill delay, push | the `Boost` node in `PlayerVehicle.tscn` and its `RegenDelay` timer |
 | Truck model and wheels | `scenes/player/TruckModel.tscn` |
@@ -114,7 +115,7 @@ Set in scenes: `gameplay_only`, and `unsafe_ground` on pit floors.
 
 ## 8. Tuning tips
 
-- The buggy feels floaty: raise `gravity_multiplier` on PlayerVehicle.
+- The buggy feels floaty: raise **Gravity Multiplier** on the buggy's `AirControl` node.
 - Drifts are too slidey: lower `drift_factor` or raise `grip` in `base_stats.tres`.
 - You can't clear the lava gap: raise the BoostPad's `boost_speed`, or give it a small `vertical_speed`.
 - Enemies stand still: bake the room's NavigationRegion3D. Without a mesh they drive straight at you.

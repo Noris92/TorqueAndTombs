@@ -85,8 +85,8 @@ docs/         SETUP.md: where things are defined, scene rules, physics layers
 ## Editing
 
 Everything is ordinary Godot content, so you can open any scene and change it in the editor:
-- **Tune the buggy:** open `scenes/player/PlayerVehicle.tscn`. Handling and air settings are on the root,
-  drifting on the `Drift` node and nitro on the `Boost` node. Base stats are in `data/player/base_stats.tres`.
+- **Tune the buggy:** open `scenes/player/PlayerVehicle.tscn`. Handling is on the root, drifting on the
+  `Drift` node, nitro on the `Boost` node and air control on the `AirControl` node. Base stats are in `data/player/base_stats.tres`.
 - **Rules and scoring:** `data/run_config.tres`. Key bindings are in Project Settings > Input Map.
 - **Fit parts on the truck:** `PlayerVehicle.tscn` previews every weapon and upgrade part. Move the mount
   (under `VisualRoot` or `VisualRoot/Mounts`), not the preview node. Select a preview to try another

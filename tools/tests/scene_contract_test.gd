@@ -67,7 +67,7 @@ func _check_project() -> void:
 
 func _check_player() -> void:
 	var car := _open("res://scenes/player/PlayerVehicle.tscn") as PlayerVehicle
-	_check(_has_all(car, ["visual_root", "mounts_root", "model", "boost", "drift", "overspeed_timer", "main_gun", "rocket_launcher", "roof_turret",
+	_check(_has_all(car, ["visual_root", "mounts_root", "model", "boost", "drift", "air", "overspeed_timer", "main_gun", "rocket_launcher", "roof_turret",
 			"engine_audio", "default_surface"]), "player references")
 	_check(car.boost != null and _is_physics_one_shot(car.boost.regen_delay), "boost refill delay is a one-shot timer on the physics tick")
 	_check(car.boost != null and car.boost.active_changed.is_connected(car.get_node("VisualRoot/BoostFlame").set_emitting),
@@ -75,6 +75,8 @@ func _check_player() -> void:
 	_check(car.model != null and car.model.front_wheels.size() == 2 and car.model.rear_wheels.size() == 2, "player wheels")
 	_check(_is_physics_one_shot(car.overspeed_timer), "overspeed grace is a one-shot timer on the physics tick")
 	_check(_drift_effects_wired(car), "drift smoke and sparks follow the drift")
+	_check(car.air != null and car.air.chassis == car.visual_root and car.air.landed.is_connected(car._on_air_landed),
+			"air control tilts the chassis and reports landings to the buggy")
 	_check(_sparks_share_material(car), "both spark emitters use the drift's own spark material")
 	for mount: WeaponMount in [car.main_gun, car.rocket_launcher, car.roof_turret]:
 		_check(mount != null and _has_all(mount, ["weapon", "muzzle", "audio_player"]), "%s weapon setup" % (mount.name if mount != null else "?"))

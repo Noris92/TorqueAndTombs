@@ -9,6 +9,7 @@ extends CanvasLayer
 
 var _monitors: Dictionary[StringName, Callable] = {}
 var _last_drift: String = "no"
+var _last_landing: String = "none yet"
 
 
 func _ready() -> void:
@@ -24,6 +25,8 @@ func _ready() -> void:
 	for id in _monitors:
 		if not Performance.has_custom_monitor(id):
 			Performance.add_custom_monitor(id, _monitors[id])
+	player.air.landed.connect(func(seconds: float, clean: bool) -> void:
+		_last_landing = "%.1f s, %s (%d deg off the ground)" % [seconds, "CLEAN" if clean else "rough", roundi(player.air.last_landing_angle)])
 	player.drift.ended.connect(func(seconds: float, boosted: bool) -> void:
 		_last_drift = "last %.1f s, %s" % [seconds, "burst paid" if boosted else "no burst"])
 
@@ -38,8 +41,9 @@ func _process(_delta: float) -> void:
 	var speed := player.get_speed()
 	label.text = "\n".join([
 		"speed  %.1f m/s  (%d km/h)     slip  %d deg%s" % [speed, roundi(speed * 3.6), roundi(_slip_degrees()), _overspeed_state()],
-		"%s     drift  %s     boost  %d / %d  %s" % ["floor" if player.is_on_floor() else "AIR", _drift_state(),
-				roundi(player.boost.level), roundi(PlayerData.boost_capacity), _boost_state()],
+		"drift  %s     boost  %d / %d  %s" % [_drift_state(), roundi(player.boost.level),
+				roundi(PlayerData.boost_capacity), _boost_state()],
+		"%s     last landing  %s" % [_air_state(), _last_landing],
 		"health  %d / %d     scrap  %d     depth  %d     run  %s" % [ceili(PlayerData.current_health),
 				roundi(PlayerData.max_health), PlayerData.scrap_currency, GameManager.get_depth(),
 				"active" if GameManager.run_active else "off"],
@@ -59,6 +63,13 @@ func _drift_state() -> String:
 	if not drift.active:
 		return _last_drift
 	return "level %d, %.1f s, burst +%d m/s" % [drift.level, drift.charge, roundi(drift.get_burst())]
+
+
+func _air_state() -> String:
+	var air := player.air
+	if not air.airborne:
+		return "on the floor"
+	return "AIR %.1f s, pitch %d, roll %d deg" % [air.air_time, roundi(rad_to_deg(air.pitch)), roundi(rad_to_deg(air.roll))]
 
 
 func _overspeed_state() -> String:

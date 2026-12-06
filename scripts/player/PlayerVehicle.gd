@@ -5,7 +5,6 @@ extends CharacterBody3D
 ## and mid-air self-righting with pitch/roll control.
 ## The model must face -Z. Only the root yaws; VisualRoot tilts for ramps and air control.
 
-signal landed(clean: bool)
 signal respawned
 
 @export_group("Handling")
@@ -35,20 +34,6 @@ signal respawned
 @export_range(0.0, 1.0) var corner_speed_retention: float = 0.7
 ## Beyond this slip angle sideways speed is simply lost (so shoves don't turn into forward speed).
 @export var retention_max_slip_degrees: float = 35.0
-
-@export_group("Air")
-@export var gravity_multiplier: float = 1.8
-@export var air_pitch_speed: float = 2.5
-@export var air_roll_speed: float = 2.5
-@export var air_steer_ratio: float = 0.35
-@export var max_air_tilt_degrees: float = 35.0
-## How quickly the buggy rights itself in the air when you let go of the controls.
-@export var upright_speed: float = 1.6
-@export var ground_align_speed: float = 10.0
-## Landing within this angle of the ground counts as clean and refills some boost.
-@export var clean_landing_angle_degrees: float = 15.0
-@export var clean_landing_boost_reward: float = 15.0
-@export var min_air_time_for_landing: float = 0.4
 
 @export_group("Ramming")
 @export var ram_min_speed: float = 10.0
@@ -101,6 +86,8 @@ signal respawned
 @export var boost: Boost
 ## Drift state, charge and tuning.
 @export var drift: Drift
+## Air control, gravity and landings. It also tilts VisualRoot.
+@export var air: AirControl
 ## One-shot timer. While it runs the buggy may stay above top speed (after a burst, pad or nitro).
 @export var overspeed_timer: Timer
 @export var main_gun: WeaponMount
@@ -127,10 +114,6 @@ var _throttle: float = 0.0
 var _steer: float = 0.0
 var _drift_held: bool = false
 var _boost_held: bool = false
-var _air_time: float = 0.0
-var _was_on_floor: bool = true
-var _air_pitch: float = 0.0
-var _air_roll: float = 0.0
 var _invulnerable_timer: float = 0.0
 var _slow_factor: float = 1.0
 var _slow_timer: float = 0.0
@@ -178,8 +161,7 @@ func _physics_process(delta: float) -> void:
 	_pre_slide_velocity = velocity
 	move_and_slide()
 	_handle_collisions()
-	_handle_landing(delta)
-	_update_visual_orientation(delta)
+	air.settle(delta, is_on_floor(), (global_transform.basis.inverse() * get_floor_normal()).normalized())
 	_update_safe_position(delta)
 	_update_stuck(delta)
 	_update_effects()
@@ -406,63 +388,19 @@ func _end_drift(award: bool) -> void:
 # --------------------------------------------------------------------------
 
 func _apply_air_movement(delta: float) -> void:
-	velocity.y -= _gravity * gravity_multiplier * delta
-	var max_tilt := deg_to_rad(max_air_tilt_degrees)
-	# Accelerate = nose down, brake = nose up; steering rolls the chassis.
-	_air_pitch = clampf(_air_pitch - _throttle * air_pitch_speed * delta, -max_tilt, max_tilt)
-	_air_roll = clampf(_air_roll + _steer * air_roll_speed * delta, -max_tilt, max_tilt)
-	# Self-righting whenever the player lets go.
-	var upright_weight := clampf(upright_speed * delta, 0.0, 1.0)
-	if absf(_throttle) < 0.1:
-		_air_pitch = lerpf(_air_pitch, 0.0, upright_weight)
-	if absf(_steer) < 0.1:
-		_air_roll = lerpf(_air_roll, 0.0, upright_weight)
-	rotate_y(_steer * steer_speed * air_steer_ratio * delta)
+	velocity.y -= _gravity * air.gravity_multiplier * delta
+	air.tilt(delta, _throttle, _steer)
+	rotate_y(_steer * steer_speed * air.steer_ratio * delta)
 	if boost.active:
 		velocity += _flat_forward() * boost.acceleration_bonus * boost.air_ratio * delta
 
 
-func _handle_landing(delta: float) -> void:
-	var on_floor := is_on_floor()
-	if on_floor:
-		if not _was_on_floor and _air_time >= min_air_time_for_landing:
-			var visual_up := Basis.from_euler(Vector3(_air_pitch, 0.0, _air_roll)).y
-			var local_normal := (global_transform.basis.inverse() * get_floor_normal()).normalized()
-			var clean := rad_to_deg(visual_up.angle_to(local_normal)) <= clean_landing_angle_degrees
-			if clean:
-				boost.add(clean_landing_boost_reward)
-			landed.emit(clean)
-			if not is_wrecked:
-				ComboTracker.register_air(_air_time, clean)
-		_air_time = 0.0
-	else:
-		if _was_on_floor:
-			_capture_takeoff_tilt()
-		_air_time += delta
-	_was_on_floor = on_floor
-
-
-func _capture_takeoff_tilt() -> void:
-	# Leaving a ramp keeps its angle, so the player has something to correct in the air.
-	if visual_root == null:
-		_air_pitch = 0.0
-		_air_roll = 0.0
-		return
-	var euler := visual_root.basis.get_euler()
-	_air_pitch = euler.x
-	_air_roll = euler.z
-
-
-func _update_visual_orientation(delta: float) -> void:
-	if visual_root == null:
-		return
-	if is_on_floor():
-		var local_normal := (global_transform.basis.inverse() * get_floor_normal()).normalized()
-		var target := Quaternion(Vector3.UP, local_normal)
-		var current := visual_root.basis.get_rotation_quaternion()
-		visual_root.basis = Basis(current.slerp(target, clampf(ground_align_speed * delta, 0.0, 1.0)))
-	else:
-		visual_root.basis = Basis.from_euler(Vector3(_air_pitch, 0.0, _air_roll))
+## Connected in the scene to AirControl.landed.
+func _on_air_landed(air_time: float, clean: bool) -> void:
+	if clean:
+		boost.add(air.clean_boost_reward)
+	if not is_wrecked:
+		ComboTracker.register_air(air_time, clean)
 
 
 # --------------------------------------------------------------------------
