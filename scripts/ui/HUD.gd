@@ -83,9 +83,8 @@ func _connect_player() -> void:
 	if _player == null:
 		return
 	_player.boost.changed.connect(_on_boost_changed)
-	_player.drift_started.connect(_on_drift_charge_changed.bind(0))
-	_player.drift_charge_changed.connect(_on_drift_charge_changed)
-	_player.drift_ended.connect(_on_drift_finished)
+	_player.drift.charge_level_changed.connect(_on_drift_charge_changed)
+	_player.drift.ended.connect(_on_drift_finished)
 	_on_boost_changed(_player.boost.level, PlayerData.boost_capacity)
 
 
@@ -105,9 +104,10 @@ func _update_weapon_label() -> void:
 func _on_drift_charge_changed(level: int) -> void:
 	if drift_label == null:
 		return
-	drift_label.visible = _player.is_drifting
+	drift_label.visible = _player.drift.active
 	drift_label.text = ["DRIFT  ·  charging", "DRIFT  ▮  small burst", "DRIFT  ▮▮  big burst"][clampi(level, 0, 2)]
-	drift_label.modulate = _player.spark_colors[clampi(level, 0, _player.spark_colors.size() - 1)]
+	var colors := _player.drift.level_colors
+	drift_label.modulate = colors[clampi(level, 0, colors.size() - 1)]
 
 
 func _on_drift_finished(_duration: float, _boosted: bool) -> void:

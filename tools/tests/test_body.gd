@@ -363,7 +363,7 @@ func _test_tutorial() -> void:
 	await frames(30)
 	check(not respawned[0] and p.global_position.z < -96.0, "boost pad + ramp clears the lava (landed at z %.1f)" % p.global_position.z)
 
-	p.drift_ended.connect(func(duration: float, boosted: bool) -> void: print("    drift ended: %.2f s, boosted=%s, speed %.1f" % [duration, boosted, p.get_speed()]))
+	p.drift.ended.connect(func(duration: float, boosted: bool) -> void: print("    drift ended: %.2f s, boosted=%s, speed %.1f" % [duration, boosted, p.get_speed()]))
 	# Drift in the open stretch after the jump.
 	place(p, Vector3(0, 0.3, -98))
 	await frames(5)
@@ -785,7 +785,7 @@ func _test_handling() -> void:
 		Input.action_press("steer_left")
 		Input.action_press("drift")
 		await frames(int(case[0] * 60.0))
-		var level := p.get_drift_level()
+		var level := p.drift.level
 		var before := p.get_speed()
 		var max_angle := 0.0
 		var forward := -p.global_transform.basis.z
@@ -806,12 +806,12 @@ func _test_handling() -> void:
 	Input.action_release("steer_left")
 	Input.action_press("steer_right")
 	await frames(40)
-	check(p.is_drifting and p.get("_yaw_rate") > 0.2, "counter-steering widens the drift without flipping it")
+	check(p.drift.active and p.get("_yaw_rate") > 0.2, "counter-steering widens the drift without flipping it")
 	var paid := [true]
-	p.drift_ended.connect(func(_d: float, boosted: bool) -> void: paid[0] = boosted)
+	p.drift.ended.connect(func(_d: float, boosted: bool) -> void: paid[0] = boosted)
 	p.global_position.y += 3.0
 	await frames(5)
-	check(not p.is_drifting and not paid[0], "leaving the ground loses the drift without a burst")
+	check(not p.drift.active and not paid[0], "leaving the ground loses the drift without a burst")
 	_release_all()
 
 	# Nitro tank.

@@ -20,6 +20,7 @@
 [ext_resource type="Resource" path="res://data/surfaces/stone.tres" id="34_stone"]
 [ext_resource type="Script" uid="uid://d3f7a36xn44dv" path="res://scripts/player/UpgradePreview.gd" id="35_uprev"]
 [ext_resource type="Script" path="res://scripts/player/Boost.gd" id="36_boost"]
+[ext_resource type="Script" path="res://scripts/player/Drift.gd" id="37_drift"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_xbv7t"]
 size = Vector3(1.9, 1, 3.3)
@@ -84,12 +85,6 @@ color_ramp = SubResource("GradientTexture1D_ufycq")
 material = ExtResource("19_wp10n")
 size = Vector2(1.08, 1.08)
 
-[sub_resource type="Gradient" id="Gradient_fl1r2"]
-colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
-
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_38oxr"]
-gradient = SubResource("Gradient_fl1r2")
-
 [sub_resource type="Curve" id="Curve_glttj"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.05), 0.0, 0.0, 0, 0]
 point_count = 2
@@ -98,6 +93,7 @@ point_count = 2
 curve = SubResource("Curve_glttj")
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ut2a4"]
+resource_local_to_scene = true
 emission_shape = 1
 emission_sphere_radius = 0.1
 direction = Vector3(0, 0.6, 1)
@@ -108,37 +104,11 @@ gravity = Vector3(0, -9, 0)
 scale_min = 0.6
 scale_max = 1.2
 scale_curve = SubResource("CurveTexture_ms02v")
-color_ramp = SubResource("GradientTexture1D_38oxr")
+color = Color(1, 0.95, 0.8, 1)
 
 [sub_resource type="QuadMesh" id="QuadMesh_mafqm"]
 material = ExtResource("20_ghdvp")
 size = Vector2(0.24000001, 0.24000001)
-
-[sub_resource type="Gradient" id="Gradient_71xru"]
-colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
-
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_o5lrs"]
-gradient = SubResource("Gradient_71xru")
-
-[sub_resource type="Curve" id="Curve_647vk"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.05), 0.0, 0.0, 0, 0]
-point_count = 2
-
-[sub_resource type="CurveTexture" id="CurveTexture_ekrmn"]
-curve = SubResource("Curve_647vk")
-
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_jrq13"]
-emission_shape = 1
-emission_sphere_radius = 0.1
-direction = Vector3(0, 0.6, 1)
-spread = 35.0
-initial_velocity_min = 2.0
-initial_velocity_max = 5.0
-gravity = Vector3(0, -9, 0)
-scale_min = 0.6
-scale_max = 1.2
-scale_curve = SubResource("CurveTexture_ekrmn")
-color_ramp = SubResource("GradientTexture1D_o5lrs")
 
 [sub_resource type="QuadMesh" id="QuadMesh_r8mqj"]
 material = ExtResource("20_ghdvp")
@@ -178,7 +148,7 @@ size = Vector2(0.528, 0.528)
 resource_local_to_scene = true
 radius = 15.0
 
-[node name="PlayerVehicle" type="CharacterBody3D" unique_id=640573901 node_paths=PackedStringArray("model", "boost", "main_gun", "rocket_launcher", "roof_turret", "visual_root", "mounts_root", "drift_particles", "spark_particles", "engine_audio")]
+[node name="PlayerVehicle" type="CharacterBody3D" unique_id=640573901 node_paths=PackedStringArray("model", "boost", "drift", "overspeed_timer", "main_gun", "rocket_launcher", "roof_turret", "visual_root", "mounts_root", "engine_audio")]
 collision_layer = 2
 collision_mask = 5
 floor_max_angle = 0.87266463
@@ -188,13 +158,13 @@ death_effect = ExtResource("2_hcaa8")
 default_surface = ExtResource("34_stone")
 model = NodePath("VisualRoot/Model")
 boost = NodePath("Boost")
+drift = NodePath("Drift")
+overspeed_timer = NodePath("OverspeedGrace")
 main_gun = NodePath("VisualRoot/MainGun")
 rocket_launcher = NodePath("VisualRoot/RocketLauncher")
 roof_turret = NodePath("VisualRoot/RoofTurret")
 visual_root = NodePath("VisualRoot")
 mounts_root = NodePath("VisualRoot/Mounts")
-drift_particles = [NodePath("VisualRoot/DriftSmokeL"), NodePath("VisualRoot/DriftSmokeR")]
-spark_particles = [NodePath("VisualRoot/DriftSparksL"), NodePath("VisualRoot/DriftSparksR")]
 engine_audio = NodePath("EngineAudio")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=884116451]
@@ -238,7 +208,7 @@ emitting = false
 amount = 24
 lifetime = 0.25
 visibility_aabb = AABB(-10, -10, -10, 20, 20, 20)
-process_material = SubResource("ParticleProcessMaterial_jrq13")
+process_material = SubResource("ParticleProcessMaterial_ut2a4")
 draw_pass_1 = SubResource("QuadMesh_r8mqj")
 
 [node name="BoostFlame" type="GPUParticles3D" parent="VisualRoot" unique_id=1144839196]
@@ -379,4 +349,16 @@ process_callback = 0
 wait_time = 1.5
 one_shot = true
 
+[node name="Drift" type="Node" parent="."]
+script = ExtResource("37_drift")
+spark_material = SubResource("ParticleProcessMaterial_ut2a4")
+
+[node name="OverspeedGrace" type="Timer" parent="."]
+process_callback = 0
+one_shot = true
+
 [connection signal="active_changed" from="Boost" to="VisualRoot/BoostFlame" method="set_emitting"]
+[connection signal="active_changed" from="Drift" to="VisualRoot/DriftSmokeL" method="set_emitting"]
+[connection signal="active_changed" from="Drift" to="VisualRoot/DriftSmokeR" method="set_emitting"]
+[connection signal="active_changed" from="Drift" to="VisualRoot/DriftSparksL" method="set_emitting"]
+[connection signal="active_changed" from="Drift" to="VisualRoot/DriftSparksR" method="set_emitting"]

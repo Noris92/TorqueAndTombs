@@ -65,7 +65,7 @@ func _ready() -> void:
 	_connect_zone(zone_c_trigger, "C")
 	_connect_zone(zone_d_trigger, "D")
 	_connect_zone(zone_e_trigger, "E")
-	player.drift_ended.connect(_on_drift_ended)
+	player.drift.ended.connect(_on_drift_ended)
 	_start.call_deferred()
 
 

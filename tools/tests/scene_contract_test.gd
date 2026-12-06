@@ -67,15 +67,15 @@ func _check_project() -> void:
 
 func _check_player() -> void:
 	var car := _open("res://scenes/player/PlayerVehicle.tscn") as PlayerVehicle
-	_check(_has_all(car, ["visual_root", "mounts_root", "model", "boost", "main_gun", "rocket_launcher", "roof_turret",
+	_check(_has_all(car, ["visual_root", "mounts_root", "model", "boost", "drift", "overspeed_timer", "main_gun", "rocket_launcher", "roof_turret",
 			"engine_audio", "default_surface"]), "player references")
-	var regen: Timer = car.boost.regen_delay if car.boost != null else null
-	_check(regen != null and regen.one_shot and regen.process_callback == Timer.TIMER_PROCESS_PHYSICS,
-			"boost refill delay is a one-shot timer on the physics tick")
+	_check(car.boost != null and _is_physics_one_shot(car.boost.regen_delay), "boost refill delay is a one-shot timer on the physics tick")
 	_check(car.boost != null and car.boost.active_changed.is_connected(car.get_node("VisualRoot/BoostFlame").set_emitting),
 			"boost flame follows the boost")
 	_check(car.model != null and car.model.front_wheels.size() == 2 and car.model.rear_wheels.size() == 2, "player wheels")
-	_check(car.drift_particles.size() == 2 and car.spark_particles.size() == 2, "player drift effects")
+	_check(_is_physics_one_shot(car.overspeed_timer), "overspeed grace is a one-shot timer on the physics tick")
+	_check(_drift_effects_wired(car), "drift smoke and sparks follow the drift")
+	_check(_sparks_share_material(car), "both spark emitters use the drift's own spark material")
 	for mount: WeaponMount in [car.main_gun, car.rocket_launcher, car.roof_turret]:
 		_check(mount != null and _has_all(mount, ["weapon", "muzzle", "audio_player"]), "%s weapon setup" % (mount.name if mount != null else "?"))
 	var turret := car.roof_turret
@@ -88,6 +88,29 @@ func _check_player() -> void:
 			homeless.append(item.get_id())
 	_check(homeless.is_empty(), "every upgrade part has an attach point on the car %s" % [homeless])
 	car.free()
+
+
+func _is_physics_one_shot(timer: Timer) -> bool:
+	return timer != null and timer.one_shot and timer.process_callback == Timer.TIMER_PROCESS_PHYSICS
+
+
+func _drift_effects_wired(car: PlayerVehicle) -> bool:
+	if car.drift == null:
+		return false
+	for emitter in ["DriftSmokeL", "DriftSmokeR", "DriftSparksL", "DriftSparksR"]:
+		if not car.drift.active_changed.is_connected(car.get_node("VisualRoot/" + emitter).set_emitting):
+			return false
+	return true
+
+
+## The drift recolours one material, so both emitters must use it and each car needs its own copy.
+func _sparks_share_material(car: PlayerVehicle) -> bool:
+	if car.drift == null or car.drift.spark_material == null or not car.drift.spark_material.resource_local_to_scene:
+		return false
+	for emitter in ["DriftSparksL", "DriftSparksR"]:
+		if (car.get_node("VisualRoot/" + emitter) as GPUParticles3D).process_material != car.drift.spark_material:
+			return false
+	return true
 
 
 func _check_projectiles() -> void:

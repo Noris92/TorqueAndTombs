@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/test/TestBase.tscn" id="1_base"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_paint"]
+shading_mode = 0
+albedo_color = Color(1, 0.85, 0.2, 1)
+
+[sub_resource type="TorusMesh" id="TorusMesh_tight"]
+material = SubResource("StandardMaterial3D_paint")
+inner_radius = 11.85
+outer_radius = 12.15
+
+[sub_resource type="TorusMesh" id="TorusMesh_sweeper"]
+material = SubResource("StandardMaterial3D_paint")
+inner_radius = 24.85
+outer_radius = 25.15
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall"]
+size = Vector3(30, 3, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wall"]
+albedo_color = Color(0.7, 0.25, 0.2, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall"]
+material = SubResource("StandardMaterial3D_wall")
+size = Vector3(30, 3, 1)
+
+[node name="TestDrift" instance=ExtResource("1_base")]
+
+[node name="PlayerVehicle" parent="." index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 50)
+
+[node name="FigureEight" type="Node3D" parent="." index="9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, -0.1, 8)
+
+[node name="Label" type="Label3D" parent="FigureEight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+pixel_size = 0.02
+billboard = 1
+outline_modulate = Color(0, 0, 0, 0.85)
+text = "figure eight, radius 12 m"
+font_size = 72
+
+[node name="South" type="MeshInstance3D" parent="FigureEight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 12)
+mesh = SubResource("TorusMesh_tight")
+
+[node name="North" type="MeshInstance3D" parent="FigureEight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
+mesh = SubResource("TorusMesh_tight")
+
+[node name="Sweeper" type="MeshInstance3D" parent="." index="10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, -0.1, 4)
+mesh = SubResource("TorusMesh_sweeper")
+
+[node name="Label" type="Label3D" parent="Sweeper"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+pixel_size = 0.02
+billboard = 1
+outline_modulate = Color(0, 0, 0, 0.85)
+text = "sweeper, radius 25 m"
+font_size = 72
+
+[node name="DriftWall" type="StaticBody3D" parent="." index="11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -45)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DriftWall"]
+shape = SubResource("BoxShape3D_wall")
+
+[node name="Mesh" type="MeshInstance3D" parent="DriftWall"]
+mesh = SubResource("BoxMesh_wall")
+
+[node name="Label" type="Label3D" parent="DriftWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 2)
+pixel_size = 0.02
+billboard = 1
+outline_modulate = Color(0, 0, 0, 0.85)
+text = "drift into this wall"
+font_size = 72
