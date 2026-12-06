@@ -207,13 +207,12 @@ size = Vector3(0.25, 0.03, 0.9)
 [sub_resource type="BoxShape3D" id="BoxShape3D_q8mjr"]
 size = Vector3(8, 2, 9)
 
-[node name="GarageHub" type="Node3D" unique_id=2090474190 node_paths=PackedStringArray("shop_ui", "shop_zone", "prompt_label", "player_spawn", "run_summary")]
+[node name="GarageHub" type="Node3D" unique_id=2090474190 node_paths=PackedStringArray("shop_ui", "shop_zone", "prompt_label", "player", "run_summary")]
 script = ExtResource("1_ylued")
 shop_ui = NodePath("UI/ShopUI")
 shop_zone = NodePath("ShopZone")
 prompt_label = NodePath("UI/ShopPrompt")
-player_spawn = NodePath("PlayerSpawn")
-player_scene = ExtResource("2_rldjd")
+player = NodePath("PlayerVehicle")
 purchase_effect = ExtResource("3_vypow")
 run_summary = NodePath("UI/RunSummary")
 
@@ -763,7 +762,7 @@ light_energy = 2.0
 omni_range = 9.0
 omni_attenuation = 1.2
 
-[node name="PlayerSpawn" type="Marker3D" parent="." unique_id=79059647]
+[node name="PlayerVehicle" parent="." instance=ExtResource("2_rldjd")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 5)
 
 [node name="ShopZone" type="Area3D" parent="." unique_id=608823029]
@@ -774,12 +773,14 @@ collision_mask = 2
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ShopZone" unique_id=720202664]
 shape = SubResource("BoxShape3D_q8mjr")
 
-[node name="IsometricCamera" type="Camera3D" parent="." unique_id=1402790718]
+[node name="IsometricCamera" type="Camera3D" parent="." unique_id=1402790718 node_paths=PackedStringArray("target")]
 current = true
 fov = 55.0
 script = ExtResource("19_qo5ky")
+target = NodePath("../PlayerVehicle")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1398067756 instance=ExtResource("20_nefsy")]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1398067756 node_paths=PackedStringArray("player") instance=ExtResource("20_nefsy")]
+player = NodePath("../PlayerVehicle")
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=1782883228]
 

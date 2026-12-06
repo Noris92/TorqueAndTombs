@@ -13,6 +13,9 @@ const SAVE_VERSION: int = 1
 
 ## Test runners point this elsewhere, so they never touch the player's save.
 var save_path: String = "user://torque_tombs_save.json"
+## False once a scenario has replaced the save (test scenes). Nothing is written or deleted
+## for the rest of the session.
+var saving_enabled: bool = true
 
 ## Stats before upgrades.
 @export var base_stats: PlayerStats
@@ -177,6 +180,14 @@ func apply_upgrade(item: UpgradeResource) -> bool:
 	if get_purchase_block_reason(item) != "":
 		return false
 	spend_scrap(get_upgrade_cost(item))
+	_grant_upgrade(item)
+	upgrade_purchased.emit(item)
+	save_game()
+	return true
+
+
+## Adds one tier of an upgrade and everything it unlocks, without charging for it.
+func _grant_upgrade(item: UpgradeResource) -> void:
 	purchased_tiers[item.get_id()] = get_upgrade_tier(item.get_id()) + 1
 
 	if item.has_stat_modifier():
@@ -193,9 +204,27 @@ func apply_upgrade(item: UpgradeResource) -> bool:
 	if item.unlock_flag != "":
 		unlocked_flags[item.unlock_flag] = true
 
-	upgrade_purchased.emit(item)
-	save_game()
-	return true
+
+# --------------------------------------------------------------------------
+# Scenarios (test scenes)
+# --------------------------------------------------------------------------
+
+## Replaces the loaded save with a scenario's state and turns saving off for the session.
+## Called by ScenarioLoader before the scene's nodes are ready.
+func begin_scenario(scenario: Scenario) -> void:
+	saving_enabled = false
+	_clear_progress()
+	runs_completed = scenario.depth_level
+	for item in scenario.purchases:
+		if item == null or is_upgrade_maxed(item):
+			push_warning("PlayerData: scenario '%s' lists an empty or already maxed upgrade." % scenario.resource_path)
+			continue
+		_grant_upgrade(item)
+	scrap_currency = scenario.scrap
+	recalculate_stats()
+	current_health = max_health * scenario.health_ratio
+	health_changed.emit(current_health, max_health)
+	scrap_changed.emit(scrap_currency)
 
 
 # --------------------------------------------------------------------------
@@ -203,6 +232,8 @@ func apply_upgrade(item: UpgradeResource) -> bool:
 # --------------------------------------------------------------------------
 
 func save_game() -> void:
+	if not saving_enabled:
+		return
 	var data: Dictionary = {
 		"version": SAVE_VERSION,
 		"scrap": scrap_currency,
@@ -250,6 +281,16 @@ func load_game() -> bool:
 
 
 func reset_save() -> void:
+	_clear_progress()
+	if saving_enabled and FileAccess.file_exists(save_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
+	recalculate_stats()
+	heal_full()
+	scrap_changed.emit(scrap_currency)
+
+
+## Back to a new game in memory. The save file is left alone.
+func _clear_progress() -> void:
 	scrap_currency = 0
 	tutorial_completed = false
 	purchased_tiers.clear()
@@ -260,11 +301,6 @@ func reset_save() -> void:
 	unlocked_flags.clear()
 	runs_completed = 0
 	best_score = 0
-	if FileAccess.file_exists(save_path):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
-	recalculate_stats()
-	heal_full()
-	scrap_changed.emit(scrap_currency)
 
 
 ## The part to show on an attach point, or null.

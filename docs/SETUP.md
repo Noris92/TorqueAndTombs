@@ -22,6 +22,9 @@ costs and input bindings are not repeated here: the scenes and resources are the
 | Floor surfaces | `data/surfaces/` |
 | UI look | `ui/ui_theme.tres` (type variations such as `TitleLabel`, `HintLabel`) |
 | Shop, loadout and score rows | `ShopRow.tscn`, `ShopTab.tscn`, `LoadoutRow.tscn`, `RunSummary.tscn` in `scenes/ui/` |
+| Where the buggy starts in the Garage and the tutorial | the `PlayerVehicle` node in each scene |
+| Test scenes (run with F6) | `scenes/test/`, all inheriting `TestBase.tscn` |
+| Starting states for test scenes | `data/scenarios/`, chosen on the test scene's `Scenario` node |
 
 The autoloads are scenes, registered in this order: `PlayerData`, `GameManager`, `ComboTracker`.
 

@@ -141,10 +141,9 @@ size = Vector3(20, 4, 4)
 [sub_resource type="BoxShape3D" id="BoxShape3D_qnnya"]
 size = Vector3(20, 4, 4)
 
-[node name="TutorialLevel" type="Node3D" unique_id=2033988489 node_paths=PackedStringArray("player_spawn", "zone_a_trigger", "zone_b_trigger", "zone_c_trigger", "zone_d_trigger", "zone_e_trigger", "drift_gate", "crate_gate", "target_gate", "crates_root", "dummies_root", "teleporter")]
+[node name="TutorialLevel" type="Node3D" unique_id=2033988489 node_paths=PackedStringArray("player", "zone_a_trigger", "zone_b_trigger", "zone_c_trigger", "zone_d_trigger", "zone_e_trigger", "drift_gate", "crate_gate", "target_gate", "crates_root", "dummies_root", "teleporter")]
 script = ExtResource("1_bvy4w")
-player_spawn = NodePath("PlayerSpawn")
-player_scene = ExtResource("2_sfq73")
+player = NodePath("PlayerVehicle")
 zone_a_trigger = NodePath("Trigger1")
 zone_b_trigger = NodePath("Trigger2")
 zone_c_trigger = NodePath("Trigger3")
@@ -1709,14 +1708,16 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.95
 [node name="Torch9" type="Node3D" parent="." unique_id=391729527 instance=ExtResource("32_aqnne")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -9.95, 2.2, -192)
 
-[node name="PlayerSpawn" type="Marker3D" parent="." unique_id=201258591]
+[node name="PlayerVehicle" parent="." instance=ExtResource("2_sfq73")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -5)
 
-[node name="IsometricCamera" type="Camera3D" parent="." unique_id=1709946637]
+[node name="IsometricCamera" type="Camera3D" parent="." unique_id=1709946637 node_paths=PackedStringArray("target")]
 current = true
 fov = 55.0
 script = ExtResource("33_sgk5m")
+target = NodePath("../PlayerVehicle")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1398067756 instance=ExtResource("34_a1lot")]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1398067756 node_paths=PackedStringArray("player") instance=ExtResource("34_a1lot")]
+player = NodePath("../PlayerVehicle")
 
 [node name="PauseMenu" type="CanvasLayer" parent="." unique_id=1218344920 instance=ExtResource("36_sluji")]

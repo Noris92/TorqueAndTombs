@@ -15,10 +15,10 @@
 [ext_resource type="Resource" path="res://data/weapons/auto_turret.tres" id="29_0ugbg"]
 [ext_resource type="AudioStream" path="res://assets/derived/audio/engine_loop.res" id="30_8j7bm"]
 [ext_resource type="Script" uid="uid://cwujdtha0a82k" path="res://scripts/player/WeaponPreview.gd" id="31_wprev"]
-[ext_resource type="Script" path="res://scripts/player/UpgradePreview.gd" id="35_uprev"]
 [ext_resource type="PackedScene" path="res://scenes/player/TruckModel.tscn" id="32_truck"]
 [ext_resource type="PackedScene" path="res://scenes/effects/MuzzleFlash.tscn" id="33_flash"]
 [ext_resource type="Resource" path="res://data/surfaces/stone.tres" id="34_stone"]
+[ext_resource type="Script" uid="uid://d3f7a36xn44dv" path="res://scripts/player/UpgradePreview.gd" id="35_uprev"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_xbv7t"]
 size = Vector3(1.9, 1, 3.3)
@@ -184,6 +184,7 @@ floor_max_angle = 0.87266463
 floor_snap_length = 0.6
 script = ExtResource("1_mav0p")
 death_effect = ExtResource("2_hcaa8")
+default_surface = ExtResource("34_stone")
 model = NodePath("VisualRoot/Model")
 main_gun = NodePath("VisualRoot/MainGun")
 rocket_launcher = NodePath("VisualRoot/RocketLauncher")
@@ -194,7 +195,6 @@ drift_particles = [NodePath("VisualRoot/DriftSmokeL"), NodePath("VisualRoot/Drif
 spark_particles = [NodePath("VisualRoot/DriftSparksL"), NodePath("VisualRoot/DriftSparksR")]
 boost_particles = NodePath("VisualRoot/BoostFlame")
 engine_audio = NodePath("EngineAudio")
-default_surface = ExtResource("34_stone")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=884116451]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
@@ -202,7 +202,7 @@ shape = SubResource("BoxShape3D_xbv7t")
 
 [node name="VisualRoot" type="Node3D" parent="." unique_id=563142395]
 
-[node name="Model" parent="VisualRoot" instance=ExtResource("32_truck")]
+[node name="Model" parent="VisualRoot" unique_id=342708366 instance=ExtResource("32_truck")]
 
 [node name="DriftSmokeL" type="GPUParticles3D" parent="VisualRoot" unique_id=267247536]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.15, 1.1)
@@ -252,27 +252,27 @@ draw_pass_1 = SubResource("QuadMesh_6g81y")
 [node name="Mounts" type="Node3D" parent="VisualRoot" unique_id=1251228938]
 
 [node name="FrontMount" type="Node3D" parent="VisualRoot/Mounts" unique_id=212747148]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, -1.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4921416, -1.8181925)
 
-[node name="UpgradePreview" type="Node3D" parent="VisualRoot/Mounts/FrontMount" groups=["gameplay_only"]]
+[node name="UpgradePreview" type="Node3D" parent="VisualRoot/Mounts/FrontMount" unique_id=2042411979 groups=["gameplay_only"]]
 script = ExtResource("35_uprev")
 
 [node name="SideMounts" type="Node3D" parent="VisualRoot/Mounts" unique_id=485963762]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
 
-[node name="UpgradePreview" type="Node3D" parent="VisualRoot/Mounts/SideMounts" groups=["gameplay_only"]]
+[node name="UpgradePreview" type="Node3D" parent="VisualRoot/Mounts/SideMounts" unique_id=547516800 groups=["gameplay_only"]]
 script = ExtResource("35_uprev")
 
 [node name="RearMount" type="Node3D" parent="VisualRoot/Mounts" unique_id=1442927382]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 1.6)
 
-[node name="UpgradePreview" type="Node3D" parent="VisualRoot/Mounts/RearMount" groups=["gameplay_only"]]
+[node name="UpgradePreview" type="Node3D" parent="VisualRoot/Mounts/RearMount" unique_id=1451724941 groups=["gameplay_only"]]
 script = ExtResource("35_uprev")
 
 [node name="TankMount" type="Node3D" parent="VisualRoot/Mounts" unique_id=220365269]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 1.35)
 
-[node name="UpgradePreview" type="Node3D" parent="VisualRoot/Mounts/TankMount" groups=["gameplay_only"]]
+[node name="UpgradePreview" type="Node3D" parent="VisualRoot/Mounts/TankMount" unique_id=76074252 groups=["gameplay_only"]]
 script = ExtResource("35_uprev")
 
 [node name="MainGun" type="Node3D" parent="VisualRoot" unique_id=1254856276 node_paths=PackedStringArray("muzzle", "muzzle_flash", "audio_player")]
@@ -287,7 +287,7 @@ audio_player = NodePath("FireSound")
 [node name="Muzzle" type="Marker3D" parent="VisualRoot/MainGun" unique_id=2129996609]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -0.7)
 
-[node name="MuzzleFlash" parent="VisualRoot/MainGun/Muzzle" instance=ExtResource("33_flash")]
+[node name="MuzzleFlash" parent="VisualRoot/MainGun/Muzzle" unique_id=891495103 instance=ExtResource("33_flash")]
 
 [node name="AimReticle" type="Node3D" parent="VisualRoot/MainGun" unique_id=1912250271 groups=["gameplay_only"]]
 visible = false
@@ -343,7 +343,7 @@ audio_player = NodePath("FireSound")
 [node name="Muzzle" type="Marker3D" parent="VisualRoot/RoofTurret" unique_id=773725809]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -0.7)
 
-[node name="MuzzleFlash" parent="VisualRoot/RoofTurret/Muzzle" instance=ExtResource("33_flash")]
+[node name="MuzzleFlash" parent="VisualRoot/RoofTurret/Muzzle" unique_id=43820310 instance=ExtResource("33_flash")]
 
 [node name="DetectionArea" type="Area3D" parent="VisualRoot/RoofTurret" unique_id=674371347 groups=["gameplay_only"]]
 collision_layer = 0

@@ -124,12 +124,26 @@ func _check_ui() -> void:
 	menu.free()
 
 
+## True when the level has its buggy in the scene, with the camera and HUD pointed at it.
+func _follows_player(level: Node) -> bool:
+	var car := level.get_node_or_null("PlayerVehicle") as PlayerVehicle
+	var camera := level.get_node_or_null("IsometricCamera")
+	var hud := level.get_node_or_null("HUD")
+	return car != null and camera != null and hud != null and camera.get("target") == car and hud.get("player") == car
+
+
 func _check_levels() -> void:
 	var garage := _open("res://scenes/garage/GarageHub.tscn")
-	_check(_has_all(garage, ["shop_ui", "shop_zone", "prompt_label", "player_spawn", "player_scene", "run_summary"]), "garage references")
+	_check(_has_all(garage, ["shop_ui", "shop_zone", "prompt_label", "player", "run_summary"]), "garage references")
+	_check(_follows_player(garage), "garage camera and HUD are wired to the buggy")
 	garage.free()
+	var base := _open("res://scenes/test/TestBase.tscn")
+	_check(_follows_player(base) and _has_all(base.get_node("Scenario"), ["scenario"])
+			and _has_all(base.get_node("DebugOverlay"), ["player", "label"]), "test base scene references")
+	base.free()
 	var tutorial := _open("res://scenes/world/TutorialLevel.tscn")
-	var complete := _has_all(tutorial, ["player_spawn", "drift_gate", "crate_gate", "target_gate", "crates_root", "dummies_root", "teleporter"])
+	_check(_follows_player(tutorial), "tutorial camera and HUD are wired to the buggy")
+	var complete := _has_all(tutorial, ["player", "drift_gate", "crate_gate", "target_gate", "crates_root", "dummies_root", "teleporter"])
 	_check(complete, "tutorial references")
 	if complete:
 		var gates := ["drift_gate", "crate_gate", "target_gate"]

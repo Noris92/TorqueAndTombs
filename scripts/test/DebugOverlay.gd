@@ -1,0 +1,61 @@
+extends CanvasLayer
+## Test scenes only: live values of the buggy on screen, the same numbers as graphs under
+## Debugger > Monitors > Game, and a key that reloads the scene. It shows values and judges
+## nothing. Removed from release builds.
+
+@export var player: PlayerVehicle
+@export var label: Label
+@export var reload_key: Key = KEY_R
+
+var _monitors: Dictionary[StringName, Callable] = {}
+
+
+func _ready() -> void:
+	if not OS.is_debug_build():
+		queue_free()
+		return
+	# Monitor values can't be negative, so the slip angle is shown without its sign.
+	_monitors = {
+		&"game/speed": func() -> float: return player.get_speed(),
+		&"game/slip_angle": func() -> float: return absf(_slip_degrees()),
+		&"game/boost": func() -> float: return player.boost_meter,
+	}
+	for id in _monitors:
+		if not Performance.has_custom_monitor(id):
+			Performance.add_custom_monitor(id, _monitors[id])
+
+
+func _exit_tree() -> void:
+	for id in _monitors:
+		if Performance.has_custom_monitor(id):
+			Performance.remove_custom_monitor(id)
+
+
+func _process(_delta: float) -> void:
+	var speed := player.get_speed()
+	var drift := "level %d" % player.get_drift_level() if player.is_drifting else "no"
+	label.text = "\n".join([
+		"speed  %.1f m/s  (%d km/h)     slip  %d deg" % [speed, roundi(speed * 3.6), roundi(_slip_degrees())],
+		"%s     drift  %s     boost  %d / %d%s" % ["floor" if player.is_on_floor() else "AIR", drift,
+				roundi(player.boost_meter), roundi(PlayerData.boost_capacity), "  ON" if player.is_boosting else ""],
+		"health  %d / %d     scrap  %d     depth  %d     run  %s" % [ceili(PlayerData.current_health),
+				roundi(PlayerData.max_health), PlayerData.scrap_currency, GameManager.get_depth(),
+				"active" if GameManager.run_active else "off"],
+		"save file  %s     [%s] reload scene" % ["IN USE" if PlayerData.saving_enabled else "off (scenario)",
+				OS.get_keycode_string(reload_key)],
+	])
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key != null and key.pressed and not key.echo and key.keycode == reload_key:
+		get_tree().reload_current_scene()
+
+
+## Angle between where the nose points and where the buggy is going. Positive = sliding right.
+func _slip_degrees() -> float:
+	var forward := player.velocity.dot(-player.global_transform.basis.z)
+	var sideways := player.velocity.dot(player.global_transform.basis.x)
+	if player.get_speed() < 0.5:
+		return 0.0
+	return rad_to_deg(atan2(sideways, absf(forward)))

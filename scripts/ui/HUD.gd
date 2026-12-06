@@ -2,6 +2,9 @@ extends CanvasLayer
 ## In-game HUD: health, boost, scrap, speed, the style combo meter and centred messages from
 ## GameManager.show_message().
 
+## The buggy in the same scene. Leave empty where it is spawned later (the dungeon): the HUD
+## then looks for it.
+@export var player: PlayerVehicle
 @export var health_bar: Range
 @export var health_label: Label
 @export var boost_bar: Range
@@ -76,7 +79,7 @@ func show_message(text: String, duration: float = 2.5) -> void:
 
 
 func _connect_player() -> void:
-	_player = get_tree().get_first_node_in_group("player") as PlayerVehicle
+	_player = player if player != null else get_tree().get_first_node_in_group("player") as PlayerVehicle
 	if _player == null:
 		return
 	_player.boost_changed.connect(_on_boost_changed)

@@ -9,8 +9,8 @@ extends Node3D
 
 enum Step { DRIFT, BOOST_JUMP, CRATES, TARGETS, TELEPORT }
 
-@export var player_spawn: Marker3D
-@export var player_scene: PackedScene
+## The buggy, placed in the scene where the tutorial starts.
+@export var player: PlayerVehicle
 
 @export_group("Zone Triggers")
 @export var zone_a_trigger: Area3D
@@ -44,7 +44,6 @@ var step: Step = Step.DRIFT
 var _crates_left: int = 0
 var _dummies_left: int = 0
 var _zones_announced: Dictionary = {}
-var _player: PlayerVehicle
 
 
 func _ready() -> void:
@@ -66,20 +65,12 @@ func _ready() -> void:
 	_connect_zone(zone_c_trigger, "C")
 	_connect_zone(zone_d_trigger, "D")
 	_connect_zone(zone_e_trigger, "E")
-	_setup_player.call_deferred()
+	player.drift_ended.connect(_on_drift_ended)
+	_start.call_deferred()
 
 
-func _setup_player() -> void:
-	_player = get_tree().get_first_node_in_group("player") as PlayerVehicle
-	if _player == null and player_scene != null:
-		_player = player_scene.instantiate() as PlayerVehicle
-		add_child(_player)
-	if _player == null:
-		push_warning("TutorialLevel: no player in the scene and no player_scene assigned.")
-		return
-	if player_spawn != null:
-		_player.teleport_to(player_spawn.global_transform)
-	_player.drift_ended.connect(_on_drift_ended)
+## Deferred, so the HUD and the physics world are up before the first message and gate checks.
+func _start() -> void:
 	_announce("A", message_zone_a)
 	if _crates_left == 0:
 		_unlock(crate_gate)

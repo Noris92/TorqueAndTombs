@@ -1,0 +1,129 @@
+[gd_scene format=3 uid="uid://6nr3m4mtj6ai"]
+
+[ext_resource type="Script" uid="uid://6yob2s7wfy13" path="res://scripts/test/ScenarioLoader.gd" id="1_loader"]
+[ext_resource type="Resource" uid="uid://c0th2jmueqiid" path="res://data/scenarios/gunner_and_turret.tres" id="2_84k87"]
+[ext_resource type="PackedScene" uid="uid://bdlcj8txgovsu" path="res://scenes/player/PlayerVehicle.tscn" id="3_car"]
+[ext_resource type="Script" uid="uid://er7cn5dabbkn" path="res://scripts/player/IsometricCamera.gd" id="4_cam"]
+[ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="5_hud"]
+[ext_resource type="PackedScene" path="res://scenes/test/DebugOverlay.tscn" id="6_overlay"]
+
+[sub_resource type="Environment" id="Environment_test"]
+background_mode = 1
+background_color = Color(0.12, 0.13, 0.15, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.76, 0.8, 1)
+ambient_light_energy = 0.9
+tonemap_mode = 2
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(120, 1, 120)
+
+[sub_resource type="Gradient" id="Gradient_grid"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.97)
+colors = PackedColorArray(0.3, 0.32, 0.35, 1, 0.55, 0.58, 0.62, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_grid"]
+gradient = SubResource("Gradient_grid")
+width = 256
+height = 256
+fill = 2
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_grid"]
+albedo_texture = SubResource("GradientTexture2D_grid")
+roughness = 0.9
+uv1_scale = Vector3(12, 12, 12)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+material = SubResource("StandardMaterial3D_grid")
+size = Vector2(120, 120)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_x"]
+size = Vector3(122, 3, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wall"]
+albedo_color = Color(0.85, 0.55, 0.2, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_x"]
+material = SubResource("StandardMaterial3D_wall")
+size = Vector3(122, 3, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_z"]
+size = Vector3(1, 3, 122)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_z"]
+material = SubResource("StandardMaterial3D_wall")
+size = Vector3(1, 3, 122)
+
+[node name="TestBase" type="Node3D" unique_id=1744463049]
+
+[node name="Scenario" type="Node" parent="." unique_id=1593450157]
+script = ExtResource("1_loader")
+scenario = ExtResource("2_84k87")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1751974836]
+environment = SubResource("Environment_test")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1967267856]
+transform = Transform3D(0.81915206, 0.48642042, -0.3039492, 0, 0.52991927, 0.8480481, 0.57357645, -0.69468033, 0.43408445, 0, 0, 0)
+shadow_enabled = true
+directional_shadow_max_distance = 80.0
+
+[node name="Floor" type="StaticBody3D" parent="." unique_id=676959913]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor" unique_id=1521420683]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("BoxShape3D_floor")
+
+[node name="Grid" type="MeshInstance3D" parent="Floor" unique_id=1997330782]
+mesh = SubResource("PlaneMesh_floor")
+
+[node name="Walls" type="StaticBody3D" parent="." unique_id=436600585]
+collision_mask = 0
+
+[node name="North" type="CollisionShape3D" parent="Walls" unique_id=1437660883]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -60.5)
+shape = SubResource("BoxShape3D_wall_x")
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/North" unique_id=272255018]
+mesh = SubResource("BoxMesh_wall_x")
+
+[node name="South" type="CollisionShape3D" parent="Walls" unique_id=1468441442]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 60.5)
+shape = SubResource("BoxShape3D_wall_x")
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/South" unique_id=216416256]
+mesh = SubResource("BoxMesh_wall_x")
+
+[node name="West" type="CollisionShape3D" parent="Walls" unique_id=245875916]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.5, 1.5, 0)
+shape = SubResource("BoxShape3D_wall_z")
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/West" unique_id=1247991405]
+mesh = SubResource("BoxMesh_wall_z")
+
+[node name="East" type="CollisionShape3D" parent="Walls" unique_id=550231706]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.5, 1.5, 0)
+shape = SubResource("BoxShape3D_wall_z")
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/East" unique_id=1151561254]
+mesh = SubResource("BoxMesh_wall_z")
+
+[node name="PlayerVehicle" parent="." unique_id=1712951386 instance=ExtResource("3_car")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+
+[node name="IsometricCamera" type="Camera3D" parent="." unique_id=2089045702 node_paths=PackedStringArray("target")]
+current = true
+fov = 55.0
+script = ExtResource("4_cam")
+target = NodePath("../PlayerVehicle")
+
+[node name="HUD" parent="." unique_id=1530447792 node_paths=PackedStringArray("player") instance=ExtResource("5_hud")]
+player = NodePath("../PlayerVehicle")
+
+[node name="DebugOverlay" parent="." unique_id=1465074204 node_paths=PackedStringArray("player") instance=ExtResource("6_overlay")]
+player = NodePath("../PlayerVehicle")
