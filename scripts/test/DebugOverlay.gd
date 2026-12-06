@@ -44,6 +44,7 @@ func _process(_delta: float) -> void:
 		"drift  %s     boost  %d / %d  %s" % [_drift_state(), roundi(player.boost.level),
 				roundi(PlayerData.boost_capacity), _boost_state()],
 		"%s     last landing  %s" % [_air_state(), _last_landing],
+		_respawn_state(),
 		"health  %d / %d     scrap  %d     depth  %d     run  %s" % [ceili(PlayerData.current_health),
 				roundi(PlayerData.max_health), PlayerData.scrap_currency, GameManager.get_depth(),
 				"active" if GameManager.run_active else "off"],
@@ -63,6 +64,14 @@ func _drift_state() -> String:
 	if not drift.active:
 		return _last_drift
 	return "level %d, %.1f s, burst +%d m/s" % [drift.level, drift.charge, roundi(drift.get_burst())]
+
+
+func _respawn_state() -> String:
+	var respawn := player.respawn
+	var text := "invulnerable  %.1f s     stuck  %.1f / %.1f s     safe points  %d     ground  %s" % [
+			player.invulnerability_timer.time_left, respawn.stuck_timer, respawn.stuck_time, respawn.safe_transforms.size(),
+			"UNSAFE, not stored" if player.is_on_unsafe_ground() else "safe"]
+	return text + ("     RESPAWNING %.1f s" % respawn.delay_timer.time_left if respawn.active else "")
 
 
 func _air_state() -> String:

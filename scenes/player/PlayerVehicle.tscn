@@ -22,9 +22,13 @@
 [ext_resource type="Script" path="res://scripts/player/Boost.gd" id="36_boost"]
 [ext_resource type="Script" path="res://scripts/player/Drift.gd" id="37_drift"]
 [ext_resource type="Script" path="res://scripts/player/AirControl.gd" id="38_air"]
+[ext_resource type="Script" path="res://scripts/player/Respawn.gd" id="39_respawn"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_xbv7t"]
 size = Vector3(1.9, 1, 3.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hazard"]
+size = Vector3(3.9, 2, 5.3)
 
 [sub_resource type="Gradient" id="Gradient_qehk4"]
 colors = PackedColorArray(0.8, 0.75, 0.7, 0.7, 0.5, 0.48, 0.45, 0)
@@ -149,7 +153,60 @@ size = Vector2(0.528, 0.528)
 resource_local_to_scene = true
 radius = 15.0
 
-[node name="PlayerVehicle" type="CharacterBody3D" unique_id=640573901 node_paths=PackedStringArray("model", "boost", "drift", "air", "overspeed_timer", "main_gun", "rocket_launcher", "roof_turret", "visual_root", "mounts_root", "engine_audio")]
+[sub_resource type="Animation" id="Animation_visible"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("VisualRoot:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+
+[sub_resource type="Animation" id="Animation_blink"]
+length = 0.16
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("VisualRoot:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.08),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+
+[sub_resource type="Animation" id="Animation_hidden"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("VisualRoot:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_visual"]
+_data = {
+&"RESET": SubResource("Animation_visible"),
+&"blink": SubResource("Animation_blink"),
+&"hidden": SubResource("Animation_hidden")
+}
+
+[node name="PlayerVehicle" type="CharacterBody3D" unique_id=640573901 node_paths=PackedStringArray("model", "boost", "drift", "air", "overspeed_timer", "respawn", "hazard_sensor", "invulnerability_timer", "visual_state", "main_gun", "rocket_launcher", "roof_turret", "visual_root", "mounts_root", "engine_audio")]
 collision_layer = 2
 collision_mask = 5
 floor_max_angle = 0.87266463
@@ -162,6 +219,10 @@ boost = NodePath("Boost")
 drift = NodePath("Drift")
 air = NodePath("AirControl")
 overspeed_timer = NodePath("OverspeedGrace")
+respawn = NodePath("Respawn")
+hazard_sensor = NodePath("HazardSensor")
+invulnerability_timer = NodePath("Invulnerability")
+visual_state = NodePath("VisualState")
 main_gun = NodePath("VisualRoot/MainGun")
 rocket_launcher = NodePath("VisualRoot/RocketLauncher")
 roof_turret = NodePath("VisualRoot/RoofTurret")
@@ -363,9 +424,37 @@ chassis = NodePath("../VisualRoot")
 process_callback = 0
 one_shot = true
 
+[node name="Respawn" type="Node" parent="." node_paths=PackedStringArray("delay_timer")]
+script = ExtResource("39_respawn")
+delay_timer = NodePath("Delay")
+
+[node name="Delay" type="Timer" parent="Respawn"]
+process_callback = 0
+one_shot = true
+
+[node name="HazardSensor" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 32
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HazardSensor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("BoxShape3D_hazard")
+
+[node name="Invulnerability" type="Timer" parent="."]
+process_callback = 0
+one_shot = true
+
+[node name="VisualState" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("AnimationLibrary_visual")
+
 [connection signal="active_changed" from="Boost" to="VisualRoot/BoostFlame" method="set_emitting"]
 [connection signal="active_changed" from="Drift" to="VisualRoot/DriftSmokeL" method="set_emitting"]
 [connection signal="active_changed" from="Drift" to="VisualRoot/DriftSmokeR" method="set_emitting"]
 [connection signal="active_changed" from="Drift" to="VisualRoot/DriftSparksL" method="set_emitting"]
 [connection signal="active_changed" from="Drift" to="VisualRoot/DriftSparksR" method="set_emitting"]
 [connection signal="landed" from="AirControl" to="." method="_on_air_landed"]
+[connection signal="started" from="Respawn" to="." method="_on_respawn_started"]
+[connection signal="finished" from="Respawn" to="." method="_on_respawn_finished"]
+[connection signal="timeout" from="Respawn/Delay" to="Respawn" method="_on_delay_timeout"]
+[connection signal="timeout" from="Invulnerability" to="." method="_on_invulnerability_ended"]

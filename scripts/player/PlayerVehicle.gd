@@ -5,7 +5,6 @@ extends CharacterBody3D
 ## and mid-air self-righting with pitch/roll control.
 ## The model must face -Z. Only the root yaws; VisualRoot tilts for ramps and air control.
 
-signal respawned
 
 @export_group("Handling")
 ## Yaw speed (radians/second) at full steering input, up to half of top speed.
@@ -42,13 +41,9 @@ signal respawned
 @export var ram_knockback: float = 0.6
 @export var rigid_body_push: float = 0.8
 
-@export_group("Damage & Respawn")
+@export_group("Damage")
+## Seconds without damage after a hit. The buggy blinks meanwhile.
 @export var invulnerability_time: float = 0.4
-@export var respawn_invulnerability_time: float = 2.0
-## Throttle held (or wheels off the ground) without getting anywhere for this long resets the car.
-@export var stuck_reset_time: float = 3.0
-@export var stuck_distance: float = 1.5
-@export var stuck_invulnerability_time: float = 2.5
 @export var death_effect: PackedScene
 @export var hit_camera_shake: float = 0.35
 @export var ram_camera_shake: float = 0.2
@@ -68,13 +63,6 @@ signal respawned
 ## Seconds the buggy may stay above top speed after a boost pad, before it bleeds off.
 ## (Nitro and drift bursts set their own, on the Boost and Drift nodes.)
 @export var boost_pad_overspeed_grace: float = 1.0
-## Safe-ground tracking: how often a position is stored, the minimum speed for it to count,
-## and how many are kept. Respawning uses the oldest.
-@export var safe_sample_interval: float = 0.25
-@export var safe_sample_min_speed: float = 2.0
-@export var safe_sample_count: int = 6
-@export var default_respawn_delay: float = 0.6
-@export var stuck_respawn_delay: float = 0.3
 ## Engine sound pitch standing still and at 150% of top speed.
 @export var engine_idle_pitch: float = 0.8
 @export var engine_max_pitch: float = 1.9
@@ -90,6 +78,15 @@ signal respawned
 @export var air: AirControl
 ## One-shot timer. While it runs the buggy may stay above top speed (after a burst, pad or nitro).
 @export var overspeed_timer: Timer
+## Safe ground memory, the stuck reset and the timing of a respawn.
+@export var respawn: Respawn
+## A box a little larger than the buggy that looks for hazard areas (lava, spike traps) on the
+## Triggers layer. Where it touches one in the group "unsafe_ground", no respawn point is stored.
+@export var hazard_sensor: Area3D
+## One-shot timer. While it runs the buggy takes no damage.
+@export var invulnerability_timer: Timer
+## Shows or hides VisualRoot: animations "hidden" (respawning), "blink" (invulnerable) and "RESET".
+@export var visual_state: AnimationPlayer
 @export var main_gun: WeaponMount
 @export var rocket_launcher: WeaponMount
 @export var roof_turret: TurretController
@@ -106,22 +103,15 @@ var _steer_input: float = 0.0
 var _yaw_rate: float = 0.0
 var _grip_blend: float = 1.0
 var _surface: SurfaceProfile
-var _stuck_timer: float = 0.0
-var _stuck_anchor: Vector3 = Vector3.ZERO
-var _respawn_invulnerability: float = 0.0
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 var _throttle: float = 0.0
 var _steer: float = 0.0
 var _drift_held: bool = false
 var _boost_held: bool = false
-var _invulnerable_timer: float = 0.0
 var _slow_factor: float = 1.0
 var _slow_timer: float = 0.0
 var _pre_slide_velocity: Vector3 = Vector3.ZERO
 var _ram_timestamps: Dictionary = {}
-var _safe_transforms: Array[Transform3D] = []
-var _safe_sample_timer: float = 0.0
-var _respawning: bool = false
 var _wheel_spin: float = 0.0
 var _wheel_steer: float = 0.0
 
@@ -137,7 +127,7 @@ func _ready() -> void:
 		mounts_root = visual_root.get_node_or_null("Mounts") as Node3D
 	PlayerData.player_died.connect(_on_player_died)
 	refresh_attachments()
-	_safe_transforms.append(global_transform)
+	respawn.reset(global_transform)
 	if engine_audio != null and engine_audio.stream != null and not engine_audio.playing:
 		engine_audio.play()
 
@@ -162,8 +152,8 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_handle_collisions()
 	air.settle(delta, is_on_floor(), (global_transform.basis.inverse() * get_floor_normal()).normalized())
-	_update_safe_position(delta)
-	_update_stuck(delta)
+	respawn.record(delta, global_transform, get_speed(), is_on_floor() and not is_on_unsafe_ground())
+	_check_stuck(delta)
 	_update_effects()
 	_update_wheels(delta)
 
@@ -190,7 +180,6 @@ func _read_input(delta: float) -> void:
 
 
 func _tick_timers(delta: float) -> void:
-	_invulnerable_timer = maxf(_invulnerable_timer - delta, 0.0)
 	if _slow_timer > 0.0:
 		_slow_timer -= delta
 		if _slow_timer <= 0.0:
@@ -442,11 +431,12 @@ func _handle_collisions() -> void:
 func take_damage(amount: float, _source: Node = null, ignore_invulnerability: bool = false) -> void:
 	if is_wrecked:
 		return
-	if _invulnerable_timer > 0.0 and not ignore_invulnerability:
+	if not invulnerability_timer.is_stopped() and not ignore_invulnerability:
 		return
-	_invulnerable_timer = invulnerability_time
 	PlayerData.take_damage(amount)
 	_shake_camera(hit_camera_shake)
+	if not is_wrecked:
+		_start_invulnerability(invulnerability_time)
 
 
 func apply_slow(factor: float, duration: float) -> void:
@@ -484,45 +474,53 @@ func teleport_to(target: Transform3D) -> void:
 	global_transform = Transform3D(Basis(Vector3.UP, target.basis.get_euler().y), target.origin)
 	velocity = Vector3.ZERO
 	_yaw_rate = 0.0
-	_stuck_timer = 0.0
-	_stuck_anchor = target.origin
 	_end_drift(false)
-	_safe_transforms.clear()
-	_safe_transforms.append(global_transform)
+	respawn.reset(global_transform)
 	var camera := get_viewport().get_camera_3d()
 	if camera != null and camera.has_method("snap_to_target"):
 		camera.snap_to_target()
 
 
-## Negative arguments mean "use the exported default".
+## Hides the buggy and puts it back on safe ground after a delay. Negative arguments mean
+## "use the Respawn node's values".
 func respawn_at_safe_position(delay: float = -1.0, invulnerability: float = -1.0) -> void:
-	if _respawning or is_wrecked:
-		return
-	if delay < 0.0:
-		delay = default_respawn_delay
-	_respawn_invulnerability = respawn_invulnerability_time if invulnerability < 0.0 else invulnerability
+	if not is_wrecked:
+		respawn.start(delay, invulnerability)
+
+
+## Connected in the scene to Respawn.started.
+func _on_respawn_started() -> void:
 	_end_drift(false)
-	_respawning = true
 	controls_locked = true
 	velocity = Vector3.ZERO
 	set_physics_process(false)
-	if visual_root != null:
-		visual_root.visible = false
-	get_tree().create_timer(delay, false).timeout.connect(_finish_respawn)
+	visual_state.play(&"hidden")
 
 
-func _finish_respawn() -> void:
-	_respawning = false
+## Connected in the scene to Respawn.finished.
+func _on_respawn_finished() -> void:
 	if is_wrecked:
 		return
-	var target: Transform3D = _safe_transforms[0] if not _safe_transforms.is_empty() else global_transform
-	teleport_to(target)
+	teleport_to(respawn.get_safe_transform(global_transform))
 	controls_locked = false
-	_invulnerable_timer = _respawn_invulnerability
-	if visual_root != null:
-		visual_root.visible = true
 	set_physics_process(true)
-	respawned.emit()
+	_start_invulnerability(respawn.pending_invulnerability)
+
+
+## No damage for `seconds`. The buggy blinks meanwhile, unless it is hidden for a respawn.
+func _start_invulnerability(seconds: float) -> void:
+	if seconds <= 0.0:
+		_on_invulnerability_ended()
+		return
+	invulnerability_timer.start(seconds)
+	if not respawn.active:
+		visual_state.play(&"blink")
+
+
+## Connected in the scene to the invulnerability timer's timeout.
+func _on_invulnerability_ended() -> void:
+	if not respawn.active:
+		visual_state.play(&"RESET")
 
 
 ## Re-attaches shop visuals and reloads weapons from PlayerData (call after a purchase).
@@ -554,41 +552,24 @@ func _refresh_weapon_mounts(node: Node) -> void:
 # Safe ground tracking (for lava / kill zones)
 # --------------------------------------------------------------------------
 
-func _update_safe_position(delta: float) -> void:
-	_safe_sample_timer -= delta
-	if _safe_sample_timer > 0.0 or _respawning:
-		return
-	_safe_sample_timer = safe_sample_interval
-	if not is_on_floor() or _is_on_unsafe_ground():
-		return
-	# A car wedged somewhere must not overwrite the good positions with the bad one.
-	if not _safe_transforms.is_empty() and get_speed() < safe_sample_min_speed:
-		return
-	_safe_transforms.append(global_transform)
-	# Respawn uses the oldest sample so we don't land right at the pit's edge.
-	if _safe_transforms.size() > safe_sample_count:
-		_safe_transforms.pop_front()
-
-
-func _is_on_unsafe_ground() -> bool:
+## True where the buggy must never be put back: on a floor, or within reach of a hazard area,
+## that is in the group "unsafe_ground".
+func is_on_unsafe_ground() -> bool:
 	for i in get_slide_collision_count():
 		var collider := get_slide_collision(i).get_collider() as Node
 		if collider != null and collider.is_in_group("unsafe_ground"):
+			return true
+	for area in hazard_sensor.get_overlapping_areas():
+		if area.is_in_group("unsafe_ground"):
 			return true
 	return false
 
 
 ## Trying to move (or hanging off the ground) without getting anywhere resets the car.
-func _update_stuck(delta: float) -> void:
+func _check_stuck(delta: float) -> void:
 	var trying := not controls_locked and (absf(_throttle) > 0.5 or not is_on_floor())
-	if not trying or global_position.distance_to(_stuck_anchor) > stuck_distance:
-		_stuck_timer = 0.0
-		_stuck_anchor = global_position
-		return
-	_stuck_timer += delta
-	if _stuck_timer >= stuck_reset_time:
-		_stuck_timer = 0.0
-		respawn_at_safe_position(stuck_respawn_delay, stuck_invulnerability_time)
+	if respawn.is_stuck(delta, trying, global_position):
+		respawn_at_safe_position(respawn.stuck_delay, respawn.stuck_invulnerability_time)
 
 
 # --------------------------------------------------------------------------

@@ -15,6 +15,8 @@ costs and input bindings are not repeated here: the scenes and resources are the
 | Buggy stats before upgrades | `data/player/base_stats.tres` |
 | Handling, ramming | root of `scenes/player/PlayerVehicle.tscn` |
 | Gravity, air control, landings | the `AirControl` node in `PlayerVehicle.tscn` |
+| Respawn delay, safe ground, stuck reset | the `Respawn` node in `PlayerVehicle.tscn` |
+| Blink while invulnerable, hiding during a respawn | the `VisualState` animations in `PlayerVehicle.tscn` |
 | Drift: when it starts and ends, handling, charge, burst, spark colours | the `Drift` node in `PlayerVehicle.tscn` |
 | Nitro: tank, refill delay, push | the `Boost` node in `PlayerVehicle.tscn` and its `RegenDelay` timer |
 | Truck model and wheels | `scenes/player/TruckModel.tscn` |
@@ -73,10 +75,17 @@ Scenes and resources are edited in Godot. No script writes them.
 
 ## 4. Groups
 
-Added by scripts: `player`, `enemies`, `breakable`, `unsafe_ground` (LavaPit). Add **your own** lava
-floor bodies to `unsafe_ground` so they are never saved as a respawn point.
+Added by scripts: `player`, `enemies`, `breakable`, `unsafe_ground` (LavaPit).
 
-Set in scenes: `gameplay_only`, and `unsafe_ground` on pit floors.
+`unsafe_ground` marks where the buggy must never be put back after a respawn. It works on two kinds
+of node:
+- a floor body the buggy stands on (pit floors);
+- a hazard `Area3D` on the Triggers layer (lava, the spike trap's `HurtArea`). The buggy's
+  `HazardSensor` box reaches about 1 m past the buggy, so points next to a hazard are refused too.
+
+Give every new hazard one of the two, or the buggy can respawn on it.
+
+Set in scenes: `gameplay_only`, and `unsafe_ground` on pit floors and on the spike trap's `HurtArea`.
 
 ## 5. Rooms
 

@@ -67,7 +67,7 @@ func _check_project() -> void:
 
 func _check_player() -> void:
 	var car := _open("res://scenes/player/PlayerVehicle.tscn") as PlayerVehicle
-	_check(_has_all(car, ["visual_root", "mounts_root", "model", "boost", "drift", "air", "overspeed_timer", "main_gun", "rocket_launcher", "roof_turret",
+	_check(_has_all(car, ["visual_root", "mounts_root", "model", "boost", "drift", "air", "overspeed_timer", "respawn", "hazard_sensor", "invulnerability_timer", "visual_state", "main_gun", "rocket_launcher", "roof_turret",
 			"engine_audio", "default_surface"]), "player references")
 	_check(car.boost != null and _is_physics_one_shot(car.boost.regen_delay), "boost refill delay is a one-shot timer on the physics tick")
 	_check(car.boost != null and car.boost.active_changed.is_connected(car.get_node("VisualRoot/BoostFlame").set_emitting),
@@ -75,6 +75,14 @@ func _check_player() -> void:
 	_check(car.model != null and car.model.front_wheels.size() == 2 and car.model.rear_wheels.size() == 2, "player wheels")
 	_check(_is_physics_one_shot(car.overspeed_timer), "overspeed grace is a one-shot timer on the physics tick")
 	_check(_drift_effects_wired(car), "drift smoke and sparks follow the drift")
+	_check(_respawn_wired(car), "respawn timers and signals are wired to the buggy")
+	_check(car.hazard_sensor != null and car.hazard_sensor.collision_mask & 32 != 0 and car.hazard_sensor.collision_layer == 0,
+			"the hazard sensor watches the Triggers layer")
+	var trap := _open("res://scenes/hazards/SpikeTrap.tscn")
+	_check(trap.get_node("HurtArea").is_in_group("unsafe_ground"), "spike traps are never a respawn point")
+	trap.free()
+	_check(car.visual_state != null and ["RESET", "hidden", "blink"].all(car.visual_state.has_animation),
+			"the buggy has its hidden and blink animations")
 	_check(car.air != null and car.air.chassis == car.visual_root and car.air.landed.is_connected(car._on_air_landed),
 			"air control tilts the chassis and reports landings to the buggy")
 	_check(_sparks_share_material(car), "both spark emitters use the drift's own spark material")
@@ -94,6 +102,13 @@ func _check_player() -> void:
 
 func _is_physics_one_shot(timer: Timer) -> bool:
 	return timer != null and timer.one_shot and timer.process_callback == Timer.TIMER_PROCESS_PHYSICS
+
+
+func _respawn_wired(car: PlayerVehicle) -> bool:
+	var respawn := car.respawn
+	if respawn == null or not _is_physics_one_shot(respawn.delay_timer) or not _is_physics_one_shot(car.invulnerability_timer):
+		return false
+	return respawn.started.is_connected(car._on_respawn_started) and respawn.finished.is_connected(car._on_respawn_finished) 			and respawn.delay_timer.timeout.is_connected(respawn._on_delay_timeout) 			and car.invulnerability_timer.timeout.is_connected(car._on_invulnerability_ended)
 
 
 func _drift_effects_wired(car: PlayerVehicle) -> bool:

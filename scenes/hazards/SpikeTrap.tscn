@@ -32,7 +32,7 @@ mesh = ExtResource("3_fkwuo")
 transform = Transform3D(1, 0, 0, 0, 0.4, 0, 0, 0, 1.0000001, 0, 0, -5.960465e-07)
 mesh = ExtResource("4_h8xrp")
 
-[node name="HurtArea" type="Area3D" parent="." unique_id=1901891988]
+[node name="HurtArea" type="Area3D" parent="." unique_id=1901891988 groups=["unsafe_ground"]]
 collision_layer = 32
 collision_mask = 6
 

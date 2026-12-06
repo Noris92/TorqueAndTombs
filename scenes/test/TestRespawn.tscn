@@ -1,0 +1,199 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/test/TestBase.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scripts/hazards/LavaPit.gd" id="2_lava"]
+[ext_resource type="Material" path="res://materials/lava.tres" id="3_lavamat"]
+[ext_resource type="PackedScene" path="res://scenes/effects/FireImpact.tscn" id="4_splash"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/SpikeTrap.tscn" id="5_spikes"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_strip"]
+size = Vector3(12, 1, 6)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_strip"]
+material = ExtResource("3_lavamat")
+size = Vector2(12, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kill"]
+size = Vector3(6, 1, 6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kill"]
+shading_mode = 0
+albedo_color = Color(0.55, 0, 0.05, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_kill"]
+material = SubResource("StandardMaterial3D_kill")
+size = Vector2(6, 6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_deck"]
+albedo_color = Color(0.45, 0.55, 0.7, 1)
+roughness = 0.9
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_access"]
+size = Vector3(6, 0.5, 5.7956)
+
+[sub_resource type="BoxMesh" id="BoxMesh_access"]
+material = SubResource("StandardMaterial3D_deck")
+size = Vector3(6, 0.5, 5.7956)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_deck"]
+size = Vector3(6, 1.5, 14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_deck"]
+material = SubResource("StandardMaterial3D_deck")
+size = Vector3(6, 1.5, 14)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pit"]
+size = Vector3(6, 0.4, 4)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_pit"]
+material = ExtResource("3_lavamat")
+size = Vector2(6, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pitfloor"]
+size = Vector3(6, 0.1, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall"]
+size = Vector3(10, 3, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wall"]
+albedo_color = Color(0.7, 0.25, 0.2, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall"]
+material = SubResource("StandardMaterial3D_wall")
+size = Vector3(10, 3, 1)
+
+[node name="TestRespawn" instance=ExtResource("1_base")]
+
+[node name="PlayerVehicle" parent="." index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 50)
+
+[node name="LavaStrip" type="Area3D" parent="." index="9"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0.5, 10)
+collision_layer = 32
+collision_mask = 6
+script = ExtResource("2_lava")
+splash_effect = ExtResource("4_splash")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LavaStrip"]
+shape = SubResource("BoxShape3D_strip")
+
+[node name="Mesh" type="MeshInstance3D" parent="LavaStrip"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.48, 0)
+mesh = SubResource("PlaneMesh_strip")
+
+[node name="Label" type="Label3D" parent="LavaStrip"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 8)
+pixel_size = 0.02
+billboard = 1
+outline_modulate = Color(0, 0, 0, 0.85)
+text = "lava: 30 damage, then respawn"
+font_size = 72
+
+[node name="Spikes" parent="." index="10" instance=ExtResource("5_spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, 20)
+mode = 2
+damage = 10.0
+slow_factor = 1.0
+
+[node name="Label" type="Label3D" parent="Spikes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 6)
+pixel_size = 0.02
+billboard = 1
+outline_modulate = Color(0, 0, 0, 0.85)
+text = "spikes: 10 damage"
+font_size = 72
+
+[node name="KillPad" type="Area3D" parent="." index="11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.5, 20)
+collision_layer = 32
+collision_mask = 6
+script = ExtResource("2_lava")
+instant_kill = true
+splash_effect = ExtResource("4_splash")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="KillPad"]
+shape = SubResource("BoxShape3D_kill")
+
+[node name="Mesh" type="MeshInstance3D" parent="KillPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.48, 0)
+mesh = SubResource("PlaneMesh_kill")
+
+[node name="Label" type="Label3D" parent="KillPad"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 6)
+pixel_size = 0.02
+billboard = 1
+outline_modulate = Color(0, 0, 0, 0.85)
+text = "kill pad"
+font_size = 72
+
+[node name="Ledge" type="Node3D" parent="." index="12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 0)
+
+[node name="Label" type="Label3D" parent="Ledge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 46)
+pixel_size = 0.02
+billboard = 1
+outline_modulate = Color(0, 0, 0, 0.85)
+text = "ledge over lava
+fast clears it, slow falls in"
+font_size = 72
+
+[node name="Access" type="StaticBody3D" parent="Ledge"]
+transform = Transform3D(1, 0, 0, 0, 0.9659258, -0.258819, 0, 0.258819, 0.9659258, 0, 0.5085185, 37.1362)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ledge/Access"]
+shape = SubResource("BoxShape3D_access")
+
+[node name="Mesh" type="MeshInstance3D" parent="Ledge/Access"]
+mesh = SubResource("BoxMesh_access")
+
+[node name="Deck" type="StaticBody3D" parent="Ledge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 27.4018)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ledge/Deck"]
+shape = SubResource("BoxShape3D_deck")
+
+[node name="Mesh" type="MeshInstance3D" parent="Ledge/Deck"]
+mesh = SubResource("BoxMesh_deck")
+
+[node name="PitLava" type="Area3D" parent="Ledge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 18.4018)
+collision_layer = 32
+collision_mask = 6
+script = ExtResource("2_lava")
+splash_effect = ExtResource("4_splash")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ledge/PitLava"]
+shape = SubResource("BoxShape3D_pit")
+
+[node name="Mesh" type="MeshInstance3D" parent="Ledge/PitLava"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+mesh = SubResource("PlaneMesh_pit")
+
+[node name="PitFloor" type="StaticBody3D" parent="Ledge" groups=["unsafe_ground"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 18.4018)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ledge/PitFloor"]
+shape = SubResource("BoxShape3D_pitfloor")
+
+[node name="StuckWall" type="StaticBody3D" parent="." index="13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 1.5, 20)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StuckWall"]
+shape = SubResource("BoxShape3D_wall")
+
+[node name="Mesh" type="MeshInstance3D" parent="StuckWall"]
+mesh = SubResource("BoxMesh_wall")
+
+[node name="Label" type="Label3D" parent="StuckWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 2)
+pixel_size = 0.02
+billboard = 1
+outline_modulate = Color(0, 0, 0, 0.85)
+text = "hold W against this wall for 3 s"
+font_size = 72

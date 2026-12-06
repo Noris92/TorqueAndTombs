@@ -354,7 +354,7 @@ func _test_tutorial() -> void:
 	check(not teleporter.active, "tutorial teleporter starts dormant")
 
 	var respawned := [false]
-	p.respawned.connect(func() -> void: respawned[0] = true)
+	p.respawn.finished.connect(func() -> void: respawned[0] = true)
 	place(p, Vector3(0, 0.3, -64))
 	await frames(10)
 	Input.action_press("accelerate")
@@ -406,7 +406,7 @@ func _test_platform_jump() -> void:
 	world.add_child(p)
 	place(p, Vector3(9, 0.3, 25.0))
 	var respawned := [false]
-	p.respawned.connect(func() -> void: respawned[0] = true)
+	p.respawn.finished.connect(func() -> void: respawned[0] = true)
 	await frames(10)
 	Input.action_press("accelerate")
 	for i in 9:
@@ -482,7 +482,7 @@ func _test_gauntlets() -> void:
 		var ctx: Dictionary = await _fresh_world("res://scenes/world/rooms/gauntlets/%s.tscn" % case[0])
 		var p: PlayerVehicle = ctx.player
 		var respawned := [false]
-		p.respawned.connect(func() -> void: respawned[0] = true)
+		p.respawn.finished.connect(func() -> void: respawned[0] = true)
 		place(p, case[1], case[2])
 		await frames(5)
 		Input.action_press("accelerate")
@@ -495,7 +495,7 @@ func _test_gauntlets() -> void:
 	var ctx2: Dictionary = await _fresh_world("res://scenes/world/rooms/gauntlets/GauntletLavaNorth.tscn")
 	var q: PlayerVehicle = ctx2.player
 	var fell := [false]
-	q.respawned.connect(func() -> void: fell[0] = true)
+	q.respawn.finished.connect(func() -> void: fell[0] = true)
 	place(q, Vector3(12, 0.3, 17))
 	await frames(5)
 	Input.action_press("accelerate")
@@ -833,7 +833,7 @@ func _test_handling() -> void:
 	# A wedged car resets itself without damage.
 	p = await _flat_world()
 	var respawns := [0]
-	p.respawned.connect(func() -> void: respawns[0] += 1)
+	p.respawn.finished.connect(func() -> void: respawns[0] += 1)
 	var wall := StaticBody3D.new()
 	var wall_shape := CollisionShape3D.new()
 	var wall_box := BoxShape3D.new()
