@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://scenes/effects/MuzzleFlash.tscn" id="33_flash"]
 [ext_resource type="Resource" path="res://data/surfaces/stone.tres" id="34_stone"]
 [ext_resource type="Script" uid="uid://d3f7a36xn44dv" path="res://scripts/player/UpgradePreview.gd" id="35_uprev"]
+[ext_resource type="Script" path="res://scripts/player/Boost.gd" id="36_boost"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_xbv7t"]
 size = Vector3(1.9, 1, 3.3)
@@ -177,7 +178,7 @@ size = Vector2(0.528, 0.528)
 resource_local_to_scene = true
 radius = 15.0
 
-[node name="PlayerVehicle" type="CharacterBody3D" unique_id=640573901 node_paths=PackedStringArray("model", "main_gun", "rocket_launcher", "roof_turret", "visual_root", "mounts_root", "drift_particles", "spark_particles", "boost_particles", "engine_audio")]
+[node name="PlayerVehicle" type="CharacterBody3D" unique_id=640573901 node_paths=PackedStringArray("model", "boost", "main_gun", "rocket_launcher", "roof_turret", "visual_root", "mounts_root", "drift_particles", "spark_particles", "engine_audio")]
 collision_layer = 2
 collision_mask = 5
 floor_max_angle = 0.87266463
@@ -186,6 +187,7 @@ script = ExtResource("1_mav0p")
 death_effect = ExtResource("2_hcaa8")
 default_surface = ExtResource("34_stone")
 model = NodePath("VisualRoot/Model")
+boost = NodePath("Boost")
 main_gun = NodePath("VisualRoot/MainGun")
 rocket_launcher = NodePath("VisualRoot/RocketLauncher")
 roof_turret = NodePath("VisualRoot/RoofTurret")
@@ -193,7 +195,6 @@ visual_root = NodePath("VisualRoot")
 mounts_root = NodePath("VisualRoot/Mounts")
 drift_particles = [NodePath("VisualRoot/DriftSmokeL"), NodePath("VisualRoot/DriftSmokeR")]
 spark_particles = [NodePath("VisualRoot/DriftSparksL"), NodePath("VisualRoot/DriftSparksR")]
-boost_particles = NodePath("VisualRoot/BoostFlame")
 engine_audio = NodePath("EngineAudio")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=884116451]
@@ -368,3 +369,14 @@ volume_db = -16.0
 unit_size = 12.0
 max_distance = 70.0
 bus = &"SFX"
+
+[node name="Boost" type="Node" parent="." node_paths=PackedStringArray("regen_delay")]
+script = ExtResource("36_boost")
+regen_delay = NodePath("RegenDelay")
+
+[node name="RegenDelay" type="Timer" parent="Boost"]
+process_callback = 0
+wait_time = 1.5
+one_shot = true
+
+[connection signal="active_changed" from="Boost" to="VisualRoot/BoostFlame" method="set_emitting"]

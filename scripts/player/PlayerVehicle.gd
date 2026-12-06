@@ -5,7 +5,6 @@ extends CharacterBody3D
 ## and mid-air self-righting with pitch/roll control.
 ## The model must face -Z. Only the root yaws; VisualRoot tilts for ramps and air control.
 
-signal boost_changed(current: float, maximum: float)
 signal drift_started
 signal drift_ended(duration: float, boosted: bool)
 ## 0 = building, 1 = small burst ready, 2 = large burst ready.
@@ -65,15 +64,6 @@ signal respawned
 ## Multiplies how fast the drift charge builds.
 @export var drift_charge_rate: float = 1.0
 
-@export_group("Boost")
-@export var boost_speed_multiplier: float = 1.4
-@export var boost_acceleration_bonus: float = 30.0
-@export var boost_drain_per_second: float = 35.0
-@export var boost_regen_per_second: float = 8.0
-@export var boost_regen_delay: float = 1.5
-## An empty tank can't be re-engaged until it holds this much.
-@export var boost_restart_level: float = 10.0
-
 @export_group("Air")
 @export var gravity_multiplier: float = 1.8
 @export var air_pitch_speed: float = 2.5
@@ -119,11 +109,9 @@ signal respawned
 
 @export_group("Advanced")
 ## Seconds the buggy may stay above top speed before it starts bleeding off, per cause.
+## (The nitro's own grace is on the Boost node.)
 @export var drift_burst_overspeed_grace: float = 0.6
-@export var boost_overspeed_grace: float = 0.25
 @export var boost_pad_overspeed_grace: float = 1.0
-## Share of the boost acceleration that still pushes while airborne.
-@export var air_boost_ratio: float = 0.5
 ## Safe-ground tracking: how often a position is stored, the minimum speed for it to count,
 ## and how many are kept. Respawning uses the oldest.
 @export var safe_sample_interval: float = 0.25
@@ -138,6 +126,8 @@ signal respawned
 @export_group("Nodes")
 ## The truck's body and wheels.
 @export var model: VehicleModel
+## Nitro: the tank, its tuning and how hard it pushes.
+@export var boost: Boost
 @export var main_gun: WeaponMount
 @export var rocket_launcher: WeaponMount
 @export var roof_turret: TurretController
@@ -149,22 +139,14 @@ signal respawned
 ## Tyre sparks, coloured by the drift charge level.
 @export var spark_particles: Array[GPUParticles3D] = []
 @export var spark_colors: Array[Color] = [Color(1.0, 0.95, 0.8), Color(0.3, 0.75, 1.0), Color(1.0, 0.45, 0.1)]
-@export var boost_particles: GPUParticles3D
 @export var engine_audio: AudioStreamPlayer3D
 
-var boost_meter: float:
-	get:
-		return _tank.level
-	set(value):
-		_tank.level = value
 var is_drifting: bool:
 	get:
 		return _drift.active
-var is_boosting: bool = false
 var controls_locked: bool = false
 var is_wrecked: bool = false
 
-var _tank := BoostTank.new()
 var _drift := DriftModule.new()
 var _spark_materials: Array[ParticleProcessMaterial] = []
 var _spark_level: int = 0
@@ -207,21 +189,20 @@ func _ready() -> void:
 	if mounts_root == null and visual_root != null:
 		mounts_root = visual_root.get_node_or_null("Mounts") as Node3D
 	_configure_modules()
-	boost_meter = PlayerData.boost_capacity
 	_setup_sparks()
 	PlayerData.player_died.connect(_on_player_died)
-	PlayerData.stats_changed.connect(_on_stats_changed)
 	refresh_attachments()
 	_safe_transforms.append(global_transform)
 	if engine_audio != null and engine_audio.stream != null and not engine_audio.playing:
 		engine_audio.play()
-	boost_changed.emit(boost_meter, PlayerData.boost_capacity)
 
 
 func _physics_process(delta: float) -> void:
 	_tick_timers(delta)
 	_read_input(delta)
-	_update_boost(delta)
+	boost.tick(delta, _boost_held)
+	if boost.active:
+		_overspeed_grace = maxf(_overspeed_grace, boost.overspeed_grace)
 
 	if is_on_floor():
 		_apply_ground_movement(delta)
@@ -300,9 +281,9 @@ func _apply_ground_movement(delta: float) -> void:
 		accel *= acceleration_curve.sample(speed_ratio)
 	else:
 		accel *= lerpf(low_speed_acceleration, high_speed_acceleration, speed_ratio)
-	if is_boosting:
-		max_speed *= boost_speed_multiplier
-		accel += boost_acceleration_bonus
+	if boost.active:
+		max_speed *= boost.speed_multiplier
+		accel += boost.acceleration_bonus
 
 	if is_drifting:
 		_apply_drift_motion(delta, planar, forward, max_speed, accel)
@@ -329,9 +310,9 @@ func _apply_ground_movement(delta: float) -> void:
 		else:
 			target_speed = -max_speed * reverse_speed_ratio
 			rate = accel * absf(_throttle)
-	elif is_boosting:
+	elif boost.active:
 		target_speed = max_speed
-		rate = boost_acceleration_bonus
+		rate = boost.acceleration_bonus
 
 	if forward_speed > max_speed and _throttle >= 0.0:
 		# Above top speed (boost, pad, drift burst): bleed off gently once the grace time ends.
@@ -490,8 +471,8 @@ func _apply_air_movement(delta: float) -> void:
 	if absf(_steer) < 0.1:
 		_air_roll = lerpf(_air_roll, 0.0, upright_weight)
 	rotate_y(_steer * steer_speed * air_steer_ratio * delta)
-	if is_boosting:
-		velocity += _flat_forward() * boost_acceleration_bonus * air_boost_ratio * delta
+	if boost.active:
+		velocity += _flat_forward() * boost.acceleration_bonus * boost.air_ratio * delta
 
 
 func _handle_landing(delta: float) -> void:
@@ -502,7 +483,7 @@ func _handle_landing(delta: float) -> void:
 			var local_normal := (global_transform.basis.inverse() * get_floor_normal()).normalized()
 			var clean := rad_to_deg(visual_up.angle_to(local_normal)) <= clean_landing_angle_degrees
 			if clean:
-				add_boost(clean_landing_boost_reward)
+				boost.add(clean_landing_boost_reward)
 			landed.emit(clean)
 			if not is_wrecked:
 				ComboTracker.register_air(_air_time, clean)
@@ -535,25 +516,6 @@ func _update_visual_orientation(delta: float) -> void:
 		visual_root.basis = Basis(current.slerp(target, clampf(ground_align_speed * delta, 0.0, 1.0)))
 	else:
 		visual_root.basis = Basis.from_euler(Vector3(_air_pitch, 0.0, _air_roll))
-
-
-# --------------------------------------------------------------------------
-# Boost
-# --------------------------------------------------------------------------
-
-func _update_boost(delta: float) -> void:
-	var capacity: float = PlayerData.boost_capacity
-	var previous := boost_meter
-	is_boosting = _tank.update(delta, _boost_held, capacity)
-	if is_boosting:
-		_overspeed_grace = maxf(_overspeed_grace, boost_overspeed_grace)
-	if not is_equal_approx(previous, boost_meter):
-		boost_changed.emit(boost_meter, capacity)
-
-
-func add_boost(amount: float) -> void:
-	_tank.add(amount, PlayerData.boost_capacity)
-	boost_changed.emit(boost_meter, PlayerData.boost_capacity)
 
 
 # --------------------------------------------------------------------------
@@ -753,10 +715,6 @@ func _configure_modules() -> void:
 	_drift.large_burst = drift_large_burst
 	_drift.collapse_ratio = drift_collapse_ratio
 	_drift.charge_rate = drift_charge_rate
-	_tank.drain_per_second = boost_drain_per_second
-	_tank.regen_per_second = boost_regen_per_second
-	_tank.regen_delay = boost_regen_delay
-	_tank.restart_level = boost_restart_level
 
 
 func _setup_sparks() -> void:
@@ -785,8 +743,6 @@ func _update_effects() -> void:
 	var level := mini(get_drift_level(), spark_colors.size() - 1)
 	for material in _spark_materials:
 		material.color = spark_colors[level]
-	if boost_particles != null:
-		boost_particles.emitting = is_boosting
 	if engine_audio != null:
 		var ratio := clampf(get_speed() / maxf(PlayerData.top_speed, 0.01), 0.0, 1.5)
 		engine_audio.pitch_scale = lerpf(engine_idle_pitch, engine_max_pitch, ratio / 1.5)
@@ -825,15 +781,9 @@ func _shake_camera(amount: float) -> void:
 		camera.add_trauma(amount)
 
 
-func _on_stats_changed() -> void:
-	boost_meter = minf(boost_meter, PlayerData.boost_capacity)
-	boost_changed.emit(boost_meter, PlayerData.boost_capacity)
-
-
 func _on_player_died() -> void:
 	is_wrecked = true
 	controls_locked = true
 	_drift.finish(false)
-	is_boosting = false
 	GameManager.spawn_effect(death_effect, global_position)
 	_shake_camera(wreck_camera_shake)

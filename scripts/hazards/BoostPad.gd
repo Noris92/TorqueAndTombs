@@ -21,7 +21,8 @@ func _ready() -> void:
 
 
 func _on_body_entered(body: Node3D) -> void:
-	if not body.has_method("apply_boost_pad"):
+	var vehicle := body as PlayerVehicle
+	if vehicle == null:
 		return
 	var now := Time.get_ticks_msec()
 	var id := body.get_instance_id()
@@ -29,9 +30,9 @@ func _on_body_entered(body: Node3D) -> void:
 		return
 	_last_trigger_ms[id] = now
 
-	body.apply_boost_pad(-global_transform.basis.z, boost_speed, vertical_speed)
-	if refill_boost > 0.0 and body.has_method("add_boost"):
-		body.add_boost(refill_boost)
+	vehicle.apply_boost_pad(-global_transform.basis.z, boost_speed, vertical_speed)
+	if refill_boost > 0.0:
+		vehicle.boost.add(refill_boost)
 
 	if audio_player != null:
 		if nitro_sound != null:

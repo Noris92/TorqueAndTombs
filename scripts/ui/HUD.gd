@@ -82,11 +82,11 @@ func _connect_player() -> void:
 	_player = player if player != null else get_tree().get_first_node_in_group("player") as PlayerVehicle
 	if _player == null:
 		return
-	_player.boost_changed.connect(_on_boost_changed)
+	_player.boost.changed.connect(_on_boost_changed)
 	_player.drift_started.connect(_on_drift_charge_changed.bind(0))
 	_player.drift_charge_changed.connect(_on_drift_charge_changed)
 	_player.drift_ended.connect(_on_drift_finished)
-	_on_boost_changed(_player.boost_meter, PlayerData.boost_capacity)
+	_on_boost_changed(_player.boost.level, PlayerData.boost_capacity)
 
 
 func _update_weapon_label() -> void:

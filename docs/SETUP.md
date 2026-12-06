@@ -13,7 +13,8 @@ costs and input bindings are not repeated here: the scenes and resources are the
 | Death penalty, depth scaling, score weights | `data/run_config.tres` |
 | Combo tuning | `scenes/autoload/ComboTracker.tscn` |
 | Buggy stats before upgrades | `data/player/base_stats.tres` |
-| Handling, drift, boost, air, ramming | root of `scenes/player/PlayerVehicle.tscn` |
+| Handling, drift, air, ramming | root of `scenes/player/PlayerVehicle.tscn` |
+| Nitro: tank, refill delay, push | the `Boost` node in `PlayerVehicle.tscn` and its `RegenDelay` timer |
 | Truck model and wheels | `scenes/player/TruckModel.tscn` |
 | Weapons | `data/weapons/` |
 | Weapon and upgrade part placement | mount nodes in `scenes/player/PlayerVehicle.tscn` |

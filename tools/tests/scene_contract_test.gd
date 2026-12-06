@@ -67,8 +67,13 @@ func _check_project() -> void:
 
 func _check_player() -> void:
 	var car := _open("res://scenes/player/PlayerVehicle.tscn") as PlayerVehicle
-	_check(_has_all(car, ["visual_root", "mounts_root", "model", "main_gun", "rocket_launcher", "roof_turret",
-			"boost_particles", "engine_audio", "default_surface"]), "player references")
+	_check(_has_all(car, ["visual_root", "mounts_root", "model", "boost", "main_gun", "rocket_launcher", "roof_turret",
+			"engine_audio", "default_surface"]), "player references")
+	var regen: Timer = car.boost.regen_delay if car.boost != null else null
+	_check(regen != null and regen.one_shot and regen.process_callback == Timer.TIMER_PROCESS_PHYSICS,
+			"boost refill delay is a one-shot timer on the physics tick")
+	_check(car.boost != null and car.boost.active_changed.is_connected(car.get_node("VisualRoot/BoostFlame").set_emitting),
+			"boost flame follows the boost")
 	_check(car.model != null and car.model.front_wheels.size() == 2 and car.model.rear_wheels.size() == 2, "player wheels")
 	_check(car.drift_particles.size() == 2 and car.spark_particles.size() == 2, "player drift effects")
 	for mount: WeaponMount in [car.main_gun, car.rocket_launcher, car.roof_turret]:

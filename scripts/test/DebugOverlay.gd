@@ -18,7 +18,7 @@ func _ready() -> void:
 	_monitors = {
 		&"game/speed": func() -> float: return player.get_speed(),
 		&"game/slip_angle": func() -> float: return absf(_slip_degrees()),
-		&"game/boost": func() -> float: return player.boost_meter,
+		&"game/boost": func() -> float: return player.boost.level,
 	}
 	for id in _monitors:
 		if not Performance.has_custom_monitor(id):
@@ -36,8 +36,8 @@ func _process(_delta: float) -> void:
 	var drift := "level %d" % player.get_drift_level() if player.is_drifting else "no"
 	label.text = "\n".join([
 		"speed  %.1f m/s  (%d km/h)     slip  %d deg" % [speed, roundi(speed * 3.6), roundi(_slip_degrees())],
-		"%s     drift  %s     boost  %d / %d%s" % ["floor" if player.is_on_floor() else "AIR", drift,
-				roundi(player.boost_meter), roundi(PlayerData.boost_capacity), "  ON" if player.is_boosting else ""],
+		"%s     drift  %s     boost  %d / %d  %s" % ["floor" if player.is_on_floor() else "AIR", drift,
+				roundi(player.boost.level), roundi(PlayerData.boost_capacity), _boost_state()],
 		"health  %d / %d     scrap  %d     depth  %d     run  %s" % [ceili(PlayerData.current_health),
 				roundi(PlayerData.max_health), PlayerData.scrap_currency, GameManager.get_depth(),
 				"active" if GameManager.run_active else "off"],
@@ -50,6 +50,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key != null and key.pressed and not key.echo and key.keycode == reload_key:
 		get_tree().reload_current_scene()
+
+
+func _boost_state() -> String:
+	var boost := player.boost
+	if boost.active:
+		return "ON"
+	if boost.is_empty_locked:
+		return "LOCKED until %d" % roundi(boost.restart_level)
+	if not boost.regen_delay.is_stopped():
+		return "refill in %.1f s" % boost.regen_delay.time_left
+	return ""
 
 
 ## Angle between where the nose points and where the buggy is going. Positive = sliding right.
