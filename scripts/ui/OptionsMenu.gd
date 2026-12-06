@@ -7,6 +7,20 @@ extends Control
 signal closed
 
 const SETTINGS_PATH: String = "user://settings.cfg"
+## Value of every setting until the player changes it, keyed "section/key".
+const DEFAULTS: Dictionary = {
+	"audio/master": 1.0,
+	"audio/music": 0.8,
+	"audio/sfx": 1.0,
+	"display/fullscreen": false,
+	"display/vsync": true,
+	"gameplay/aim_assist": true,
+	"gameplay/target_breakables": false,
+}
+
+## Gameplay options, read by the weapons.
+static var aim_assist_enabled: bool = true
+static var target_breakables_enabled: bool = false
 
 @export var master_slider: Range
 @export var music_slider: Range
@@ -14,22 +28,27 @@ const SETTINGS_PATH: String = "user://settings.cfg"
 @export var fullscreen_toggle: BaseButton
 @export var vsync_toggle: BaseButton
 @export var back_button: BaseButton
+@export var aim_assist_toggle: BaseButton
+@export var target_breakables_toggle: BaseButton
 
 
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS
 	var config := _load_config()
-	_setup_slider(master_slider, config.get_value("audio", "master", 1.0), "Master")
-	_setup_slider(music_slider, config.get_value("audio", "music", 0.8), "Music")
-	_setup_slider(sfx_slider, config.get_value("audio", "sfx", 1.0), "SFX")
+	_setup_slider(master_slider, _read(config, "audio", "master"), "Master")
+	_setup_slider(music_slider, _read(config, "audio", "music"), "Music")
+	_setup_slider(sfx_slider, _read(config, "audio", "sfx"), "SFX")
 	if fullscreen_toggle != null:
-		fullscreen_toggle.toggle_mode = true
-		fullscreen_toggle.button_pressed = config.get_value("display", "fullscreen", false)
+		fullscreen_toggle.button_pressed = _read(config, "display", "fullscreen")
 		fullscreen_toggle.toggled.connect(_apply_fullscreen)
 	if vsync_toggle != null:
-		vsync_toggle.toggle_mode = true
-		vsync_toggle.button_pressed = config.get_value("display", "vsync", true)
+		vsync_toggle.button_pressed = _read(config, "display", "vsync")
 		vsync_toggle.toggled.connect(_apply_vsync)
+	if aim_assist_toggle != null:
+		aim_assist_toggle.button_pressed = _read(config, "gameplay", "aim_assist")
+		aim_assist_toggle.toggled.connect(func(on: bool) -> void: aim_assist_enabled = on)
+	if target_breakables_toggle != null:
+		target_breakables_toggle.button_pressed = _read(config, "gameplay", "target_breakables")
+		target_breakables_toggle.toggled.connect(func(on: bool) -> void: target_breakables_enabled = on)
 	if back_button != null:
 		back_button.pressed.connect(close)
 
@@ -55,9 +74,6 @@ func _unhandled_input(event: InputEvent) -> void:
 func _setup_slider(slider: Range, value: float, bus_name: String) -> void:
 	if slider == null:
 		return
-	slider.min_value = 0.0
-	slider.max_value = 1.0
-	slider.step = 0.01
 	slider.value = value
 	slider.value_changed.connect(func(new_value: float) -> void: _set_bus_volume(bus_name, new_value))
 
@@ -74,17 +90,27 @@ func _save() -> void:
 		config.set_value("display", "fullscreen", fullscreen_toggle.button_pressed)
 	if vsync_toggle != null:
 		config.set_value("display", "vsync", vsync_toggle.button_pressed)
+	if aim_assist_toggle != null:
+		config.set_value("gameplay", "aim_assist", aim_assist_toggle.button_pressed)
+	if target_breakables_toggle != null:
+		config.set_value("gameplay", "target_breakables", target_breakables_toggle.button_pressed)
 	config.save(SETTINGS_PATH)
 
 
 static func apply_saved_settings() -> void:
 	var config := _load_config()
-	_set_bus_volume("Master", config.get_value("audio", "master", 1.0))
-	_set_bus_volume("Music", config.get_value("audio", "music", 0.8))
-	_set_bus_volume("SFX", config.get_value("audio", "sfx", 1.0))
+	aim_assist_enabled = _read(config, "gameplay", "aim_assist")
+	target_breakables_enabled = _read(config, "gameplay", "target_breakables")
+	_set_bus_volume("Master", _read(config, "audio", "master"))
+	_set_bus_volume("Music", _read(config, "audio", "music"))
+	_set_bus_volume("SFX", _read(config, "audio", "sfx"))
 	if config.has_section("display"):
-		_apply_fullscreen(config.get_value("display", "fullscreen", false))
-		_apply_vsync(config.get_value("display", "vsync", true))
+		_apply_fullscreen(_read(config, "display", "fullscreen"))
+		_apply_vsync(_read(config, "display", "vsync"))
+
+
+static func _read(config: ConfigFile, section: String, key: String) -> Variant:
+	return config.get_value(section, key, DEFAULTS[section + "/" + key])
 
 
 static func _load_config() -> ConfigFile:

@@ -3,9 +3,9 @@
 [ext_resource type="Script" path="res://scripts/hazards/LootCrate.gd" id="1_n2in5"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/ScrapPickup.tscn" id="2_2fekd"]
 [ext_resource type="PackedScene" path="res://scenes/effects/CrateBreak.tscn" id="3_htpr6"]
-[ext_resource type="AudioStream" path="res://audio/crate.tres" id="4_28mid"]
-[ext_resource type="AudioStream" path="res://audio/hit.tres" id="5_wkmri"]
-[ext_resource type="ArrayMesh" path="res://models/crate.tres" id="6_v7347"]
+[ext_resource type="AudioStream" path="res://assets/kenney_audio/impactWood_heavy_000.ogg" id="4_28mid"]
+[ext_resource type="AudioStream" path="res://assets/kenney_audio/impactMetal_light_000.ogg" id="5_wkmri"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/kaykit/box_large_box_large.res" id="6_v7347"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_28snl"]
 size = Vector3(1.4, 1.4, 1.4)
@@ -13,7 +13,7 @@ size = Vector3(1.4, 1.4, 1.4)
 [sub_resource type="BoxShape3D" id="BoxShape3D_70qsl"]
 size = Vector3(1.7, 1.7, 1.7)
 
-[node name="LootCrate" type="RigidBody3D" unique_id=1920114567]
+[node name="LootCrate" type="RigidBody3D" unique_id=706153888]
 collision_layer = 64
 collision_mask = 69
 mass = 12.0
@@ -24,16 +24,19 @@ break_effect = ExtResource("3_htpr6")
 break_sound = ExtResource("4_28mid")
 hit_sound = ExtResource("5_wkmri")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=193790973]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1992384843]
 shape = SubResource("BoxShape3D_28snl")
 
-[node name="TouchArea" type="Area3D" parent="." unique_id=740882983]
+[node name="TouchArea" type="Area3D" parent="." unique_id=2126468560]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="TouchArea" unique_id=1817812498]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TouchArea" unique_id=867678181]
 shape = SubResource("BoxShape3D_70qsl")
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=525801637]
+[node name="Mesh" type="Node3D" parent="." unique_id=778543388]
+
+[node name="Piece" type="MeshInstance3D" parent="Mesh" unique_id=1606973174]
+transform = Transform3D(0.93333334, 0, 0, 0, 0.93333334, 0, 0, 0, 0.9333332, 0, -0.70000005, 0)
 mesh = ExtResource("6_v7347")

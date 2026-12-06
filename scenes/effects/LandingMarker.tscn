@@ -1,8 +1,20 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://models/landing_marker.tres" id="1_laow6"]
+[ext_resource type="Texture2D" path="res://assets/kenney_particles/circle_02.png" id="1_3lom8"]
+[ext_resource type="Texture2D" path="res://assets/kenney_icons/target.png" id="2_gji06"]
 
-[node name="LandingMarker" type="Node3D" unique_id=331711757]
+[node name="LandingMarker" type="Node3D" unique_id=1639470895]
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1885364391]
-mesh = ExtResource("1_laow6")
+[node name="Ring" type="Sprite3D" parent="." unique_id=1434175475]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+modulate = Color(1, 0.15, 0.05, 0.9)
+pixel_size = 0.007421875
+axis = 1
+texture = ExtResource("1_3lom8")
+
+[node name="Centre" type="Sprite3D" parent="." unique_id=1333838449]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+modulate = Color(1, 0.25, 0.1, 0.8)
+pixel_size = 0.012
+axis = 1
+texture = ExtResource("2_gji06")

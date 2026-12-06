@@ -1,6 +1,6 @@
 class_name TrainingDummy
 extends StaticBody3D
-## Stationary target for the tutorial (Zone D). In the "enemies" group so the turret locks on.
+## Stationary target for the tutorial (Zone D). In the "enemies" group so weapons can target it.
 
 signal died(dummy: TrainingDummy)
 

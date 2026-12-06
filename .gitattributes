@@ -1,2 +1,11 @@
 # Normalize line endings (Godot writes LF)
 * text=auto eol=lf
+*.glb binary
+*.gltf text eol=lf
+*.bin binary
+*.fbx binary
+*.png binary
+*.res binary
+*.zip binary
+*.ogg binary
+*.ttf binary

@@ -5,13 +5,13 @@
 [ext_resource type="PackedScene" path="res://scenes/effects/LandingMarker.tscn" id="3_f7y8l"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/ScrapPickup.tscn" id="4_u5yr3"]
 [ext_resource type="PackedScene" path="res://scenes/effects/Explosion.tscn" id="5_lch7a"]
-[ext_resource type="AudioStream" path="res://audio/hit.tres" id="6_k1tvo"]
-[ext_resource type="ArrayMesh" path="res://models/mortar_buggy.tres" id="7_6ahvy"]
+[ext_resource type="AudioStream" path="res://assets/kenney_audio/impactMetal_light_000.ogg" id="6_k1tvo"]
+[ext_resource type="PackedScene" path="res://assets/zsky_military/Jeep.fbx" id="7_6ahvy"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_j81nf"]
 size = Vector3(1.9, 1.2, 2.8)
 
-[node name="MortarBuggy" type="CharacterBody3D" unique_id=1433855680 node_paths=PackedStringArray("muzzle")]
+[node name="MortarBuggy" type="CharacterBody3D" unique_id=874026884 node_paths=PackedStringArray("muzzle")]
 collision_layer = 4
 collision_mask = 71
 script = ExtResource("1_13gy8")
@@ -32,19 +32,19 @@ scrap_pickup_scene = ExtResource("4_u5yr3")
 death_effect = ExtResource("5_lch7a")
 hit_sound = ExtResource("6_k1tvo")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1505086765]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1291549023]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
 shape = SubResource("BoxShape3D_j81nf")
 
-[node name="Visual" type="Node3D" parent="." unique_id=749256245]
+[node name="Visual" type="Node3D" parent="." unique_id=571324245]
 
-[node name="Mesh" type="MeshInstance3D" parent="Visual" unique_id=601581443]
-mesh = ExtResource("7_6ahvy")
+[node name="Model" type="Node3D" parent="Visual" unique_id=856341270 instance=ExtResource("7_6ahvy")]
+transform = Transform3D(-0.66368264, 0, 0, 0, 0.66368264, 0, 0, 0, -0.66368264, 0.032909088, 0.65850264, 0.042360265)
 
-[node name="Muzzle" type="Marker3D" parent="Visual" unique_id=1454864977]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, -1.1)
+[node name="Muzzle" type="Marker3D" parent="Visual" unique_id=1770406054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, -0.4)
 
-[node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=637299762]
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=726414513]
 target_desired_distance = 1.5
 height = 1.5
 radius = 1.0

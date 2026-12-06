@@ -2,20 +2,24 @@
 
 [ext_resource type="Script" path="res://scripts/projectiles/Bullet.gd" id="1_kghso"]
 [ext_resource type="PackedScene" path="res://scenes/effects/SmallImpact.tscn" id="2_lplmh"]
-[ext_resource type="ArrayMesh" path="res://models/bullet.tres" id="3_s44d0"]
+[ext_resource type="Texture2D" path="res://assets/kenney_particles/circle_05.png" id="3_s44d0"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_quhu6"]
 radius = 0.15
 
-[node name="Bullet" type="Area3D" unique_id=64148200]
+[node name="Bullet" type="Area3D" unique_id=745807946]
 collision_layer = 8
 collision_mask = 69
 monitorable = false
 script = ExtResource("1_kghso")
 impact_effect = ExtResource("2_lplmh")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1592795257]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=502948951]
 shape = SubResource("SphereShape3D_quhu6")
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=2099205107]
-mesh = ExtResource("3_s44d0")
+[node name="Mesh" type="Sprite3D" parent="." unique_id=773746365]
+transform = Transform3D(0.7, 0, 0, 0, 1, 0, 0, 0, 2.2, 0, 0, 0)
+modulate = Color(1, 0.82, 0.3, 1)
+pixel_size = 0.0013671875
+axis = 1
+texture = ExtResource("3_s44d0")

@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="UpgradeResource" format=3]
 
-[ext_resource type="Texture2D" path="res://data/upgrade_icons/armor_plating.tres" id="1_c0ppr"]
+[ext_resource type="Texture2D" path="res://assets/kenney_icons/plus.png" id="1_c0ppr"]
 [ext_resource type="Script" path="res://scripts/resources/UpgradeResource.gd" id="2_818gl"]
 [ext_resource type="PackedScene" path="res://scenes/upgrades/ArmorPlates.tscn" id="3_pmfip"]
 

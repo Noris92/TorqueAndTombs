@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sami_truck/Truck.png" id="1_rkh1l"]
+[ext_resource type="Texture2D" path="res://assets/sami_truck/Truck_AO.png" id="2_3f2qh"]
+
+[resource]
+albedo_texture = ExtResource("1_rkh1l")
+roughness = 0.8
+ao_enabled = true
+ao_texture = ExtResource("2_3f2qh")

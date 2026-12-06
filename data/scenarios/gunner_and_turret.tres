@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Scenario" format=3 uid="uid://c0th2jmueqiid"]
+
+[ext_resource type="Script" uid="uid://br1stb0slqh0f" path="res://scripts/resources/Scenario.gd" id="1_scen"]
+[ext_resource type="Script" uid="uid://b1byl732iggi6" path="res://scripts/resources/UpgradeResource.gd" id="2_upg"]
+[ext_resource type="Resource" path="res://data/upgrades/gunner_rig.tres" id="3_rig"]
+[ext_resource type="Resource" path="res://data/upgrades/auto_turret.tres" id="4_tur"]
+
+[resource]
+script = ExtResource("1_scen")
+purchases = Array[ExtResource("2_upg")]([ExtResource("3_rig"), ExtResource("4_tur")])

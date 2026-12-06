@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="UpgradeResource" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/kenney_icons/target.png" id="1_0vpwm"]
+[ext_resource type="Script" path="res://scripts/resources/UpgradeResource.gd" id="2_k64pu"]
+
+[resource]
+script = ExtResource("2_k64pu")
+id = "auto_turret"
+display_name = "Auto Turret"
+description = "A roof turret that picks and shoots nearby enemies on its own."
+icon = ExtResource("1_0vpwm")
+category = 0
+target_stat = "none"
+modifier_value = 0.0
+base_cost = 220
+max_tier = 1
+unlock_flag = "auto_turret"
+unlock_label = "Auto-targeting turret"

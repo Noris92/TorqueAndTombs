@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="UpgradeResource" format=3]
 
-[ext_resource type="Texture2D" path="res://data/upgrade_icons/rapid_loader.tres" id="1_tvbui"]
+[ext_resource type="Texture2D" path="res://assets/kenney_icons/barsVertical.png" id="1_tvbui"]
 [ext_resource type="Script" path="res://scripts/resources/UpgradeResource.gd" id="2_55k7t"]
 
 [resource]

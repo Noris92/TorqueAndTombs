@@ -32,15 +32,15 @@ scale_max = 1.2
 scale_curve = SubResource("CurveTexture_dai6p")
 color_ramp = SubResource("GradientTexture1D_ve1yb")
 
-[sub_resource type="BoxMesh" id="BoxMesh_1vox0"]
+[sub_resource type="QuadMesh" id="QuadMesh_1vox0"]
 material = ExtResource("2_d2una")
-size = Vector3(0.3, 0.3, 0.3)
+size = Vector2(0.72, 0.72)
 
-[node name="FireImpact" type="Node3D" unique_id=1126119395]
+[node name="FireImpact" type="Node3D" unique_id=2026860146]
 script = ExtResource("1_3en3q")
 lifetime = 0.8
 
-[node name="Flames" type="GPUParticles3D" parent="." unique_id=1992257854]
+[node name="Flames" type="GPUParticles3D" parent="." unique_id=920836994]
 emitting = false
 amount = 14
 lifetime = 0.45
@@ -48,9 +48,9 @@ one_shot = true
 explosiveness = 1.0
 visibility_aabb = AABB(-10, -10, -10, 20, 20, 20)
 process_material = SubResource("ParticleProcessMaterial_ipuae")
-draw_pass_1 = SubResource("BoxMesh_1vox0")
+draw_pass_1 = SubResource("QuadMesh_1vox0")
 
-[node name="Flash" type="OmniLight3D" parent="." unique_id=1364415944]
+[node name="Flash" type="OmniLight3D" parent="." unique_id=348954051]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 light_color = Color(1, 0.5, 0.15, 1)
 light_energy = 2.0

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/projectiles/Rocket.gd" id="1_ovsvd"]
 [ext_resource type="PackedScene" path="res://scenes/effects/Explosion.tscn" id="2_faoda"]
-[ext_resource type="ArrayMesh" path="res://models/mortar_shell.tres" id="3_md7by"]
+[ext_resource type="ArrayMesh" path="res://assets/derived/kaykit/keg_keg.res" id="3_md7by"]
 [ext_resource type="Material" path="res://materials/particle_glow.tres" id="4_wx75w"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_o2k7p"]
@@ -34,41 +34,46 @@ scale_max = 1.2
 scale_curve = SubResource("CurveTexture_15kwi")
 color_ramp = SubResource("GradientTexture1D_406aq")
 
-[sub_resource type="BoxMesh" id="BoxMesh_kokr0"]
+[sub_resource type="QuadMesh" id="QuadMesh_kokr0"]
 material = ExtResource("4_wx75w")
-size = Vector3(0.25, 0.25, 0.25)
+size = Vector2(0.6, 0.6)
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_316cc"]
+resource_local_to_scene = true
 radius = 3.2
 
-[node name="MortarShell" type="Area3D" unique_id=352501852]
+[node name="MortarShell" type="Area3D" unique_id=519093452]
 collision_layer = 16
 collision_mask = 3
 monitorable = false
 script = ExtResource("1_ovsvd")
+explode_on_expire = true
 default_splash_radius = 3.2
 knockback_force = 8.0
 hit_groups = Array[String](["player"])
 impact_effect = ExtResource("2_faoda")
 align_to_velocity = false
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=618546880]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=324517272]
 shape = SubResource("SphereShape3D_o2k7p")
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1877907425]
+[node name="Mesh" type="Node3D" parent="." unique_id=280604702]
+
+[node name="Piece" type="MeshInstance3D" parent="Mesh" unique_id=566317038]
+transform = Transform3D(0.30555558, 0, 0, 0, 0.3169612, 0, 0, 0, 0.275, 3.0961303e-07, -0.32500008, -0.0067078355)
 mesh = ExtResource("3_md7by")
 
-[node name="Trail" type="GPUParticles3D" parent="." unique_id=1066606598]
+[node name="Trail" type="GPUParticles3D" parent="." unique_id=1100134292]
 amount = 20
 lifetime = 0.5
 visibility_aabb = AABB(-10, -10, -10, 20, 20, 20)
 process_material = SubResource("ParticleProcessMaterial_eyapi")
-draw_pass_1 = SubResource("BoxMesh_kokr0")
+draw_pass_1 = SubResource("QuadMesh_kokr0")
 
-[node name="SplashArea" type="Area3D" parent="." unique_id=792122030]
+[node name="SplashArea" type="Area3D" parent="." unique_id=811113419]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="SplashArea" unique_id=302013505]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SplashArea" unique_id=1087682437]
 shape = SubResource("SphereShape3D_316cc")

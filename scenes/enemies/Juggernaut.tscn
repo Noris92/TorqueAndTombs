@@ -3,13 +3,13 @@
 [ext_resource type="Script" path="res://scripts/enemies/RammerEnemy.gd" id="1_hw2vl"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/ScrapPickup.tscn" id="2_k55fc"]
 [ext_resource type="PackedScene" path="res://scenes/effects/Explosion.tscn" id="3_vhd08"]
-[ext_resource type="AudioStream" path="res://audio/hit.tres" id="4_7cwws"]
-[ext_resource type="ArrayMesh" path="res://models/rammer.tres" id="5_3khpl"]
+[ext_resource type="AudioStream" path="res://assets/kenney_audio/impactMetal_light_000.ogg" id="4_7cwws"]
+[ext_resource type="PackedScene" path="res://assets/zsky_military/Scout_Car.fbx" id="5_3khpl"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_tfybr"]
 size = Vector3(3.2, 2, 5)
 
-[node name="Juggernaut" type="CharacterBody3D" unique_id=1064860539]
+[node name="Juggernaut" type="CharacterBody3D" unique_id=1205278351]
 collision_layer = 4
 collision_mask = 71
 script = ExtResource("1_hw2vl")
@@ -28,22 +28,22 @@ scrap_pickup_scene = ExtResource("2_k55fc")
 death_effect = ExtResource("3_vhd08")
 hit_sound = ExtResource("4_7cwws")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1165494380]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=743095085]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("BoxShape3D_tfybr")
 
-[node name="Visual" type="Node3D" parent="." unique_id=1140824705]
+[node name="Visual" type="Node3D" parent="." unique_id=1272758396]
 transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 0, 0, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Visual" unique_id=300111063]
-mesh = ExtResource("5_3khpl")
+[node name="Model" type="Node3D" parent="Visual" unique_id=1405073560 instance=ExtResource("5_3khpl")]
+transform = Transform3D(-0.67711276, 0, 0, 0, 0.67711276, 0, 0, 0, -0.67711276, 0.001276638, 0.5828772, -0.25567356)
 
-[node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=160982545]
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=656437338]
 target_desired_distance = 1.5
 height = 1.5
 radius = 1.0
 
-[node name="Light" type="OmniLight3D" parent="." unique_id=1167919716]
+[node name="Light" type="OmniLight3D" parent="." unique_id=1407631383]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
 light_color = Color(1, 0.2, 0.1, 1)
 light_energy = 2.0

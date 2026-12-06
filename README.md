@@ -16,8 +16,10 @@ then spend it in the Garage on weapons, engines, armor and tires.
 | Steer         | A / D            | Left stick    |
 | Drift         | Space (hold while turning, release for a boost) | A |
 | Nitro         | Shift            | X             |
-| Fire rocket   | E / Right mouse  | RB            |
-| Roof turret   | automatic        | automatic     |
+| Main gun      | Left mouse / J   | RB            |
+| Rocket        | E / Right mouse  | LB            |
+| Aim (Gunner rig) | Mouse         | Right stick   |
+| Auto turret (upgrade) | automatic | automatic    |
 | Shop          | Park in the bay, F in the bay, or Tab anywhere in the Garage | Y / Back |
 | Pause         | Esc / P          | Start         |
 
@@ -43,7 +45,7 @@ then spend it in the Garage on weapons, engines, armor and tires.
   too. Boss rooms roll random warm-up waves, and their final wave is always the boss with random escorts.
 - **Score screen:** back in the garage after each run you get time, scrap, kills, rooms cleared, best combo, boss
   defeated and damage taken, plus a score and your best score. Faster and deeper runs score more.
-- **Economy:** a normal run earns roughly 150–200 scrap, enough for one or two upgrades (tier 1 costs 50–180, and each
+- **Economy:** a normal run earns roughly 150–200 scrap, enough for one or two upgrades (tier 1 costs 50–220, and each
   tier costs 1.5× the last). Treasure vaults are rare side rooms (about one run in three) with gold crates and loose
   scrap worth about 130, i.e. an extra upgrade or two.
 - **Gauntlet rooms** sit on straight stretches of the path. A 15 m lava or spike trench splits the room, and the only
@@ -58,8 +60,11 @@ then spend it in the Garage on weapons, engines, armor and tires.
 - **Crates** smash on contact without slowing you down.
 - **Utility tab:** Scrap Magnet (2 tiers, pull range 7 → 19 → 31 m) and Scrap Vacuum (auto-collects every piece of
   scrap in the room you're in).
-- **Targeting Computer** (shop, Weapons tab): the rocket pod swivels to fire wherever the mouse points, or the right
-  stick on a gamepad.
+- **Weapons** (shop, Weapons tab): the main gun fires forward, with light aim assist (can be turned off in Options).
+  The **Gunner Rig** lets you aim it and the rockets with the mouse or right stick. The **Auto Turret** picks and
+  shoots nearby enemies behind and beside you (up to 115° either side of straight back). Its base plate and pedestal stay still while the top turns. The **Twin Cannon** replaces the main gun.
+- **Drifting:** hold a drift for 0.6 s for a small burst on release, 1.4 s for a big one. Tyre sparks turn blue, then
+  orange. Steer into the slide to tighten it, counter-steer to widen it.
 - Reach the exit teleporter to bank your scrap and get a bonus. If you're wrecked you lose half of the scrap you found
   that run.
 - Progress saves to `user://torque_tombs_save.json`. Use **Reset Save** in the main menu to start over.
@@ -68,38 +73,38 @@ then spend it in the Garage on weapons, engines, armor and tires.
 
 ```
 scripts/      All gameplay code (see docs/SETUP.md for what each script does)
-scenes/       Generated scenes: player, enemies, projectiles, hazards, rooms, levels, UI
-models/       Low-poly meshes (.tres), flat-shaded with vertex colors
-materials/    Shared materials (vertex-color, metal, glow, lava, particles)
-audio/        Placeholder synthesized sound effects (swap in real ones anytime)
-data/         WeaponResource and UpgradeResource files (shop items live in data/upgrades/)
+scenes/       Player, enemies, projectiles, hazards, UI, rooms and levels
+assets/       Imported model packs (sources and licences in assets/LICENSES.md) and meshes derived from them
+materials/    Shared materials (lava, glow, warning, particles)
+data/         Weapons, shop items (data/upgrades/), base stats, run rules and floor surfaces
 ui/           UI theme
-tools/        The generator that built all of the above, plus playtest scripts
-docs/         SETUP.md: script reference, node hierarchies, physics layers
+tools/        Playtest and screenshot scripts
+docs/         SETUP.md: where things are defined, scene rules, physics layers
 ```
 
 ## Editing
 
 Everything is ordinary Godot content, so you can open any scene and change it in the editor:
-- **Tune the buggy:** open `scenes/player/PlayerVehicle.tscn` and select the root. All the handling,
-  drift, boost and air settings are in the Inspector. Base stats are in `scripts/autoload/PlayerData.gd`.
+- **Tune the buggy:** open `scenes/player/PlayerVehicle.tscn`. Handling is on the root, drifting on the
+  `Drift` node, nitro on the `Boost` node and air control on the `AirControl` node. Base stats are in `data/player/base_stats.tres`.
+- **Rules and scoring:** `data/run_config.tres`. Key bindings are in Project Settings > Input Map.
+- **Fit parts on the truck:** `PlayerVehicle.tscn` previews every weapon and upgrade part. Move the mount
+  (under `VisualRoot` or `VisualRoot/Mounts`), not the preview node. Select a preview to try another
+  weapon or upgrade, or hide it with the eye icon (the preview never shows in game).
+- **Swap a part's model:** edit its scene in `scenes/upgrades/`, or set another one as `visual_scene` on the
+  shop item in `data/upgrades/`. The preview updates after saving.
 - **Add a shop item:** right-click `data/upgrades/`, choose New Resource, pick UpgradeResource, and fill it in. It appears in
   the shop automatically.
 - **Change waves:** open a room in `scenes/world/rooms/`, select `WaveSpawner`, and edit `waves`.
 - **New room:** duplicate a room scene. Keep the `Sockets/North|East|South|West` markers and their
-  `Blocker` children at the edges of a 40 x 40 m footprint. Then add the scene to the `DungeonGenerator`
+  `Blocker` children at the edges of a 56 x 56 m footprint. Then add the scene to the `DungeonGenerator`
   in `Dungeon.tscn`.
+- **Room floors and walls:** each room draws them as one merged mesh (`KitMesh`, in
+  `assets/derived/levels/`). Moving a collision shape does not move what you see.
 
-## Regenerating (optional)
+## Tests
 
-`tools/build.gd` recreates every model, scene and data file from code:
-
-```
-Godot_v4.7.2-stable_win64_console.exe --headless --path . -s res://tools/build.gd
-```
-
-**This overwrites** `scenes/`, `models/`, `materials/`, `audio/`, `data/` and `ui/`. Only use it if you'd
-rather change the generator than the scenes. The headless playtest (77 checks) covers:
+The headless playtest covers:
 - a full dungeon run, the shop, death and the tutorial
 - lava jumps and the gauntlets, wall-hopping and crate smashing
 - combos, aimed rockets, the bosses and enemy pathfinding

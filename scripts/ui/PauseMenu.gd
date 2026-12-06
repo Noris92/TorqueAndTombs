@@ -13,8 +13,6 @@ var is_open: bool = false
 
 
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS
-	layer = 50
 	if panel != null:
 		panel.hide()
 	if options_menu != null:

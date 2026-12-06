@@ -4,13 +4,13 @@ extends Node3D
 ##      the gate is also the only way on, so the S-curves are the place to practise)
 ##   B: Hit the boost pad to clear the lava ramp (reaching zone C's trigger completes it)
 ##   C: Break every crate under crates_root (opens crate_gate)
-##   D: Destroy every dummy under dummies_root with the auto-turret (opens target_gate, wakes teleporter)
+##   D: Destroy every dummy under dummies_root with the main gun (opens target_gate, wakes teleporter)
 ##   E: Drive into the teleporter (destination TUTORIAL_COMPLETE) to reach the Garage
 
 enum Step { DRIFT, BOOST_JUMP, CRATES, TARGETS, TELEPORT }
 
-@export var player_spawn: Marker3D
-@export var player_scene: PackedScene
+## The buggy, placed in the scene where the tutorial starts.
+@export var player: PlayerVehicle
 
 @export_group("Zone Triggers")
 @export var zone_a_trigger: Area3D
@@ -26,6 +26,7 @@ enum Step { DRIFT, BOOST_JUMP, CRATES, TARGETS, TELEPORT }
 @export var target_gate: Door
 @export var crates_root: Node3D
 @export var dummies_root: Node3D
+## Place it inactive, with its destination set to TUTORIAL_COMPLETE.
 @export var teleporter: Teleporter
 @export var required_drift_time: float = 0.6
 
@@ -33,9 +34,9 @@ enum Step { DRIFT, BOOST_JUMP, CRATES, TARGETS, TELEPORT }
 @export_multiline var message_zone_a: String = "ZONE A: W/S to drive, A/D to steer. Hold SPACE while turning to DRIFT. Let go after a long drift for a speed boost!"
 @export_multiline var message_drift_done: String = "Nice drift! The gate is open."
 @export_multiline var message_zone_b: String = "ZONE B: Hit the BOOST PAD to clear the lava. Hold SHIFT for nitro. In the air, W/S tilt the nose: land level for a clean landing."
-@export_multiline var message_zone_c: String = "ZONE C: Smash crates by ramming them or firing rockets (E / Right Mouse). Scrap is your currency!"
+@export_multiline var message_zone_c: String = "ZONE C: Smash crates by ramming them or firing rockets (E / Right Mouse) or your main gun. Scrap is your currency!"
 @export_multiline var message_crates_done: String = "All crates smashed!"
-@export_multiline var message_zone_d: String = "ZONE D: Your roof turret aims and fires on its own. Get close to the training dummies!"
+@export_multiline var message_zone_d: String = "ZONE D: Hold LEFT MOUSE or J (RB on a gamepad) to fire your main gun. Point the car at the training dummies!"
 @export_multiline var message_targets_done: String = "Targets destroyed! The teleporter is online."
 @export_multiline var message_zone_e: String = "ZONE E: Drive into the teleporter to reach your Garage."
 
@@ -43,19 +44,11 @@ var step: Step = Step.DRIFT
 var _crates_left: int = 0
 var _dummies_left: int = 0
 var _zones_announced: Dictionary = {}
-var _player: PlayerVehicle
 
 
 func _ready() -> void:
 	GameManager.in_tutorial = true
 	GameManager.run_active = false
-	for gate in [drift_gate, crate_gate, target_gate]:
-		if gate != null:
-			(gate as Door).lock()
-	if teleporter != null:
-		teleporter.destination = Teleporter.Destination.TUTORIAL_COMPLETE
-		teleporter.deactivate()
-
 	if crates_root != null:
 		for child in crates_root.get_children():
 			if child is LootCrate:
@@ -72,20 +65,12 @@ func _ready() -> void:
 	_connect_zone(zone_c_trigger, "C")
 	_connect_zone(zone_d_trigger, "D")
 	_connect_zone(zone_e_trigger, "E")
-	_setup_player.call_deferred()
+	player.drift.ended.connect(_on_drift_ended)
+	_start.call_deferred()
 
 
-func _setup_player() -> void:
-	_player = get_tree().get_first_node_in_group("player") as PlayerVehicle
-	if _player == null and player_scene != null:
-		_player = player_scene.instantiate() as PlayerVehicle
-		add_child(_player)
-	if _player == null:
-		push_warning("TutorialLevel: no player in the scene and no player_scene assigned.")
-		return
-	if player_spawn != null:
-		_player.teleport_to(player_spawn.global_transform)
-	_player.drift_ended.connect(_on_drift_ended)
+## Deferred, so the HUD and the physics world are up before the first message and gate checks.
+func _start() -> void:
 	_announce("A", message_zone_a)
 	if _crates_left == 0:
 		_unlock(crate_gate)
